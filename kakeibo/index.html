@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>ふたりの家計</title>
 <meta name="claude:search" content="夫婦で使う家計アプリです。カード利用通知をGmailから取り込み、今日・今週・今月あといくら使えるかを横スワイプのカードで示します。「これやっていい？」で旅行や買い物の判定、日常・特別・税・立替の仕分け、振り返り（使いすぎの原因・カレンダー・比較・削れる所）、ふたりの目標と10日締めの会議があります。Apple風の白いカードの見た目です。">
 <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
@@ -23,9 +23,12 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;width:100%;overflow-x:hidden;overscroll-behavior:none}
+html{-webkit-text-size-adjust:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--jp)}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:scale .12s ease-out}
+button:active:not(:disabled){scale:.97}
+.row:active,.li:active,.brow:active{scale:1;background:var(--card2)}
 :focus-visible{outline:2px solid var(--ai);outline-offset:2px}
 .n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
 .app{max-width:480px;margin:0 auto;overflow-x:clip;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(112px + env(safe-area-inset-bottom,0px))}
@@ -223,7 +226,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .kpi em{font:700 11.5px var(--num);font-style:normal;margin-left:4px}
 .trend{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:6px;position:relative}
 .trend button{flex:1;height:100%;display:flex;flex-direction:column-reverse;border:0;background:none;padding:0;gap:1px;border-radius:4px}
-.trend button:hover{background:var(--card2)}
+@media (hover:hover) and (pointer:fine){.trend button:hover{background:var(--card2)}}
 .trend i{display:block;width:100%;border-radius:3px;flex:none}
 .avgl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);opacity:.6;pointer-events:none}
 .tlab{display:flex;gap:2px;margin-top:4px}
@@ -351,7 +354,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .mh b{font:700 18px var(--num);color:var(--ink)}
 .stk{display:flex;gap:6px;height:210px;margin-top:6px}
 .stk>button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;padding:0;min-width:0;border-radius:8px}
-.stk>button:hover{background:var(--card2)}
+@media (hover:hover) and (pointer:fine){.stk>button:hover{background:var(--card2)}}
 .stk em{font:700 10.5px var(--num);font-style:normal;white-space:nowrap}
 .stk .col{height:168px;flex:none;width:100%;max-width:44px;display:flex;flex-direction:column-reverse;gap:1px;overflow:hidden;border-radius:7px}
 .stk .col i{display:block;width:100%;flex:none;transition:height .9s cubic-bezier(.2,.8,.2,1)}
@@ -518,7 +521,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <div class="sec"><h3 class="sh3">1回あたりの単価<small>直近6か月</small></h3><div class="ugrid" id="anU"></div></div>
     <div class="sec"><h3 class="sh3">いつ使っている？<small>曜日 × 時間帯</small></h3><div class="card an" id="anH"></div></div>
     <div class="sec"><h3 class="sh3">だれが・いつ</h3><div class="card an" id="anX"></div></div>
-    <div class="sec"><h3 class="sh3" id="lsH">明細をさがす</h3><input class="search" type="search" id="lq" placeholder="お店・カテゴリ・支払い方法で検索" aria-label="明細を検索" style="margin-top:0"><div id="list"></div><button class="btn g" id="anMore" hidden style="margin-top:12px">もっと見る</button></div>
+    <div class="sec"><h3 class="sh3" id="lsH">明細をさがす</h3><input class="search" type="search" enterkeyhint="search" id="lq" placeholder="お店・カテゴリ・支払い方法で検索" aria-label="明細を検索" style="margin-top:0"><div id="list"></div><button class="btn g" id="anMore" hidden style="margin-top:12px">もっと見る</button></div>
   </section>
 </div>
 
@@ -754,7 +757,7 @@ function judge(q){const s=state(),P=pool(),cap=Math.max(10000,AVAIL()-budget());
   return{...q,lv,why,flow,tip,room,short,fromPool,ahead,months,P,cap}}
 $('#askB').onclick=()=>openAsk('');
 function openAsk(pre){sheet(`<div class="shd"><h2>これやっていい？</h2>${X}</div>
-  <form id="askF" style="display:flex;gap:8px;margin-bottom:10px"><input id="askI" class="search" style="margin:0;flex:1" placeholder="例：3月に沖縄 15万" maxlength="60" value="${esc(pre)}" aria-label="やりたいこと"><button class="btn" style="width:auto" type="submit">判定</button></form>
+  <form id="askF" style="display:flex;gap:8px;margin-bottom:10px"><input id="askI" class="search" enterkeyhint="go" style="margin:0;flex:1" placeholder="例：3月に沖縄 15万" maxlength="60" value="${esc(pre)}" aria-label="やりたいこと"><button class="btn" style="width:auto" type="submit">判定</button></form>
   <div id="ans"></div>`);
   $('#askF').onsubmit=e=>{e.preventDefault();ask($('#askI').value.trim())};
   if(pre)ask(pre);else setTimeout(()=>$('#askI').focus(),80)}
