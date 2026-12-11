@@ -215,6 +215,105 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--btn);color:var(--btnInk);padding:11px 18px;border-radius:99px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--mute);margin-left:6px;white-space:nowrap}
+/* analysis */
+.kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.kpi .card{padding:13px 15px;margin:0}
+.kpi span{font-size:11.5px;color:var(--mute);font-weight:700}
+.kpi b{display:block;font:700 21px/1.25 var(--num)}
+.kpi em{font:700 11.5px var(--num);font-style:normal;margin-left:4px}
+.trend{display:flex;align-items:flex-end;gap:2px;height:150px;margin-top:6px;position:relative}
+.trend button{flex:1;height:100%;display:flex;flex-direction:column-reverse;border:0;background:none;padding:0;gap:1px;border-radius:4px}
+.trend button:hover{background:var(--card2)}
+.trend i{display:block;width:100%;border-radius:3px;flex:none}
+.avgl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--mute);opacity:.6;pointer-events:none}
+.tlab{display:flex;gap:2px;margin-top:4px}
+.tlab span{flex:1;text-align:center;font-size:10px;color:var(--mute);white-space:nowrap;overflow:visible}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:11px 0;border:0;border-bottom:1px solid var(--line);background:none;width:100%;text-align:left}
+.brow:last-of-type{border-bottom:0}
+.brow .nm{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.brow .vv{font:700 14px var(--num);text-align:right}
+.brow .mt{font-size:11.5px;color:var(--mute)}
+.brow .bb{grid-column:1/-1;height:5px;border-radius:9px;background:var(--card2);overflow:hidden;margin-top:4px}
+.brow .bb i{display:block;height:100%;background:var(--ai);border-radius:9px}
+.spk{width:56px;height:18px;flex:none;color:var(--ai);margin-left:auto}
+.drill{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.drill:empty{display:none}
+.drill button{height:34px;border-radius:99px;border:0;background:var(--ai);color:#fff;font-weight:800;font-size:12.5px;padding:0 14px}
+.heat{display:grid;grid-template-columns:28px repeat(5,minmax(0,1fr));gap:3px;font-size:10.5px;color:var(--mute);text-align:center}
+.heat i{height:30px;border-radius:7px;display:grid;place-items:center;font:600 10px var(--num);color:var(--ink);font-style:normal}
+/* 決算発表 stage — always dark, like a keynote */
+.show{position:fixed;inset:0;z-index:60;background:radial-gradient(120% 70% at 50% -10%,#24305e 0%,#0b0e1a 55%,#05060a 100%);color:#f5f5f7;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none;animation:fd .3s}
+.show .bars{display:flex;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 0;max-width:620px;width:100%;margin:0 auto}
+.show .bars i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden}
+.show .bars b{display:block;height:100%;width:0;background:#fff}
+.show .bars .done b{width:100%}.show .bars .on b{animation:fill .6s ease forwards}
+@keyframes fill{to{width:100%}}
+.shd2{display:flex;align-items:center;gap:10px;padding:8px 14px;max-width:620px;width:100%;margin:0 auto;font:800 12px var(--jp);letter-spacing:.12em;color:rgba(255,255,255,.55)}
+.sx{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:17px;flex:none}
+.stage{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:620px;width:100%;margin:0 auto;padding:0 26px 60px;overflow:hidden}
+.stg{display:flex;flex-direction:column}
+.stg>*{opacity:0;animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.eyebrow{font:800 12px var(--num);letter-spacing:.2em;color:#8ea2ff;margin:0 0 10px}
+.sh1{font:900 clamp(40px,12vw,64px)/1.12 var(--jp);margin:0 0 14px}
+.sh2{font:900 clamp(22px,6.4vw,30px)/1.35 var(--jp);margin:0 0 18px}
+.sh2 small{font-size:.55em;color:rgba(255,255,255,.55);font-weight:700}
+.show .sub{font-size:14px;color:rgba(255,255,255,.65);line-height:1.7;margin:0}
+.hint{margin:40px 0 0;font-size:13px;color:rgba(255,255,255,.45)}
+.mega{display:block;font:800 clamp(52px,16vw,96px)/1 var(--num);letter-spacing:-.05em;margin:0 0 14px}
+.badge{align-self:flex-start;padding:5px 12px;border-radius:99px;font:800 13px var(--num);background:rgba(48,209,88,.16);color:#30d158;margin:0 0 26px}
+.badge.dn{background:rgba(255,69,58,.16);color:#ff6961}
+.wf,.bv{display:grid;grid-template-columns:68px minmax(0,1fr) 88px;gap:10px;align-items:center;margin:10px 0;font-size:13px;font-weight:700}
+.wf b,.bv b{text-align:right;font-size:13px}
+.trk{position:relative;height:16px;border-radius:5px;background:rgba(255,255,255,.07)}
+.trk i{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:5px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.trk u{position:absolute;top:-4px;bottom:-4px;width:2px;background:#fff;opacity:.85}
+.tchart{position:relative;height:200px;display:flex;gap:10px;margin:10px 0 28px}
+.tcol{flex:1;position:relative;height:100%}
+.tcol i{position:absolute;left:12%;right:12%;height:0;border-radius:6px;transition:height .9s cubic-bezier(.2,.8,.2,1);opacity:.5}
+.tcol.cur i{opacity:1}
+.tcol em{position:absolute;left:-6px;right:-6px;text-align:center;font:700 11px var(--num);font-style:normal;color:rgba(255,255,255,.75);opacity:0;animation:rise .5s 1.5s forwards}
+.tcol small{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:11px;color:rgba(255,255,255,.55)}
+.tcol.cur small{color:#fff;font-weight:800}
+.zl{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.3)}
+.cz{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.07);margin-bottom:10px}
+.cz .no{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--num);background:rgba(255,69,58,.18);color:#ff6961}
+.cz .no.g{background:rgba(48,209,88,.18);color:#30d158}.cz .no.b{background:rgba(100,168,255,.18);color:#64a8ff}
+.cz b{font-weight:800;font-size:15px}.cz small{display:block;font-size:12px;color:rgba(255,255,255,.6)}
+.duo{display:flex;height:28px;border-radius:9px;overflow:hidden;gap:3px;background:rgba(255,255,255,.07)}
+.duo i{width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.duol{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:rgba(255,255,255,.65)}
+.duol b{display:block;font:800 26px var(--num);color:#fff}
+.aitxt{font-size:17px;line-height:1.9;min-height:8em;white-space:pre-wrap;margin:0}
+.go{height:56px;border-radius:99px;border:0;background:#fff;color:#000;font:900 16px var(--jp);padding:0 28px;margin-top:28px;align-self:flex-start}
+.go:disabled{opacity:.5}
+.pscroll{flex:1;overflow:auto;overscroll-behavior:contain}
+.pin{max-width:620px;margin:0 auto;padding:4px 20px 30px}
+.aibox{border-radius:20px;padding:16px 18px;background:linear-gradient(135deg,rgba(100,168,255,.2),rgba(142,162,255,.08));font-size:14px;line-height:1.7;margin:16px 0}
+.aibox b{color:#9cc8ff;display:block;margin-bottom:2px}.aibox ol{margin:8px 0 0;padding-left:20px}
+.pcs{display:grid;gap:10px}
+.pcd{text-align:left;border:2px solid transparent;background:rgba(255,255,255,.07);color:#fff;border-radius:20px;padding:14px 16px;display:grid;gap:6px;width:100%}
+.pcd.on{border-color:#fff;background:rgba(255,255,255,.12)}
+.pt{display:flex;align-items:center;gap:8px}.pt b{font:900 18px var(--jp)}
+.rec{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:#8ea2ff;color:#000}
+.pcd small{color:rgba(255,255,255,.6);font-size:12px}
+.pv{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pv span{font-size:12px;color:rgba(255,255,255,.6)}.pv b{font:800 24px var(--num)}
+.pch{display:grid;gap:2px;font-size:12.5px;color:rgba(255,255,255,.82)}.pch s{color:rgba(255,255,255,.45)}
+.pcd .gm{color:#9cc8ff}
+.ph3{font:900 15px var(--jp);margin:26px 0 8px}.ph3 small{font-size:11.5px;color:rgba(255,255,255,.5);font-weight:500;margin-left:8px}
+.lev{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:rgba(255,255,255,.06);color:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.lev i{width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.4)}
+.lev.on{background:rgba(48,209,88,.14)}.lev.on i{background:#30d158;border-color:#30d158}
+.lev small{display:block;font-size:11.5px;color:rgba(255,255,255,.55)}.lev>b{color:#30d158;font:800 14px var(--num)}
+.sli{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.sli em{font-style:normal;font-size:11px;color:#ffd60a}.sli small{color:rgba(255,255,255,.5)}
+.ftg{width:100%;height:46px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:none;color:#fff;font-weight:800;margin-top:22px}
+.fr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.fr small{display:block;font-size:11px;color:rgba(255,255,255,.5)}
+.show .step button{background:rgba(255,255,255,.12);color:#fff}
+.pfoot{display:flex;align-items:center;gap:12px;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);background:rgba(5,6,10,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pfoot>div{flex:1;min-width:0;max-width:440px;margin-left:auto}.pfoot small{display:block;font-size:11px;color:rgba(255,255,255,.55)}.pfoot b{font:800 24px var(--num)}
+.pfoot .go{margin:0 auto 0 0;height:50px;padding:0 20px;font-size:14px;flex:none}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -254,17 +353,22 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <div class="sec"><h3 class="sh3">いつ使ったか<small>押すとその日の明細</small></h3><div class="card"><div class="cal" id="cal"></div><div class="leg"><span><i style="background:color-mix(in srgb,var(--good) 45%,var(--card2))"></i>目安以内</span><span><i style="background:color-mix(in srgb,var(--warn) 55%,var(--card2))"></i>少し多い</span><span><i style="background:color-mix(in srgb,var(--bad) 65%,var(--card2))"></i>多い</span></div></div></div>
     <div class="sec"><h3 class="sh3">先月・平均との比較<small>日常のみ</small></h3><div class="card"><table id="cmp"></table></div></div>
     <div class="sec"><h3 class="sh3">AIのひとこと<button class="r" id="aiGo">解説してもらう</button></h3><div class="card"><div class="aiq" id="aiT"></div></div></div>
-    <div class="sec"><h3 class="sh3">削れる所<small>大きい順</small></h3><div class="card" id="cuts"></div></div>
-    <div class="sec"><h3 class="sh3">毎月の固定の支払い</h3><div class="card" id="subs"></div></div>
-    <div class="sec"><h3 class="sh3">削ったらどうなる？</h3><div class="card" id="sim"></div></div>
+    <div class="sec"><button class="askb" id="planB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M7 15l3-4 3 2 5-7"/></svg>予算をAIと決め直す<span>3つのプラン</span></button></div>
     <div class="sec"><h3 class="sh3">これまでの会議</h3><div class="card" id="pastM"></div></div>
   </section>
 
   <section class="view" id="v-ledger">
-    <h2 class="h2">明細</h2>
-    <input class="search" type="search" id="lq" placeholder="お店・カテゴリで検索" aria-label="検索">
-    <div class="chips" id="lk"></div>
-    <div id="list"></div>
+    <h2 class="h2">分析</h2>
+    <div class="chips" id="biP"></div>
+    <div class="chips" id="biK"></div>
+    <input class="search" type="search" id="lq" placeholder="お店・カテゴリで絞り込み" aria-label="絞り込み">
+    <div class="drill" id="biDrill"></div>
+    <div class="kpi" id="biKpi"></div>
+    <p class="lead" id="biKs" style="margin-top:8px"></p>
+    <div class="sec"><h3 class="sh3">推移<small id="biTs"></small></h3><div class="card"><div class="trend" id="biT"></div><div class="tlab" id="biTl"></div><div class="leg" id="biLeg"></div></div></div>
+    <div class="sec"><h3 class="sh3">内訳<small>押すとそこに絞り込み</small></h3><div class="chips" id="biDim" style="margin:0 0 10px"></div><div class="card" id="biR"></div></div>
+    <div class="sec" id="biHs" hidden><h3 class="sh3">曜日 × 時間帯</h3><div class="card"><div class="heat" id="biH"></div></div></div>
+    <div class="sec"><h3 class="sh3" id="lsH">明細</h3><div class="chips" id="biS" style="margin:0 0 4px"></div><div id="list"></div><button class="btn g" id="biMore" hidden style="margin-top:12px">もっと見る</button></div>
   </section>
 </div>
 
@@ -273,8 +377,9 @@ td:first-child{font-family:var(--jp);font-weight:700}
   <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>ホーム</a>
   <a href="#wallet" data-v="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>お財布</a>
   <a href="#look" data-v="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M11 19V5M17 19v-6M2 19h20"/></svg>振り返り<i class="bd" id="lookBd" hidden></i></a>
-  <a href="#ledger" data-v="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/></svg>明細</a>
+  <a href="#ledger" data-v="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/></svg>分析</a>
 </nav>
+<div class="show" id="show" hidden role="dialog" aria-modal="true" aria-label="ふたりの決算発表"></div>
 <div class="sheet" id="sheet" hidden><div class="sb" id="sb" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -301,7 +406,7 @@ let onClose=null;
 function sheet(h){$('#sb').innerHTML='<div class="grab"></div>'+h;$('#sheet').hidden=false;$('#sb').scrollTop=0}
 function close(){$('#sheet').hidden=true;if(onClose){const f=onClose;onClose=null;f()}}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-x]'))close()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)close()});
+addEventListener('keydown',e=>{if(!$('#show').hidden){if(e.key==='Escape')closeShow();else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);return}if(e.key==='Escape'&&!$('#sheet').hidden)close()});
 const X='<button class="x" data-x aria-label="閉じる">×</button>';
 const err=s=>{$('#err').hidden=!s;$('#err').textContent=s||''};
 
@@ -341,11 +446,12 @@ const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
 let cache={};const memo=(k,f)=>k in cache?cache[k]:(cache[k]=f());
 const invalidate=()=>{cache={}};
 /* daily budget: history average trimmed ~5%; food group split by the latest cycle (older records lumped 外食 into 食費) */
-function proposal(){return memo('prop',()=>{const pf=pastFull().slice(-4),out={};
+function propose(cut,tag){return memo('prop'+tag,()=>{const pf=pastFull().slice(-4),out={};
   const av=it=>pf.length?pf.reduce((s,c)=>s+sum(all().filter(t=>inC(t,c)&&kindOf(t)==='日常'&&it.c.includes(t.category))),0)/pf.length:0;
   const F=ITEMS.slice(0,3),hasSplit=c=>all().some(t=>inC(t,c)&&kindOf(t)==='日常'&&(t.category==='外食'||t.category==='コンビニ')),last=[...pf].reverse().find(hasSplit)||(hasSplit(cycleOf(TODAY))?cycleOf(TODAY):pf[pf.length-1]),G=F.reduce((s,it)=>s+av(it),0),lt=F.map(it=>last?Math.max(0,sum(all().filter(t=>inC(t,last)&&kindOf(t)==='日常'&&it.c.includes(t.category)))):0),LT=lt.reduce((a,b)=>a+b,0);
-  ITEMS.forEach((it,i)=>{const v=i<3&&LT?G*lt[i]/LT:av(it);out[it.k]=Math.max(0,Math.round(v*(it.cut||1)/500)*500)});
+  ITEMS.forEach((it,i)=>{const v=i<3&&LT?G*lt[i]/LT:av(it);out[it.k]=Math.max(0,Math.round(v*((cut?cut[it.k]:it.cut)||1)/500)*500)});
   const tot=Object.values(out).reduce((a,b)=>a+b,0),lim=AVAIL()*.95;if(tot>lim&&tot>0){const f=lim/tot;for(const k in out)out[k]=Math.round(out[k]*f/500)*500}return out})}
+function proposal(){return propose(null,'')}
 const rough=()=>pastFull().length<4;
 const plan=()=>memo('plan',()=>{const p=SET.plan&&Object.keys(SET.plan).length?SET.plan:proposal(),o={};for(const it of ITEMS)o[it.k]=+p[it.k]||0;return o});
 const budget=()=>Object.values(plan()).reduce((a,b)=>a+b,0);
@@ -434,8 +540,8 @@ function judge(q){const s=state(),P=pool(),cap=Math.max(10000,AVAIL()-budget());
 $('#askB').onclick=()=>openAsk('');
 function openAsk(pre){sheet(`<div class="shd"><h2>これやっていい？</h2>${X}</div>
   <form id="askF" style="display:flex;gap:8px;margin-bottom:10px"><input id="askI" class="search" style="margin:0;flex:1" placeholder="例：3月に沖縄 15万" maxlength="60" value="${esc(pre)}" aria-label="やりたいこと"><button class="btn" style="width:auto" type="submit">判定</button></form>
-  <div class="ex">${['週末に焼肉 1万','ルンバ 8万','3月に沖縄 15万','来月 帰省 6万'].map(x=>`<button>${x}</button>`).join('')}</div><div id="ans"></div>`);
-  $('#askF').onsubmit=e=>{e.preventDefault();ask($('#askI').value.trim())};$('.ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#askI').value=b.textContent;ask(b.textContent)}};
+  <div id="ans"></div>`);
+  $('#askF').onsubmit=e=>{e.preventDefault();ask($('#askI').value.trim())};
   if(pre)ask(pre);else setTimeout(()=>$('#askI').focus(),80)}
 async function ask(s){const q=parseAsk(s);if(!q.amt){toast('金額も入れてください（例：ルンバ 8万）');return}const j=judge(q);const L={good:'OK',warn:'注意',bad:'待った'};
   const draw=()=>{$('#ans').innerHTML=`<div class="card"><div class="sig"><span class="lamp" style="background:var(--${j.lv})">${L[j.lv]}</span><div><b>${esc(j.what)} ${Y(j.amt)}</b><span id="aWhy">${esc(j.why)}</span></div></div>
@@ -519,74 +625,165 @@ function renderLook(){const cys=cycles().slice(-7);if(!LC||!cys.find(c=>c.start=
 原因上位:${causes.map(x=>`${x.k} +${Math.round(x.d)}円（${x.top?x.top.n+' '+x.top.c+'回':''}）`).join('、')||'なし'}
 カテゴリ(今月/平均):${ITEMS.map(it=>`${it.k} ${cs.cat[it.k]||0}/${Math.round(avgC.length?avgC.reduce((s,x)=>s+val(x,it.k),0)/avgC.length:0)}`).join('、')}
 曜日別:${WD.split('').map((w,i)=>w+Math.round(sum(cs.daily.filter(t=>fromKey(dOf(t)).getDay()===i)))).join(' ')}`,{modelTier:'default'});AIC[key]=((r&&r.text)||'').trim()||'—';$('#aiT').textContent=AIC[key]}catch(e){$('#aiT').textContent='AIに問い合わせできませんでした。'}};
-  /* cuts */
-  const base=pastFull().slice(-3).length?pastFull().slice(-3):[c];const ideas=[];
-  for(const it of ITEMS){const list=all().filter(t=>kindOf(t)==='日常'&&itemOf(t.category).k===it.k&&base.some(x=>inC(t,x))&&t.amount>0);if(list.length<3)continue;const per=sum(list)/base.length,cnt=list.length/base.length,avgT=sum(list)/list.length;
-    const shops={};for(const t of list)shops[t.content]=(shops[t.content]||0)+1;const top=Object.entries(shops).sort((a,b)=>b[1]-a[1])[0];
-    if(['外食','コンビニ','趣味・娯楽','衣服・美容','日用品'].includes(it.k)){const red=Math.max(1,Math.round(cnt/3));ideas.push({t:`${it.k}を月${Math.round(cnt)}回 → ${Math.round(cnt-red)}回に`,s:Math.round(red*avgT/100)*100,n:`1回平均 ${Y(avgT)}${top?` ・ 多いのは ${top[0]}（${Math.round(top[1]/base.length)}回/月）`:''}`})}
-    else if(per>10000)ideas.push({t:`${it.k}を1割減らす`,s:Math.round(per*.1/100)*100,n:`月平均 ${Y(per)}`})}
-  const subs=detectSubs();const stale=subs.filter(x=>x.stale);for(const x of stale)ideas.push({t:`${x.name} を見直す`,s:x.avg,n:'最近の請求がない固定の支払い'});
-  ideas.sort((a,b)=>b.s-a.s);
-  $('#cuts').innerHTML=ideas.slice(0,5).map(x=>`<div class="rk"><b>${esc(x.t)}</b><span class="v">月 ${Y(x.s)}</span><small>${esc(x.n)} ・ 年間 ${Y(x.s*12)}</small></div>`).join('')||'<p class="empty">明細がもう少し増えると提案が出ます</p>';
-  $('#subs').innerHTML=subs.length?subs.map(x=>`<div class="li"><span>${esc(x.name)}<small>${esc(x.cat)} ・ ${x.n}か月連続${x.stale?' ・ 最近請求なし':''}</small></span><span style="text-align:right"><b>${Y(x.avg)}</b><small>年 ${Y(x.avg*12)}</small></span></div>`).join('')+`<p class="lead" style="margin:8px 0 0">合計 月${Y(subs.reduce((s,x)=>s+x.avg,0))} ・ 年${Y(subs.reduce((s,x)=>s+x.avg,0)*12)}</p>`:'<p class="empty">毎月決まった支払いは見つかっていません</p>';
-  renderSim();renderPastM()}
-let SIM={};
-function renderSim(){const pl=plan(),top=ITEMS.filter(it=>pl[it.k]>0&&['外食','コンビニ','趣味・娯楽','衣服・美容','日用品','食費'].includes(it.k)).sort((a,b)=>pl[b.k]-pl[a.k]).slice(0,4);
-  const tot=()=>top.reduce((s,it)=>s+Math.round(pl[it.k]*(SIM[it.k]||0)/100),0);
-  const goal=[...GOALS.values()].filter(g=>!g.done).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1)[0];
-  const res=()=>{const m=tot(),base=Math.max(1,state().save>0?state().save:AVAIL()-budget());let g='';if(goal&&m>0){const rest=Math.max(0,goal.target-(goal.saved||0)),a=Math.ceil(rest/base),b=Math.ceil(rest/(base+m));g=`<br>目標「${esc(goal.name)}」に <b>${Math.max(0,a-b)}か月</b> 早く届きます（${a}か月 → ${b}か月）。`}
-    return m?`毎月 <b>${Y(m)}</b> 浮いて、1年で <b>${Y(m*12)}</b>。${g}`:'スライダーを動かすと、浮くお金がすぐに出ます。'};
-  $('#sim').innerHTML=top.map(it=>`<div class="sl"><div class="t"><span>${esc(it.k)}（予算 ${Y(pl[it.k])}）</span><span class="n" id="sv-${it.k}">${SIM[it.k]?'−'+SIM[it.k]+'%':'そのまま'}</span></div><input type="range" min="0" max="40" step="5" value="${SIM[it.k]||0}" data-k="${esc(it.k)}" aria-label="${esc(it.k)}を何％減らすか"></div>`).join('')+`<div class="simr" id="simr">${res()}</div>`;
-  $('#sim').querySelectorAll('input').forEach(r=>r.oninput=()=>{SIM[r.dataset.k]=+r.value;$('#sv-'+r.dataset.k).textContent=+r.value?'−'+r.value+'%':'そのまま';$('#simr').innerHTML=res()})}
-function renderPastM(){const p=[...MEETS.entries()].sort((a,b)=>a[0]<b[0]?1:-1);$('#pastM').innerHTML=p.length?p.map(([k,m])=>`<div class="li"><span>${esc(ms(k))}締め<small>${esc(String(m.summary||'').slice(0,60))}</small></span><b style="color:${(m.saved||0)>=0?'var(--good)':'var(--bad)'}">${Y(m.saved||0)}</b></div>`).join(''):'<p class="empty">締めの翌日から、ふたり会議ができます</p>'}
+  renderPastM()}
+function renderPastM(){const p=[...MEETS.entries()].sort((a,b)=>a[0]<b[0]?1:-1);$('#pastM').innerHTML=p.length?p.map(([k,m])=>`<button class="li" data-meet="${esc(k)}"><span>${esc(ms(k))}締め<small>${esc(String(m.summary||'').slice(0,60))}</small></span><b style="color:${(m.saved||0)>=0?'var(--good)':'var(--bad)'}">${Y(m.saved||0)}</b></button>`).join(''):'<p class="empty">締めの翌日から、ふたり会議ができます</p>'}
 $('#lcy').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){LC=b.dataset.c;renderLook()}});
 $('#causes').addEventListener('click',e=>{const b=e.target.closest('[data-cause]'),t=e.target.closest('[data-tx]');if(t){openTx(t.dataset.tx);return}if(!b)return;const c=cycles().find(x=>x.start===LC),k=b.dataset.cause;
   const l=cstat(c).daily.filter(t=>itemOf(t.category).k===k).sort((a,b)=>b.amount-a.amount);sheet(`<div class="shd"><h2>${esc(k)}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${c.m}月分 ・ ${l.length}件 ・ ${Y(sum(l))}（金額の大きい順）</p><div class="rows">${l.map(rowHTML).join('')}</div>`)});
-$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const k=b.dataset.day,l=all().filter(t=>dOf(t)===k).sort((a,b)=>a.date<b.date?-1:1);
-  sheet(`<div class="shd"><h2>${esc(md(k))}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${l.length}件 ・ ${Y(sum(l))}</p>${l.length?`<div class="rows">${l.map(rowHTML).join('')}</div>`:'<p class="empty">この日は使っていません</p>'}`)});
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b)openDay(b.dataset.day)});
+function openDay(k){const l=all().filter(t=>dOf(t)===k).sort((a,b)=>a.date<b.date?-1:1);
+  sheet(`<div class="shd"><h2>${esc(md(k))}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${l.length}件 ・ ${Y(sum(l))}</p>${l.length?`<div class="rows">${l.map(rowHTML).join('')}</div>`:'<p class="empty">この日は使っていません</p>'}`)}
+$('#pastM').addEventListener('click',e=>{const b=e.target.closest('[data-meet]');if(!b)return;const c=cycles().find(x=>x.end===b.dataset.meet);if(c)openMeeting(c)});
+$('#planB').onclick=()=>openPlan();
 
-/* ---------- ふたり会議 ---------- */
-function openMeeting(){const pm=pendingMeeting();if(!pm)return;const cs=cstat(pm),pl=plan(),B=budget();let i=0,adj=null,sum5='';
-  const ov=ITEMS.map(it=>({k:it.k,b:pl[it.k],av:cs.cat[it.k]||0})).map(x=>({...x,d:x.b-x.av}));const good=ov.filter(x=>x.d>0).sort((a,b)=>b.d-a.d),bad=ov.filter(x=>x.d<0).sort((a,b)=>a.d-b.d);
-  const big=cs.tx.slice().sort((a,b)=>b.amount-a.amount)[0];
-  const S=[{h:cs.saved>=0?'今月、貯金できた額':'今月は少し足りませんでした',v:Y(cs.saved),c:cs.saved>=0?'var(--good)':'var(--bad)',p:`日常 ${Y(cs.by.日常)}（予算 ${Y(B)}） ・ 特別 ${Y(cs.by.特別)} ・ 税 ${Y(cs.by.税)}\n${nm('a')} ${Y(sum(cs.tx.filter(t=>whoOf(t)==='a')))} ／ ${nm('b')} ${Y(sum(cs.tx.filter(t=>whoOf(t)==='b')))}`},
-    {h:'頑張ったカテゴリ',v:good[0]?good[0].k:'—',c:'var(--good)',p:good.slice(0,3).map(x=>`${x.k}：予算 ${Y(x.b)} に対して ${Y(x.av)}（${SY(x.d)}）`).join('\n')||'予算より少なかったカテゴリはありませんでした。'},
-    {h:'使いすぎたカテゴリ',v:bad[0]?bad[0].k:'なし',c:bad[0]?'var(--bad)':'var(--good)',p:bad.slice(0,3).map(x=>`${x.k}：予算 ${Y(x.b)} に対して ${Y(x.av)}（${Y(-x.d)} 多い）`).join('\n')||'すべて予算内でした。'},
-    {h:'いちばん大きな支出',v:big?Y(big.amount):'—',p:big?`${md(dOf(big))} ${big.content}（${kindOf(big)}・${nm(whoOf(big))}）`:'—'},
-    {h:'AIのまとめ',ai:true,p:SAMPLE?'まとめを書いています…':'AIが使える環境で開くと、ここにまとめが出ます。'}];
-  const draw=()=>{if(i<S.length){const s=S[i];sheet(`<div class="shd"><h2>${ms(pm.end)}締めのふたり会議</h2>${X}</div><div class="slide"><div class="no">${i+1} / ${S.length+1}</div><h3>${esc(s.h)}</h3>${s.v!=null?`<div class="bigv n" style="color:${s.c||'var(--ink)'}">${esc(s.v)}</div>`:''}<p id="slP">${esc(s.p)}</p></div><div class="pg">${[...S,0].map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="two"><button class="btn g" id="mp" ${i?'':'disabled'}>戻る</button><button class="btn" id="mn">次へ</button></div>`);
-      if(s.ai&&!s.asked&&SAMPLE){s.asked=true;SAMPLE(`夫婦の家計の月次振り返り。日本語150字以内、温かく前向きに、数字はデータのものだけ。最後に来月ひとつだけ意識することを提案。\n${pm.start}〜${pm.end} 貯金:${Math.round(cs.saved)}円 日常:${cs.by.日常}円(予算${B}円) 特別:${cs.by.特別}円\nカテゴリ(予算/実績):${ov.map(x=>x.k+' '+x.b+'/'+x.av).join('、')}`,{modelTier:'default'}).then(r=>{s.p=((r&&r.text)||'').trim()||'—';sum5=s.p;const el=$('#slP');if(el&&i===S.length-1)el.textContent=s.p}).catch(()=>{s.p='AIに問い合わせできませんでした。'})}
-      $('#mp').onclick=()=>{i--;draw()};$('#mn').onclick=()=>{i++;draw()};return}
-    if(!adj)adj={...proposal()};const tot=Object.values(adj).reduce((a,b)=>a+b,0);
-    sheet(`<div class="shd"><h2>来月の予算を決める</h2>${X}</div><p class="lead" style="margin:0 0 8px">AIの案：実績から約5%減らしました（外食・コンビニ・趣味が中心）。${rough()?'データが少ないので目安です。':''}ふたりで ± を押して決めます。</p>
-      <div class="card">${ITEMS.map(it=>`<div class="adj"><span><b>${esc(it.k)}</b><small>前回 ${Y(cs.cat[it.k]||0)}</small></span><span class="step"><button data-k="${esc(it.k)}" data-d="-1000" aria-label="${esc(it.k)}を減らす">−</button><b class="n">${Y(adj[it.k])}</b><button data-k="${esc(it.k)}" data-d="1000" aria-label="${esc(it.k)}を増やす">＋</button></span></div>`).join('')}
-      <div class="adj" style="border:0"><b>合計</b><b class="n">${Y(tot)}</b></div><p class="lead" style="margin:0">使えるお金 ${Y(AVAIL())} − 予算 ＝ 毎月の貯金目標 <b class="n" style="color:var(--good)">${Y(AVAIL()-tot)}</b></p></div>
-      <div class="two" style="margin-top:12px"><button class="btn g" id="mb">戻る</button><button class="btn" id="mok">この予算で確定</button></div>`);
-    $('#sb').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{adj[b.dataset.k]=Math.max(0,adj[b.dataset.k]+(+b.dataset.d));const y=$('#sb').scrollTop;draw();$('#sb').scrollTop=y});
-    $('#mb').onclick=()=>{i=S.length-1;draw()};
-    $('#mok').onclick=async e=>{e.target.disabled=true;SET.plan={...adj};await saveSet();let moved=0;const gs=[...GOALS.values()].filter(g=>!g.done);
-      if(cs.saved>0&&gs.length){const need=gs.map(g=>Math.max(1,(g.target-(g.saved||0))/monthsTo(g.date))),T=need.reduce((a,b)=>a+b,0);for(let j=0;j<gs.length;j++){const add=Math.round(cs.saved*need[j]/T),saved=(+gs[j].saved||0)+add;moved+=add;await putC('goals',gs[j].id,{...gs[j],saved,done:saved>=gs[j].target},GOALS)}}
-      await putC('meetings',pm.end,{saved:Math.round(cs.saved),plan:SET.plan,at:new Date().toISOString(),toGoals:moved,summary:sum5},MEETS);close();refresh();toast(moved?`予算を確定。${Y(moved)}を目標へ`:'来月の予算を確定しました')}};
-  draw()}
+/* ---------- ふたりの決算発表 ---------- */
+const PLANCUT={ゆるめ:{外食:.95,コンビニ:.95,'趣味・娯楽':.95},ふつう:null,がんばる:{外食:.75,コンビニ:.7,'趣味・娯楽':.8,'衣服・美容':.85,日用品:.9,食費:.95}};
+const PLANDESC={ゆるめ:'いまの暮らしのまま、少しだけ締める',ふつう:'外食・コンビニ・趣味を1割ほど',がんばる:'外食・コンビニ・趣味を2〜3割'};
+const r500=v=>Math.max(0,Math.round(v/500)*500);
+function cutIdeas(){return memo('ideas',()=>{const pf=pastFull().slice(-3),base=pf.length?pf:[cycleOf(TODAY)],ideas=[];
+  for(const it of ITEMS){const list=all().filter(t=>kindOf(t)==='日常'&&itemOf(t.category).k===it.k&&base.some(x=>inC(t,x))&&t.amount>0);if(list.length<3)continue;const per=sum(list)/base.length,cnt=list.length/base.length,avgT=sum(list)/list.length;
+    const shops={};for(const t of list)shops[t.content]=(shops[t.content]||0)+1;const top=Object.entries(shops).sort((a,b)=>b[1]-a[1])[0];
+    if(['外食','コンビニ','趣味・娯楽','衣服・美容','日用品'].includes(it.k)&&cnt>=2){const red=Math.max(1,Math.round(cnt/3));ideas.push({id:'c-'+it.k,k:it.k,t:`${it.k}を月${Math.round(cnt)}回 → ${Math.round(cnt-red)}回に`,s:Math.round(red*avgT/100)*100,n:`1回平均 ${Y(avgT)}${top?` ・ 多いのは ${top[0]}（月${Math.max(1,Math.round(top[1]/base.length))}回）`:''}`})}
+    else if(per>10000)ideas.push({id:'p-'+it.k,k:it.k,t:`${it.k}を1割減らす`,s:Math.round(per*.1/100)*100,n:`月平均 ${Y(per)}`})}
+  for(const x of detectSubs().filter(x=>x.stale))ideas.push({id:'s-'+x.name,k:itemOf(x.cat).k,t:`${x.name} を解約する`,s:x.avg,n:'最近請求がない固定の支払い'});
+  return ideas.sort((a,b)=>b.s-a.s)})}
+const SH=$('#show');let SHOW=null,swiped=false;
+function showOpen(){SH.hidden=false;document.body.style.overflow='hidden'}
+function closeShow(){if(SHOW)clearInterval(SHOW.tm);SH.hidden=true;SH.innerHTML='';SHOW=null;document.body.style.overflow=''}
+function openMeeting(cy){const c=cy||pendingMeeting();if(!c)return;const cs=cstat(c),pl=plan(),B=budget(),pm=pendingMeeting();
+  const prevs=cycles().filter(x=>x.end<c.start),prev=prevs[prevs.length-1],hist=[...prevs.slice(-5),c];
+  const ov=ITEMS.map(it=>({k:it.k,b:pl[it.k],av:cs.cat[it.k]||0})).map(x=>({...x,d:x.av-x.b}));
+  const over=ov.filter(x=>x.d>0).sort((a,b)=>b.d-a.d),good=ov.filter(x=>x.d<0&&x.b>0&&x.k!=='その他').sort((a,b)=>a.d-b.d);
+  const shopTop=k=>{const by={};for(const t of cs.daily)if(itemOf(t.category).k===k){const o=by[t.content]||(by[t.content]={n:t.content,v:0,c:0});o.v+=+t.amount;o.c++}return Object.values(by).sort((a,b)=>b.v-a.v)[0]};
+  const sv=cs.saved,A=AVAIL(),dly=cs.by.日常,spc=cs.by.特別,tax=cs.by.税;
+  const local=`今期は${sv>=0?Y(sv)+'の黒字':Y(-sv)+'の赤字'}でした。${over[0]?`いちばんの原因は${over[0].k}（予算より${Y(over[0].d)}多い）。`:''}${spc?`特別費が${Y(spc)}あり、日常とは別に計算しています。`:''}${good[0]?`${good[0].k}はよく抑えられました。`:''}\n来期は${over[0]?over[0].k:'このペース'}を意識していきましょう。`;
+  SHOW={c,cs,pending:!!(pm&&pm.end===c.end&&!MEETS.has(c.end)),i:0,ai:null,local,mode:'slides',slides:[]};
+  const S=SHOW.slides,d=n=>`style="--d:${n}s"`,yr=fromKey(c.end).getFullYear();
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>FY${yr} ・ ${c.m}月期</p><h2 class="sh1" ${d(.15)}>ふたりの<br>決算発表</h2><p class="sub" ${d(.4)}>${ms(c.start)} 〜 ${ms(c.end)} の区切り</p><p class="hint" ${d(1)}>タップで次へ →</p></div>`);
+  const lo=Math.min(0,sv,A-dly-spc-tax),hi=Math.max(A,1),span=hi-lo||1,P=v=>(v-lo)/span*100;
+  const wr=[['使えるお金',0,A,'#64a8ff',Y(A)],['日常',A-dly,A,'#ff6961','−'+Y(dly)],['特別',A-dly-spc,A-dly,'#ff9f0a','−'+Y(spc)],['税',A-dly-spc-tax,A-dly-spc,'#ffd60a','−'+Y(tax)],['貯金',Math.min(0,sv),Math.max(0,sv),sv>=0?'#30d158':'#ff453a',Y(sv)]];
+  const vs=prev?sv-cstat(prev).saved:null;
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>今期の貯金（純利益）</p><b class="mega n" data-count="${Math.round(sv)}" style="--d:.1s;color:${sv>=0?'#30d158':'#ff453a'}">¥0</b>${vs!=null?`<p class="badge ${vs>=0?'':'dn'}" ${d(.5)}>前期比 ${SY(vs)}</p>`:''}<div class="wfs" ${d(.7)}>${wr.map((r,j)=>{const a=Math.min(r[1],r[2]),b=Math.max(r[1],r[2]);return`<div class="wf"><span>${r[0]}</span><div class="trk"><i style="left:${P(a).toFixed(2)}%;background:${r[3]};transition-delay:${.9+j*.25}s" data-w="${(P(b)-P(a)).toFixed(2)}"></i></div><b class="n">${r[4]}</b></div>`}).join('')}</div></div>`);
+  const hv=hist.map(x=>({c:x,v:x===c?sv:cstat(x).saved})),mp=Math.max(1,...hv.map(x=>Math.max(0,x.v))),mn=Math.max(0,...hv.map(x=>Math.max(0,-x.v))),tot=mp+mn,pz=mp/tot,plus=hv.filter(x=>x.v>=0).length;
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>貯金の推移</p><h2 class="sh2" ${d(.1)}>${hv.length}か月のうち <span style="color:#30d158">${plus}か月</span> 黒字</h2><div class="tchart" ${d(.3)}>${hv.map((x,j)=>{const h=Math.abs(x.v)/tot*100,cur=x.c===c,pos=x.v>=0;return`<div class="tcol${cur?' cur':''}"><i style="${pos?`bottom:${((1-pz)*100).toFixed(1)}%`:`top:${(pz*100).toFixed(1)}%`};background:${pos?'#30d158':'#ff453a'};transition-delay:${.5+j*.12}s" data-h="${h.toFixed(1)}"></i><em class="n" style="${pos?`bottom:calc(${((1-pz)*100+h).toFixed(1)}% + 4px)`:`top:calc(${Math.min(100,pz*100+h).toFixed(1)}% - 18px);color:#fff`}">${x.v<0?'−':''}${Math.abs(Math.round(x.v/1000))}k</em><small>${x.c.m}月</small></div>`}).join('')}<div class="zl" style="top:${(pz*100).toFixed(1)}%"></div></div></div>`);
+  const rb=ov.filter(x=>x.b>0||x.av>0),sc=Math.max(1,...rb.map(x=>Math.max(x.b,x.av)));
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>予算と実績</p><h2 class="sh2" ${d(.1)}>日常 ${Y(dly)} <small>/ 予算 ${Y(B)}</small></h2><div ${d(.3)}>${rb.map((x,j)=>`<div class="bv"><span>${esc(x.k)}</span><div class="trk"><i style="background:${x.d>0?'#ff453a':'#30d158'};transition-delay:${.4+j*.08}s" data-w="${(x.av/sc*100).toFixed(1)}"></i><u style="left:${(x.b/sc*100).toFixed(1)}%"></u></div><b class="n" style="color:${x.d>0?'#ff6961':'rgba(255,255,255,.75)'}">${x.d>0?'+'+Y(x.d):Y(x.av)}</b></div>`).join('')}</div><p class="sub" ${d(1.3)}>白い線が予算。赤は予算オーバー（+は超えた額）</p></div>`);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>使いすぎの原因</p>${over.slice(0,3).map((x,j)=>{const t=shopTop(x.k);return`<div class="cz" ${d(.2+j*.25)}><span class="no">${j+1}</span><div><b>${esc(x.k)}</b><small>${t?`${esc(t.n)} ${t.c}回 ${Y(t.v)} が中心`:''}</small></div><b class="n" style="color:#ff6961">+${Y(x.d)}</b></div>`}).join('')||`<h2 class="sh2" ${d(.2)}>使いすぎはありませんでした</h2>`}${good[0]?`<p class="eyebrow" style="--d:1.1s;margin-top:26px;color:#30d158">今期のMVP</p><div class="cz" style="--d:1.3s"><span class="no g">★</span><div><b>${esc(good[0].k)}</b><small>予算より ${Y(-good[0].d)} 少なく済みました</small></div></div>`:''}</div>`);
+  const wa=sum(cs.tx.filter(t=>whoOf(t)==='a')),wb=sum(cs.tx.filter(t=>whoOf(t)==='b')),wt=Math.max(1,wa+wb),big=cs.tx.slice().sort((a,b)=>b.amount-a.amount)[0];
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>ふたりの内訳</p><div class="duo" ${d(.2)}><i style="background:#64a8ff;transition-delay:.4s" data-w="${(wa/wt*100).toFixed(1)}"></i><i style="background:#ff7eb0;transition-delay:.4s" data-w="${(wb/wt*100).toFixed(1)}"></i></div><div class="duol" ${d(.5)}><span><b class="n" data-count="${Math.round(wa)}">¥0</b>${esc(nm('a'))} ${Math.round(wa/wt*100)}%</span><span style="text-align:right"><b class="n" data-count="${Math.round(wb)}">¥0</b>${esc(nm('b'))} ${Math.round(wb/wt*100)}%</span></div>${big?`<p class="eyebrow" style="--d:1s;margin-top:34px">いちばん大きな支出</p><div class="cz" style="--d:1.2s"><span class="no b">↑</span><div><b>${esc(big.content)}</b><small>${esc(md(dOf(big)))} ・ ${esc(kindOf(big))} ・ ${esc(nm(whoOf(big)))}</small></div><b class="n">${Y(big.amount)}</b></div>`:''}</div>`);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>AIの総評</p><p class="aitxt" id="aiS" ${d(.2)}></p></div>`);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>NEXT</p><h2 class="sh1" ${d(.1)}>来期の計画を<br>立てよう</h2><p class="sub" ${d(.3)}>AIが3つのプランと、減らせる所を用意しました。<br>効果を見比べて選ぶだけです。</p><button class="go" id="toPlan" ${d(.5)}>プランを見る →</button></div>`);
+  if(SAMPLE){const me=SHOW;SAMPLE(`夫婦の家計の月次決算を発表する司会者として、日本語160字以内で総評を書く。温かく前向き、数字はデータのものだけ。最後に来期ひとつだけ意識することを提案。\n${c.start}〜${c.end} 貯金:${Math.round(sv)}円 日常:${dly}円(予算${B}円) 特別:${spc}円 税:${tax}円\nカテゴリ(予算/実績):${ov.map(x=>x.k+' '+x.b+'/'+x.av).join('、')}\n使いすぎ上位:${over.slice(0,3).map(x=>{const t=shopTop(x.k);return x.k+(t?'('+t.n+' '+t.c+'回)':'')}).join('、')||'なし'}`,{modelTier:'default'}).then(r=>{me.ai=((r&&r.text)||'').trim()||me.local;if(SHOW===me&&me.i===6)typeAI()}).catch(()=>{me.ai=me.local;if(SHOW===me&&me.i===6)typeAI()})}
+  showOpen();drawSlide()}
+function drawSlide(){const s=SHOW;SH.innerHTML=`<div class="bars">${s.slides.map((_,j)=>`<i class="${j<s.i?'done':j===s.i?'on':''}"><b></b></i>`).join('')}</div><div class="shd2"><span>ふたりの決算発表</span><button class="sx" id="shX" aria-label="閉じる">×</button></div><div class="stage" id="stage">${s.slides[s.i]()}</div>`;
+  $('#shX').onclick=closeShow;const tp=$('#toPlan');if(tp)tp.onclick=()=>openPlan();runAnim($('#stage'));if(s.i===6)typeAI()}
+function go(dl){const s=SHOW;if(!s||s.mode!=='slides')return;const ni=s.i+dl;if(ni<0||ni>=s.slides.length)return;clearInterval(s.tm);s.i=ni;drawSlide()}
+SH.addEventListener('click',e=>{if(swiped){swiped=false;return}if(!SHOW||SHOW.mode!=='slides'||e.target.closest('button'))return;go(e.clientX<innerWidth/3?-1:1)});
+let sx0=null;SH.addEventListener('touchstart',e=>{sx0=e.touches[0].clientX},{passive:true});
+SH.addEventListener('touchend',e=>{if(sx0==null)return;const dx=e.changedTouches[0].clientX-sx0;sx0=null;if(Math.abs(dx)>50&&SHOW&&SHOW.mode==='slides'){swiped=true;setTimeout(()=>swiped=false,400);go(dx<0?1:-1)}});
+function runAnim(root){const els=root.querySelectorAll('[data-w],[data-h]');requestAnimationFrame(()=>requestAnimationFrame(()=>els.forEach(e=>{if(e.dataset.w!=null)e.style.width=e.dataset.w+'%';if(e.dataset.h!=null)e.style.height=e.dataset.h+'%'})));
+  root.querySelectorAll('[data-count]').forEach(e=>{const to=+e.dataset.count;if(reduce){e.textContent=Y(to);return}const dl=(parseFloat(getComputedStyle(e).getPropertyValue('--d'))||0)*1000+250;const t0=performance.now()+dl;const f=now=>{if(!e.isConnected)return;const p=Math.min(1,Math.max(0,(now-t0)/1100)),k=1-Math.pow(1-p,3);e.textContent=Y(to*k);if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+function typeAI(){const el=$('#aiS');if(!el||!SHOW)return;const txt=SHOW.ai||(SAMPLE?null:SHOW.local);if(txt==null){el.textContent='AIが総評を書いています…';return}clearInterval(SHOW.tm);if(reduce){el.textContent=txt;return}let k=0;SHOW.tm=setInterval(()=>{k+=2;el.textContent=txt.slice(0,k);if(k>=txt.length)clearInterval(SHOW.tm)},35)}
 
-/* ================= LEDGER ================= */
-let LF={q:'',k:''};
+/* ---------- 来期の計画（AIの3プラン＋減らせる所） ---------- */
+function openPlan(){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SHOW={c,cs:cstat(c),pending:false};showOpen()}clearInterval(SHOW.tm);SHOW.mode='plan';
+  const c=SHOW.c,cs=SHOW.cs,pending=SHOW.pending,cur=plan(),PL={};for(const k in PLANCUT)PL[k]=propose(PLANCUT[k],k==='ふつう'?'':k);
+  const ideas=cutIdeas().slice(0,6),subs=detectSubs(),goal=[...GOALS.values()].filter(g=>!g.done).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1)[0];
+  const over=ITEMS.map(it=>({k:it.k,d:(cs.cat[it.k]||0)-cur[it.k]})).filter(x=>x.d>1000).sort((a,b)=>b.d-a.d);
+  const st={sel:'ふつう',lev:new Set(),adj:{},fine:false,touched:false},me=SHOW;
+  const tot=o=>Object.values(o).reduce((a,b)=>a+b,0),saveOf=o=>AVAIL()-tot(o);
+  const final=()=>{const o={...PL[st.sel]};for(const id of st.lev){const x=ideas.find(i=>i.id===id);if(x)o[x.k]=Math.max(0,o[x.k]-x.s)}for(const k in st.adj)o[k]=Math.max(0,o[k]+st.adj[k]);for(const k in o)o[k]=r500(o[k]);return o};
+  const goalM=o=>{if(!goal)return null;const rest=Math.max(0,goal.target-(goal.saved||0)),s=saveOf(o);return s>0?Math.max(1,Math.ceil(rest/s)):null};
+  const changes=o=>ITEMS.map(it=>({k:it.k,was:cs.cat[it.k]||0,now:o[it.k]})).filter(x=>x.was-x.now>500).sort((a,b)=>(b.was-b.now)-(a.was-a.now)).slice(0,3);
+  const localPick=cs.saved>=0?'ふつう':'がんばる';
+  const aiHTML=()=>{const a=me.planAI;if(a===undefined&&SAMPLE)return'<span style="opacity:.7">AIが進め方を考えています…</span>';const o=a||{pick:localPick,why:cs.saved>=0?'前期は黒字。ムリのない範囲で貯金を増やせます。':'前期は赤字なので、まずは赤字を止めるところから。',actions:ideas.slice(0,3).map(x=>x.t)};
+    return`<b>AIのおすすめ：${esc(o.pick)}</b><div>${esc(o.why)}</div>${o.actions&&o.actions.length?`<ol>${o.actions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}`};
+  const draw=()=>{const o=final(),sc=SH.querySelector('.pscroll'),y=sc?sc.scrollTop:0,pick=(me.planAI&&me.planAI.pick)||(!SAMPLE||me.planAI===null?localPick:'');
+    SH.innerHTML=`<div class="shd2"><span>来期の計画</span><button class="sx" id="shX" aria-label="閉じる">×</button></div><div class="pscroll"><div class="pin">
+      <h2 class="sh2" style="margin-top:6px">どのプランでいく？</h2>
+      <p class="sub">${c.m}月期の日常 ${Y(cs.by.日常)}（予算 ${Y(budget())}）。${over.length?`使いすぎ：${over.slice(0,3).map(x=>`${esc(x.k)} +${Y(x.d)}`).join('、')}`:'すべて予算内でした。'}</p>
+      <div class="aibox">${aiHTML()}</div>
+      <div class="pcs">${Object.keys(PL).map(k=>{const p=PL[k],gm=goalM(p);return`<button class="pcd${st.sel===k?' on':''}" data-p="${k}"><div class="pt"><b>${k}</b>${pick===k?'<span class="rec">AIのおすすめ</span>':''}</div><small>${PLANDESC[k]} ・ 予算 ${Y(tot(p))}</small><div class="pv"><span>毎月の貯金目標</span><b class="n" style="color:${saveOf(p)>=0?'#30d158':'#ff6961'}">${Y(saveOf(p))}</b></div><div class="pch">${changes(p).map(x=>`<span>${esc(x.k)} <s class="n">${Y(x.was)}</s> → <b class="n">${Y(x.now)}</b></span>`).join('')||'<span>前期とほぼ同じ</span>'}</div>${gm?`<small class="gm">「${esc(goal.name)}」まで約${gm}か月</small>`:''}</button>`}).join('')}</div>
+      <h3 class="ph3">さらに減らす<small>選ぶと上の計画に足されます</small></h3>
+      <div>${ideas.map(x=>`<button class="lev${st.lev.has(x.id)?' on':''}" data-l="${esc(x.id)}"><i></i><span><b>${esc(x.t)}</b><small>${esc(x.n)} ・ 年 ${Y(x.s*12)}</small></span><b class="n">−${Y(x.s)}</b></button>`).join('')||'<p class="sub">明細が増えると提案が出ます</p>'}</div>
+      <h3 class="ph3">毎月の固定の支払い<small>${subs.length?`合計 月${Y(subs.reduce((s,x)=>s+x.avg,0))}`:''}</small></h3>
+      <div>${subs.map(x=>`<div class="sli"><span>${esc(x.name)}${x.stale?' <em>最近請求なし</em>':''}</span><span class="n">${Y(x.avg)} <small>年${Y(x.avg*12)}</small></span></div>`).join('')||'<p class="sub">見つかっていません</p>'}</div>
+      <button class="ftg" id="fine">${st.fine?'細かい調整を閉じる':'カテゴリごとに細かく調整する'}</button>
+      ${st.fine?`<div>${ITEMS.map(it=>`<div class="fr"><span><b>${esc(it.k)}</b><small>前期 ${Y(cs.cat[it.k]||0)}</small></span><span class="step"><button data-k="${esc(it.k)}" data-d="-1000" aria-label="${esc(it.k)}を減らす">−</button><b class="n">${Y(o[it.k])}</b><button data-k="${esc(it.k)}" data-d="1000" aria-label="${esc(it.k)}を増やす">＋</button></span></div>`).join('')}</div>`:''}
+    </div></div>
+    <div class="pfoot"><div><small>毎月の貯金目標（${esc(st.sel)}${st.lev.size?' ＋'+st.lev.size+'件':''}）</small><b class="n" style="color:${saveOf(o)>=0?'#30d158':'#ff6961'}">${Y(saveOf(o))}</b><small>年 ${Y(saveOf(o)*12)}${goalM(o)?` ・ 目標まで約${goalM(o)}か月`:''}</small></div><button class="go" id="plOK">この計画で決める</button></div>`;
+    const ns=SH.querySelector('.pscroll');ns.scrollTop=y;
+    $('#shX').onclick=closeShow;
+    ns.onclick=e=>{const p=e.target.closest('[data-p]'),l=e.target.closest('[data-l]'),s=e.target.closest('[data-d]');if(p){st.sel=p.dataset.p;st.touched=true;draw()}else if(l){const id=l.dataset.l;st.lev.has(id)?st.lev.delete(id):st.lev.add(id);draw()}else if(s){st.adj[s.dataset.k]=(st.adj[s.dataset.k]||0)+(+s.dataset.d);draw()}else if(e.target.id==='fine'){st.fine=!st.fine;draw()}};
+    $('#plOK').onclick=async e=>{e.target.disabled=true;const f=final();SET.plan=f;await saveSet();let moved=0;
+      if(pending){const gs=[...GOALS.values()].filter(g=>!g.done);if(cs.saved>0&&gs.length){const need=gs.map(g=>Math.max(1,(g.target-(g.saved||0))/monthsTo(g.date))),T=need.reduce((a,b)=>a+b,0);for(let j=0;j<gs.length;j++){const add=Math.round(cs.saved*need[j]/T),saved=(+gs[j].saved||0)+add;moved+=add;await putC('goals',gs[j].id,{...gs[j],saved,done:saved>=gs[j].target},GOALS)}}
+        await putC('meetings',c.end,{saved:Math.round(cs.saved),plan:f,pick:st.sel,at:new Date().toISOString(),toGoals:moved,summary:me.ai||me.local||''},MEETS)}
+      closeShow();refresh();toast(moved?`計画を確定。${Y(moved)}を目標へ`:`来月の予算を${Y(tot(f))}に決めました`)}};
+  draw();
+  if(SAMPLE&&me.planAI===undefined){SAMPLE(`夫婦の家計で来月の予算プランを選ぶ手助け。JSONだけを1行で返す: {"pick":"ゆるめ|ふつう|がんばる","why":"60字以内","actions":["具体的な進め方を3つ、各35字以内"]}。数字は与えたものだけ使う。
+前期(${c.start}〜${c.end}): 日常${cs.by.日常}円(予算${budget()}円) 貯金${Math.round(cs.saved)}円 これまでの貯金のプラス${Math.round(pool())}円
+使いすぎ: ${over.map(x=>x.k+' +'+Math.round(x.d)+'円').join('、')||'なし'}
+プラン: ${Object.keys(PL).map(k=>`${k} 予算${tot(PL[k])}円 毎月の貯金${saveOf(PL[k])}円`).join(' / ')}
+減らせる候補: ${ideas.map(x=>x.t+' 月'+x.s+'円').join('、')||'なし'}
+目標: ${goal?goal.name+' 残り'+Math.max(0,goal.target-(goal.saved||0))+'円':'なし'}`,{modelTier:'default'}).then(r=>{const m=((r&&r.text)||'').match(/\{[\s\S]*\}/);let o=null;try{o=m?JSON.parse(m[0]):null}catch(e){}me.planAI=o&&PL[o.pick]?{pick:o.pick,why:String(o.why||''),actions:(o.actions||[]).slice(0,3).map(String)}:null;if(me.planAI&&!st.touched)st.sel=me.planAI.pick;if(SHOW===me&&me.mode==='plan')draw()}).catch(()=>{me.planAI=null;if(SHOW===me&&me.mode==='plan')draw()})}
+  else if(!SAMPLE&&!st.touched){st.sel=localPick;draw()}}
+
+/* ================= ANALYSIS + LEDGER ================= */
+let BI={p:'cyc',dim:'cat',k:'',q:'',drill:[],sort:'new',lim:30,allRows:false};
+const HR=[['朝',5,10],['昼',10,14],['午後',14,18],['夜',18,22],['深夜',22,29]];
+const hrBin=t=>{let h=+tOf(t).slice(0,2)||12;if(h<5)h+=24;const b=HR.find(x=>h>=x[1]&&h<x[2]);return b?b[0]:'深夜'};
+const DIMS=[['cat','カテゴリ'],['shop','お店'],['wd','曜日'],['hr','時間帯'],['who','人'],['pay','支払い'],['kind','区分']];const DIMN=Object.fromEntries(DIMS);
+const dimVal=(t,d)=>d==='cat'?String(t.category||'その他・未分類'):d==='shop'?String(t.content||'').trim():d==='wd'?WD[fromKey(dOf(t)).getDay()]:d==='hr'?hrBin(t):d==='who'?nm(whoOf(t)):d==='pay'?String(t.method||''):kindOf(t);
+const ORDER={wd:'月火水木金土日'.split(''),hr:HR.map(x=>x[0])};
+function biCys(){const cys=cycles(),n=cys.length,p=BI.p;if(p.startsWith('c:')){const i=Math.max(0,cys.findIndex(c=>c.start===p.slice(2)));return{now:[cys[i]],prev:i>0?[cys[i-1]]:[]}}
+  const take=({cyc:1,prev:1,'3':3,'6':6,'12':12,all:n})[p]||1,endI=p==='prev'?Math.max(1,n-1):n,now=cys.slice(Math.max(0,endI-take),endI),prev=cys.slice(Math.max(0,endI-take*2),Math.max(0,endI-take));return{now,prev}}
+const biBase=t=>{if(BI.k&&(BI.k==='a'||BI.k==='b'?whoOf(t)!==BI.k:kindOf(t)!==BI.k))return false;const q=BI.q.trim().toUpperCase();if(q&&!((t.content||'')+' '+t.category+' '+t.method).toUpperCase().includes(q))return false;return BI.drill.every(d=>dimVal(t,d.d)===d.v)};
 function rowHTML(t){const w=whoOf(t),k=kindOf(t);const c=w==='b'?'var(--wife)':'var(--ai)';
   return`<button class="row" data-id="${esc(t.id)}"><span class="av" style="--c:${k==='日常'?c:KCOL[k]}">${esc(String(t.content||'?').trim().charAt(0).toUpperCase())}</span><span><div class="nm">${t.reviewed===false?'<span class="newdot"></span>':''}${esc(t.content)}</div><div class="ds">${esc(t.category)} ・ ${esc(nm(w))} ・ ${esc(t.method)} ・ ${esc(tOf(t))}</div></span><span class="am n">${Y(t.amount)}${k!=='日常'?`<small>${k}${k==='立替'?(t.settled?' 済':' 未'):''}</small>`:''}</span></button>`}
-function renderLedger(){let l=all();
-  $('#lk').innerHTML=[['','すべて'],...KINDS.map(k=>[k,k]),['a',nm('a')],['b',nm('b')]].map(([k,v])=>`<button class="chip${LF.k===k?' on':''}" data-k="${esc(k)}">${esc(v)}</button>`).join('');
-  if(LF.k==='a'||LF.k==='b')l=l.filter(t=>whoOf(t)===LF.k);else if(LF.k)l=l.filter(t=>kindOf(t)===LF.k);
-  const q=LF.q.trim().toUpperCase();if(q)l=l.filter(t=>(t.content+' '+t.category+' '+t.method).toUpperCase().includes(q));
-  l.sort((a,b)=>a.date<b.date?1:-1);const dayT={};for(const t of l)dayT[dOf(t)]=(dayT[dOf(t)]||0)+(+t.amount||0);
-  const card={};for(const x of all())if(CARD.has(x.method)){const c=cycleOf(dOf(x)).start;card[c]=(card[c]||0)+(+x.amount||0)}
-  let h='',cc=null,cd=null,open=false;const end=()=>{if(open){h+='</div>';open=false}};
-  for(const t of l.slice(0,400)){const k=dOf(t),c=cycleOf(k);
-    if(c.start!==cc){end();cc=c.start;cd=null;const live=c.end>=TODAY;h+=`<div class="cut"><span class="t${live?' live':''}">${live?'進行中':'ここまで'}</span><span>${ms(c.end)} 締め<small>${ms(c.start)}〜${ms(c.end)} ・ カード合計</small></span><b class="n">${Y(card[c.start]||0)}</b></div>`}
-    if(k!==cd){end();cd=k;h+=`<div class="dh"><span>${md(k)}</span><span class="n">${Y(dayT[k])}</span></div><div class="rows">`;open=true}h+=rowHTML(t)}
-  end();if(l.length>400)h+='<p class="empty">古い明細は検索で絞り込んでください</p>';
-  $('#list').innerHTML=h||'<p class="empty">該当する明細はありません</p>'}
-$('#lq').addEventListener('input',e=>{LF.q=e.target.value;renderLedger()});
-$('#lk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){LF.k=b.dataset.k;renderLedger()}});
+const spark=v=>{const mx=Math.max(1,...v),pts=v.map((x,i)=>`${(i/(v.length-1||1)*54+1).toFixed(1)},${(17-Math.max(0,x)/mx*15).toFixed(1)}`).join(' ');return`<svg class="spk" viewBox="0 0 56 18" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>`};
+function renderLedger(){if(!BI.init){BI.init=1;if(dnum(TODAY)-dnum(cycleOf(TODAY).start)<7&&pastFull().length)BI.p='prev'}const {now,prev}=biCys(),st=now[0].start,en=now[now.length-1].end,F=all().filter(biBase),inR2=(t,a,b)=>{const d=dOf(t);return d>=a&&d<=b};
+  const L=F.filter(t=>inR2(t,st,en)),PV=prev.length?F.filter(t=>inR2(t,prev[0].start,prev[prev.length-1].end)):[];
+  $('#biP').innerHTML=[['cyc','今の区切り'],['prev','先月'],['3','3か月'],['6','半年'],['12','1年'],['all','すべて']].map(([k,v])=>`<button class="chip${BI.p===k?' on':''}" data-p="${k}">${v}</button>`).join('')+(BI.p.startsWith('c:')?`<button class="chip on" data-p="${esc(BI.p)}">${now[0].m}月</button>`:'');
+  $('#biK').innerHTML=[['','すべて'],...KINDS.map(k=>[k,k]),['a',nm('a')],['b',nm('b')]].map(([k,v])=>`<button class="chip${BI.k===k?' on':''}" data-k="${esc(k)}">${esc(v)}</button>`).join('');
+  $('#biDrill').innerHTML=BI.drill.map((d,i)=>`<button data-i="${i}" aria-label="${esc(DIMN[d.d])} ${esc(d.v)} の絞り込みを外す">${esc(DIMN[d.d])}：${esc(d.v)} ×</button>`).join('');
+  const T=sum(L),PT=sum(PV),days=Math.max(1,dnum(en<TODAY?en:TODAY)-dnum(st)+1),pdays=prev.length?dnum(prev[prev.length-1].end)-dnum(prev[0].start)+1:0,ch=PT>0&&days>=7?Math.round((T/days)/(PT/pdays)*100-100):null;
+  const ce=ch==null?'':`<em class="${ch>0?'up':'dn'}">${ch>0?'▲':'▼'}${Math.abs(ch)}%</em>`;
+  $('#biKpi').innerHTML=`<div class="card"><span>合計 ${ce}</span><b class="n">${Y(T)}</b></div><div class="card"><span>件数</span><b class="n">${L.length}件</b></div><div class="card"><span>1日あたり</span><b class="n">${Y(T/days)}</b></div><div class="card"><span>1件あたり</span><b class="n">${Y(L.length?T/L.length:0)}</b></div>`;
+  $('#biKs').textContent=ch==null?'':`前の同じ期間と1日あたりで比べて ${ch>0?'+':''}${ch}%`;
+  /* trend */
+  let cols=[];if(now.length>1)cols=now.map(c=>({key:'c:'+c.start,lab:c.m+'月',v:KINDS.map(k=>sum(L.filter(t=>inC(t,c)&&kindOf(t)===k)))}));
+  else{const c=now[0];for(let i=0;i<c.days;i++){const k=addD(c.start,i);cols.push({key:'d:'+k,lab:(i%5===0?String(fromKey(k).getDate()):''),fut:k>TODAY,v:KINDS.map(x=>sum(L.filter(t=>dOf(t)===k&&kindOf(t)===x)))})}}
+  const mx=Math.max(1,...cols.map(c=>c.v.reduce((a,b)=>a+Math.max(0,b),0))),avg=T/Math.max(1,now.length>1?cols.length:days);
+  $('#biT').innerHTML=cols.map(c=>{const s=c.v.reduce((a,b)=>a+b,0);return`<button data-t="${esc(c.key)}" aria-label="${esc(c.lab||c.key.slice(2))} ${esc(Y(s))}" style="${c.fut?'opacity:.3':''}">${c.v.map((v,j)=>v>0?`<i style="height:${(v/mx*100).toFixed(1)}%;background:${KCOL[KINDS[j]]}"></i>`:'').join('')}</button>`}).join('')+`<div class="avgl" style="bottom:${(avg/mx*100).toFixed(1)}%"></div>`;
+  $('#biTl').innerHTML=cols.map(c=>`<span>${esc(c.lab)}</span>`).join('');
+  $('#biTs').textContent=now.length>1?'月ごと ・ 押すとその月へ':'日ごと ・ 押すとその日の明細';
+  $('#biLeg').innerHTML=KINDS.map(k=>`<span><i style="background:${KCOL[k]}"></i>${k}</span>`).join('')+`<span>┄ 平均 ${Y(avg)}</span>`;
+  /* breakdown */
+  $('#biDim').innerHTML=DIMS.map(([k,v])=>`<button class="chip${BI.dim===k?' on':''}" data-d="${k}">${v}</button>`).join('');
+  const ag={};for(const t of L){const v=dimVal(t,BI.dim);const o=ag[v]||(ag[v]={v:0,n:0});o.v+=+t.amount||0;o.n++}
+  let ks=Object.keys(ag);ks=ORDER[BI.dim]?ORDER[BI.dim].filter(k=>ag[k]):ks.sort((a,b)=>ag[b].v-ag[a].v);
+  const showN=BI.allRows||ORDER[BI.dim]?ks.length:10,amx=Math.max(1,...ks.map(k=>ag[k].v));
+  let sp={};if(BI.dim==='cat'||BI.dim==='shop'){const l6=cycles().slice(-6);for(const t of F){const i=l6.findIndex(c=>inC(t,c));if(i<0)continue;const v=dimVal(t,BI.dim);(sp[v]=sp[v]||Array(l6.length).fill(0))[i]+=+t.amount||0}}
+  $('#biR').innerHTML=ks.length?ks.slice(0,showN).map(k=>{const o=ag[k];return`<button class="brow" data-v="${esc(k)}"><span class="nm">${esc(k)}${sp[k]?spark(sp[k]):''}</span><span class="vv">${Y(o.v)}</span><span class="mt">${o.n}件 ・ 1件 ${Y(o.v/o.n)}</span><span class="mt" style="text-align:right">${T>0?Math.round(o.v/T*100):0}%</span><span class="bb"><i style="width:${(Math.max(0,o.v)/amx*100).toFixed(1)}%"></i></span></button>`}).join('')+(ks.length>showN?`<button class="btn g" id="biAll" style="margin-top:10px">ほか${ks.length-showN}件も表示</button>`:'')+(sp&&Object.keys(sp).length?'<p class="lead" style="margin:8px 0 0;font-size:11.5px">線は直近6か月の推移</p>':''):'<p class="empty">該当する明細はありません</p>';
+  /* heat */
+  const showHeat=BI.dim==='wd'||BI.dim==='hr';$('#biHs').hidden=!showHeat;
+  if(showHeat){const h={};let hm=1;for(const t of L){const k=fromKey(dOf(t)).getDay()+'|'+hrBin(t);h[k]=(h[k]||0)+(+t.amount||0);hm=Math.max(hm,h[k])}
+    $('#biH').innerHTML='<span></span>'+HR.map(x=>`<span>${x[0]}</span>`).join('')+[1,2,3,4,5,6,0].map(w=>`<span style="align-self:center">${WD[w]}</span>`+HR.map(x=>{const v=h[w+'|'+x[0]]||0;return`<i style="background:color-mix(in srgb,var(--ai) ${Math.round(v/hm*85)}%,var(--card2))" title="${esc(Y(v))}">${v?Math.round(v/1000)+'k':''}</i>`}).join('')).join('')}
+  /* list */
+  const rows=L.slice().sort(BI.sort==='amt'?(a,b)=>b.amount-a.amount:(a,b)=>a.date<b.date?1:-1);
+  $('#lsH').innerHTML=`明細<small>${rows.length}件 ・ ${Y(T)}</small>`;
+  $('#biS').innerHTML=[['new','新しい順'],['amt','金額の大きい順']].map(([k,v])=>`<button class="chip${BI.sort===k?' on':''}" data-s="${k}">${v}</button>`).join('');
+  let h='';if(BI.sort==='amt')h=`<div class="rows">${rows.slice(0,BI.lim).map(rowHTML).join('')}</div>`;
+  else{const dayT={};for(const t of rows)dayT[dOf(t)]=(dayT[dOf(t)]||0)+(+t.amount||0);let cd=null,open=false;for(const t of rows.slice(0,BI.lim)){const k=dOf(t);if(k!==cd){if(open)h+='</div>';cd=k;h+=`<div class="dh"><span>${md(k)}</span><span class="n">${Y(dayT[k])}</span></div><div class="rows">`;open=true}h+=rowHTML(t)}if(open)h+='</div>'}
+  $('#list').innerHTML=h||'<p class="empty">該当する明細はありません</p>';$('#biMore').hidden=rows.length<=BI.lim;$('#biMore').textContent=`もっと見る（あと${Math.max(0,rows.length-BI.lim)}件）`}
+const biRe=()=>{BI.lim=30;renderLedger()};
+$('#lq').addEventListener('input',e=>{BI.q=e.target.value;biRe()});
+$('#v-ledger').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.closest('#biP')){BI.p=b.dataset.p;biRe()}else if(b.closest('#biK')){BI.k=b.dataset.k;biRe()}else if(b.closest('#biDrill')){BI.drill.splice(+b.dataset.i,1);biRe()}
+  else if(b.closest('#biDim')){BI.dim=b.dataset.d;BI.allRows=false;renderLedger()}else if(b.id==='biAll'){BI.allRows=true;renderLedger()}
+  else if(b.closest('#biS')){BI.sort=b.dataset.s;biRe()}else if(b.id==='biMore'){BI.lim+=50;renderLedger()}
+  else if(b.dataset.t){const k=b.dataset.t;if(k.startsWith('c:')){BI.p=k;biRe()}else openDay(k.slice(2))}
+  else if(b.dataset.v!=null&&b.classList.contains('brow')){const d=BI.dim;BI.drill=BI.drill.filter(x=>x.d!==d).concat({d,v:b.dataset.v});const used=new Set(BI.drill.map(x=>x.d));BI.dim=(d==='cat'?['shop','wd']:['cat','shop','wd']).find(x=>!used.has(x))||d;BI.allRows=false;biRe();$('#biKpi').scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})}});
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)openTx(b.dataset.id)});
 function openTx(id){const t=TX.get(id);if(!t)return;let kind=kindOf(t),cat=t.category;
   sheet(`<div class="shd"><h2>${esc(t.content)}</h2>${X}</div><div class="n" style="font:700 36px var(--num)">${Y(t.amount)}</div><p class="lead" style="margin:2px 0 14px">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</p>
