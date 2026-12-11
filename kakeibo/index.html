@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家計速報</title>
+<meta name="claude:search" content="家計速報は、カードの利用通知メールをGmailから取り込み、次のカード引き落とし額の予報と家計の分析を一画面で見せるスマホ向けの家計簿分析アプリです。サイクルごとの使うペース、カテゴリ、曜日と時間帯、よく行くお店、サブスク、小さな出費を新聞のグラフ面のように示し、AIに家計の質問もできます。">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@600;800&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a money tool read every day, dense and exact like a newspaper's graphics desk
+   IDEA 家計速報 — a personal financial paper: each screen is a front page whose headline is the finding
+   PICTURE the next card debit as a headline figure, then the cycle pace chart (this cycle vs past cycles vs budget)
+   COLOUR white paper, ink #121212, red #e3120b for the one thing that matters, slate #2e6f8e for comparisons, pale panels #e3ecf0
+   TYPE Noto Serif JP 800 for headlines and figures + Noto Sans JP for text
+   LAYOUT phone: masthead, headline debit, pace chart, figures, findings, tabs at bottom; laptop: two columns under the headline */
+:root{--bg:#ffffff;--ink:#121212;--mute:#5d646b;--line:#dcdfe2;--panel:#e3ecf0;--red:#e3120b;--slate:#2e6f8e;--soft:#f3f6f8;--ok:#1f7a4d;color-scheme:light;
+--serif:"Noto Serif JP","Hiragino Mincho ProN",serif;--sans:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10191e;--ink:#eef1f3;--mute:#9aa6ae;--line:#26343c;--panel:#182630;--red:#ff4a3d;--slate:#6fb3d6;--soft:#142027;--ok:#4cc38a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10191e;--ink:#eef1f3;--mute:#9aa6ae;--line:#26343c;--panel:#182630;--red:#ff4a3d;--slate:#6fb3d6;--soft:#142027;--ok:#4cc38a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--slate);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.serif{font-family:var(--serif)}
+.mast{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:3px double var(--ink);padding:calc(env(safe-area-inset-top,0px) + 8px) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.tab{background:var(--red);color:#fff;font:800 13px/1 var(--serif);padding:7px 8px;letter-spacing:.05em}
+.mt{font:800 21px/1 var(--serif);letter-spacing:.02em}
+.md{margin-left:auto;font-size:12px;color:var(--mute);text-align:right;line-height:1.35}
+.sync{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--ink);background:var(--bg);font-weight:700;font-size:13px}
+.sync.busy{opacity:.6;pointer-events:none}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.sync.stale i{background:var(--red)}
+main{max-width:1120px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) calc(92px + env(safe-area-inset-bottom,0px))}
+.view{display:none}.view.on{display:block}
+.kicker{font-size:13px;font-weight:700;color:var(--red);margin:18px 0 4px}
+h1{font:800 clamp(26px,6.4vw,40px)/1.18 var(--serif);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font:800 20px/1.3 var(--serif);margin:0 0 4px;text-wrap:balance}
+.dek{color:var(--mute);margin:6px 0 0;font-size:14px}
+.rule{border-top:1px solid var(--ink);margin:26px 0 14px}
+.sec{margin-top:8px}
+.grid2{display:grid;gap:26px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* debit headline */
+.debit{display:grid;gap:16px;margin-top:10px}
+@media(min-width:720px){.debit{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.big{font:800 clamp(44px,13vw,76px)/1 var(--serif);letter-spacing:-.02em}
+.big small{font-size:.38em;margin-left:4px}
+.when{font-size:14px;margin-top:6px}
+.when b{color:var(--red)}
+.stack{display:flex;height:14px;margin:12px 0 6px;background:var(--panel)}
+.stack i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
+.leg span::before{content:"";display:inline-block;width:9px;height:9px;margin-right:5px;background:var(--c)}
+.panel{background:var(--panel);padding:14px 16px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);align-items:baseline}
+.prow:last-child{border-bottom:0}
+.prow b{font:800 20px var(--serif)}
+.prow small{grid-column:1/-1;color:var(--mute);font-size:12px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:0;border-top:1px solid var(--ink);margin-top:20px}
+.fg{padding:10px 12px 12px 0;border-bottom:1px solid var(--line)}
+.fg b{display:block;font:800 clamp(22px,5vw,28px)/1.15 var(--serif);white-space:nowrap}
+.fg span{font-size:12px;color:var(--mute)}
+.fg em{font-style:normal;font-size:12px;font-weight:700}
+.up{color:var(--red)}.dn{color:var(--ok)}
+.fig{position:relative;height:280px;margin-top:8px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:12px var(--sans);fill:var(--mute)}
+.fig .lab{fill:var(--ink);font-weight:700}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.finds{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.finds li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.finds .n{font:800 24px/1 var(--serif);color:var(--red);min-width:1.2em}
+.finds b{font:700 16px/1.45 var(--serif);display:block}
+.finds span{font-size:13px;color:var(--mute)}
+/* analysis */
+.seg{display:inline-flex;border:1px solid var(--ink);margin:14px 0 4px}
+.seg button{border:0;background:none;min-height:40px;padding:0 14px;font-size:13px;font-weight:700}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.chk{display:inline-flex;gap:8px;align-items:center;font-size:13px;margin-left:10px}
+.chk input{width:18px;height:18px}
+.bars{display:grid;gap:2px}
+.br{display:grid;grid-template-columns:7.2em minmax(0,1fr) 5.6em;gap:10px;align-items:center;padding:6px 0;font-size:14px;border:0;background:none;text-align:left;width:100%}
+.br .t{position:relative;height:18px}
+.br .t i{position:absolute;top:3px;height:12px;left:0;background:var(--slate)}
+.br .t u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink)}
+.br .v{text-align:right;font:700 14px var(--serif)}
+.br small{display:block;font-size:11px;color:var(--mute);font-family:var(--sans);font-weight:400}
+.heat{display:grid;grid-template-columns:2.6em repeat(7,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute)}
+.heat div{aspect-ratio:1.5;display:grid;place-items:center;font-size:11px}
+.heat .h{aspect-ratio:auto;text-align:right;padding-right:4px;display:block;align-self:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal button{aspect-ratio:1;border:0;padding:2px;font-size:11px;text-align:left;vertical-align:top;display:flex;flex-direction:column;justify-content:space-between;background:var(--soft);color:var(--ink)}
+.cal button b{font-size:10px;font-weight:700;text-align:right}
+.cal .x{visibility:hidden}
+.cal .tdy{outline:2px solid var(--red);outline-offset:-2px}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;font-size:11px;color:var(--mute);text-align:center;margin-bottom:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-size:12px;color:var(--mute);font-weight:500;text-align:left;border-bottom:1px solid var(--ink);padding:6px 6px 6px 0}
+td{padding:8px 6px 8px 0;border-bottom:1px solid var(--line)}
+td.r,th.r{text-align:right}
+.scroll{overflow-x:auto}
+.hist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;height:200px;margin-top:10px}
+.hist .c{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:11px;color:var(--mute)}
+.hist .s{display:flex;flex-direction:column-reverse;width:100%;max-width:56px;margin:0 auto}
+.hist .s i{display:block}
+.hist b{font:700 12px var(--serif);color:var(--ink);display:block;margin-bottom:3px}
+.hist .bud{position:absolute}
+/* list */
+.toolbar{display:grid;gap:8px;margin-top:14px}
+.toolbar input{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--ink);background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 12px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:500}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day{margin-top:14px}
+.dh{display:flex;justify-content:space-between;font-size:13px;font-weight:700;border-bottom:1px solid var(--ink);padding:4px 0}
+.tx{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.tx .tm{font-size:12px;color:var(--mute)}
+.tx .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .ct{display:block;font-size:11px;color:var(--mute)}
+.tx .am{font:700 15px var(--serif)}
+.tx .am.neg{color:var(--ok)}
+.btn{min-height:46px;padding:0 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
+.btn.ghost{background:var(--bg);color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.full{width:100%}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:25;width:56px;height:56px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+/* ask */
+.qs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.ans{white-space:pre-wrap;font-size:15px;line-height:1.8;border-left:3px solid var(--red);padding:4px 0 4px 14px;margin:14px 0}
+.qa{border-bottom:1px solid var(--line);padding:10px 0 4px}
+.qa .q{font:700 16px var(--serif)}
+textarea{width:100%;font-size:16px;padding:12px;border:1px solid var(--ink);background:var(--bg);min-height:84px;resize:vertical}
+/* tabs */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--ink);padding:4px max(8px,env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;justify-content:center;color:var(--mute);text-decoration:none;font-size:12px;font-weight:700}
+.tabs a svg{width:22px;height:22px}
+.tabs a.on{color:var(--ink)}
+.tabs a.on svg{color:var(--red)}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:grid;align-items:end;justify-items:center}
+.sb{width:min(560px,100%);max-height:90svh;overflow:auto;background:var(--bg);padding:18px max(18px,env(safe-area-inset-left,0px)) calc(22px + env(safe-area-inset-bottom,0px));border-top:3px solid var(--ink)}
+@media(min-width:700px){.sheet{align-items:center}}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sh h2{margin:0 auto 0 0}
+.x{width:44px;height:44px;border:1px solid var(--line);background:var(--bg);font-size:20px}
+.fld{display:grid;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mute)}
+.fld input,.fld select{font-size:16px;padding:11px 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.catg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.catg button{min-height:44px;border:1px solid var(--line);background:var(--bg);font-size:13px}
+.catg button.on{background:var(--ink);color:var(--bg)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 16px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:.2s;z-index:70;max-width:92vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.banner{border:1px solid var(--red);padding:10px 12px;font-size:13px;margin-top:12px}
+.empty{color:var(--mute);padding:24px 0;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:600px){table{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="mast">
+  <span class="tab">家計</span><span class="mt">速報</span>
+  <div class="md" id="mdate"></div>
+  <button class="sync" id="sync" aria-label="Gmailから取り込む"><i></i><span id="syncl">取込</span></button>
+</header>
+<main>
+<div class="banner" id="banner" hidden></div>
+
+<!-- 速報 -->
+<section class="view" id="v-home">
+  <p class="kicker" id="hk">カード引き落とし予報</p>
+  <h1 id="hh">読み込み中…</h1>
+  <div class="debit">
+    <div>
+      <div class="big num" id="dAmt">—</div>
+      <div class="when" id="dWhen"></div>
+      <div class="stack" id="dStack"></div>
+      <div class="leg" id="dLeg"></div>
+    </div>
+    <div class="panel" id="dNext"></div>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="grid2" style="margin-top:6px">
+    <div>
+      <div class="rule"></div>
+      <h2 id="paceT">このサイクルの使うペース</h2>
+      <p class="dek" id="paceD"></p>
+      <div class="fig" id="pace"><svg id="paceS"></svg></div>
+      <p class="note">赤＝このサイクル、灰＝過去のサイクル、点線＝着地の見込み（過去サイクルの残り日数の使い方と今のペースから）、横線＝使える額。旅行・税などの特別費は含めません。</p>
+    </div>
+    <div>
+      <div class="rule"></div>
+      <h2>今日の発見</h2>
+      <p class="dek">取り込んだ明細から自動で見つけたこと。</p>
+      <ol class="finds" id="finds"></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 分析 -->
+<section class="view" id="v-ana">
+  <p class="kicker">分析</p>
+  <h1 id="aT">—</h1>
+  <div><div class="seg" id="aSeg"><button data-p="cur">今サイクル</button><button data-p="prev">前サイクル</button><button data-p="3">直近3サイクル</button></div><label class="chk"><input type="checkbox" id="aSp">特別費も含める</label></div>
+  <div class="grid2">
+    <div>
+      <div class="rule"></div>
+      <h2 id="catT">カテゴリ</h2>
+      <p class="dek">棒＝この期間、縦線＝過去サイクルの平均（今サイクルは同じ日数ぶんで比較）。押すと明細へ。</p>
+      <div class="bars" id="cats" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <div class="rule"></div>
+      <h2 id="calT">毎日の支出</h2>
+      <p class="dek">濃いほど多く使った日。押すとその日の明細。</p>
+      <div class="wd" style="margin-top:10px"><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span><span>日</span></div>
+      <div class="cal" id="cal"></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="rule"></div>
+      <h2 id="heatT">いつ使っているか</h2>
+      <p class="dek">曜日と時間帯ごとの合計。カードの利用時刻から。</p>
+      <div class="heat" id="heat" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <div class="rule"></div>
+      <h2 id="shopT">よく行くお店</h2>
+      <div class="scroll"><table id="shops"></table></div>
+    </div>
+  </div>
+  <div class="grid2">
+    <div>
+      <div class="rule"></div>
+      <h2 id="subT">毎月の固定的な支払い</h2>
+      <p class="dek">同じお店・ほぼ同じ金額が毎月くり返されているもの。</p>
+      <div class="scroll"><table id="subs"></table></div>
+    </div>
+    <div>
+      <div class="rule"></div>
+      <h2 id="smT">小さな出費</h2>
+      <div id="small"></div>
+      <div class="rule"></div>
+      <h2 id="whoT">本人と家族カード</h2>
+      <div id="who"></div>
+    </div>
+  </div>
+  <div class="rule"></div>
+  <h2 id="histT">サイクルごとの推移</h2>
+  <p class="dek">各サイクル（<span id="cycL"></span>）の合計をグループ別に。線は使える額。</p>
+  <div style="position:relative" id="histW"><div class="hist" id="hist"></div></div>
+  <div class="leg" id="histL" style="margin-top:10px"></div>
+</section>
+
+<!-- 明細 -->
+<section class="view" id="v-list">
+  <p class="kicker">明細</p>
+  <h1 id="lT">—</h1>
+  <div class="toolbar">
+    <input type="search" id="lq" placeholder="お店・メモで検索" aria-label="検索">
+    <div class="chips" id="lm"></div>
+    <div class="chips" id="lc"></div>
+  </div>
+  <div id="list"></div>
+</section>
+
+<!-- AI -->
+<section class="view" id="v-ask">
+  <p class="kicker">AIに聞く</p>
+  <h1>家計のことを、ことばで質問する</h1>
+  <p class="dek">取り込んだ明細と集計をClaudeに渡して答えます。答えは数字の根拠つきで。</p>
+  <div class="qs" id="qs"></div>
+  <form id="askF"><textarea id="askI" placeholder="例：先月と比べて増えたのは何？どこを削れば月1万円浮く？" maxlength="400"></textarea><button class="btn full" style="margin-top:8px" type="submit" id="askB">質問する</button></form>
+  <div id="answers"></div>
+</section>
+</main>
+
+<button class="fab" id="fab" aria-label="手入力で記録">＋</button>
+<nav class="tabs">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16"/><path d="M6 8h12M6 12h7M6 16h7M15 12h3v4h-3z"/></svg>速報</a>
+  <a href="#ana" data-v="ana"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>分析</a>
+  <a href="#list" data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>明細</a>
+  <a href="#ask" data-v="ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M9 10h6"/></svg>AIに聞く</a>
+</nav>
+<div class="sheet" id="sheet" hidden><div class="sb" id="sb" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const Y=n=>'¥'+Math.round(n).toLocaleString('ja-JP');
+const MAN=n=>{const v=n/1e4;return(Math.abs(v)>=10?Math.round(v):Math.round(v*10)/10)+'万'};
+const WD='日月火水木金土';
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const dnum=k=>{const[a,b,c]=k.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
+const addD=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const jstToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const md=k=>{const d=fromKey(k);return`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`};
+const ms=k=>{const d=fromKey(k);return`${d.getMonth()+1}/${d.getDate()}`};
+let TODAY=jstToday();
+
+/* ---------- categories ---------- */
+const CATS=['食費','外食','コンビニ','日用品','自動車','交通費','趣味・娯楽','衣服・美容','健康・医療','教養・教育','その他・未分類','旅行','旅行・特別費','税・特別','立替・還元待ち'];
+const SPECIAL=new Set(['旅行','旅行・特別費','税・特別','立替・還元待ち']);
+const GROUPS=[
+  {k:'daily',n:'日常',c:'#2e6f8e',cats:['食費','外食','コンビニ','日用品']},
+  {k:'fun',n:'娯楽',c:'#e3120b',cats:['趣味・娯楽','教養・教育']},
+  {k:'car',n:'車・交通',c:'#f2a33a',cats:['自動車','交通費']},
+  {k:'life',n:'衣服・医療・他',c:'#8aa6b5',cats:['衣服・美容','健康・医療','その他・未分類']},
+  {k:'sp',n:'旅行・特別',c:'#6b4e9b',cats:['旅行','旅行・特別費','税・特別','立替・還元待ち']}];
+const grpOf=c=>GROUPS.find(g=>g.cats.includes(c))||GROUPS[3];
+const KW=[[/セブン|ローソン|LAWSON|ファミリーマート|FAMILYMART|ミニストップ|NEWDAYS|デイリーヤマザキ/i,'コンビニ'],[/ライフ|イオン|東急ストア|TOKYUSTORE|成城石井|OKストア|西友|まいばすけっと|SUMMIT|サミット|業務スーパー/i,'食費'],[/マクドナルド|スターバックス|STARBUCKS|SUSHIRO|スシロー|ガスト|サイゼ|吉野家|すき家|松屋|ドトール|タリーズ|コメダ|KOMEDA|珈琲|COFFEE|CAFE|カフェ|ラーメン|RAMEN|食堂|酒場|居酒屋|UBER|焼肉|グリル|BRONCO/i,'外食'],[/WELCIA|ウエルシア|マツモトキヨシ|ココカラ|サンドラッグ|ツルハ|MUJI|無印|ダイソー|DAISO|ニトリ/i,'日用品'],[/ENEOS|出光|コスモ|オートバックス|AUTOBACS|タイムズ|TIMES|PARKING|駐車|ETC|NEXCO|高速/i,'自動車'],[/PASMO|SUICA|JR|みどりの窓口|鉄道|バス|タクシー|GO$/i,'交通費'],[/APPLE\.COM|楽天マガジン|NETFLIX|SPOTIFY|YOUTUBE|AMAZON PRIME|チケットぴあ|ゲーム|NINTENDO|PLAYSTATION/i,'趣味・娯楽'],[/クリニック|CL$|医院|病院|薬局|YAKKYOKU|歯科/i,'健康・医療'],[/楽天トラベル|じゃらん|ホテル|HOTEL|旅館|JAL|ANA/i,'旅行・特別費'],[/ユニクロ|UNIQLO|GU |ZARA|美容|HAIR|ヘア/i,'衣服・美容']];
+
+/* ---------- state ---------- */
+let TX=new Map(),SET={budget:309661,cycleStart:11,smbcClose:15,smbcPay:10,startCash:0},SYNC={},DB=null,MCP=null,SAMPLE=null,ready=false;
+const DEMO=[];
+const norm=s=>String(s||'').toUpperCase().replace(/[\s　]+/g,'').replace(/[／/](NFC|AP|ＮＦＣ|ＡＰ)$/,'');
+let RULES={};
+function learn(){const cnt={};for(const t of TX.values()){if(!t.content||t.category==='その他・未分類')continue;const k=norm(t.content);(cnt[k]=cnt[k]||{})[t.category]=(cnt[k][t.category]||0)+1}RULES={};for(const k in cnt){RULES[k]=Object.entries(cnt[k]).sort((a,b)=>b[1]-a[1])[0][0]}Object.assign(RULES,SET.rules||{})}
+function guessCat(content){const k=norm(content);if(RULES[k])return RULES[k];for(const[re,c]of KW)if(re.test(content))return c;return'その他・未分類'}
+
+/* ---------- derived ---------- */
+const dOf=t=>String(t.date).slice(0,10);
+const hOf=t=>{const m=String(t.date).match(/T(\d{2}):(\d{2})/);return m?+m[1]:null};
+function cycleOf(k){const d=fromKey(k),s=SET.cycleStart;let st=new Date(d.getFullYear(),d.getMonth(),s);if(d.getDate()<s)st=new Date(d.getFullYear(),d.getMonth()-1,s);const en=new Date(st.getFullYear(),st.getMonth()+1,s-1);return{start:keyOf(st),end:keyOf(en),label:keyOf(en).slice(0,7),days:dnum(keyOf(en))-dnum(keyOf(st))+1}}
+function cycles(){const set=new Map();for(const t of TX.values()){const c=cycleOf(dOf(t));set.set(c.start,c)}const cur=cycleOf(TODAY);set.set(cur.start,cur);return[...set.values()].sort((a,b)=>a.start<b.start?-1:1)}
+const inR=(t,a,b)=>{const d=dOf(t);return d>=a&&d<=b};
+const all=()=>[...TX.values()];
+const living=t=>!SPECIAL.has(t.category);
+const sum=a=>a.reduce((s,t)=>s+(+t.amount||0),0);
+/* card statement: SMBC + family + ETC bill together */
+const BILLED=new Set(['SMBC','家族','ETC']);
+function payOf(k){const d=fromKey(k),c=SET.smbcClose;let cm=d.getMonth(),cy=d.getFullYear();if(d.getDate()>c){cm++;}const close=new Date(cy,cm,c);let pay=new Date(close.getFullYear(),close.getMonth()+1,SET.smbcPay);while(pay.getDay()===0||pay.getDay()===6)pay.setDate(pay.getDate()+1);return{close:keyOf(close),pay:keyOf(pay)}}
+
+/* ---------- toast / sheet ---------- */
+let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function sheet(html){$('#sb').innerHTML=html;$('#sheet').hidden=false}
+function close(){$('#sheet').hidden=true}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-x]'))close()});
+const X='<button class="x" data-x aria-label="閉じる">×</button>';
+
+/* ================= 速報 ================= */
+function renderHome(){
+  const tx=all();
+  // debit forecast
+  const byPay={};for(const t of tx){if(!BILLED.has(t.method))continue;const p=payOf(dOf(t));(byPay[p.pay]=byPay[p.pay]||{close:p.close,list:[]}).list.push(t)}
+  const pays=Object.keys(byPay).filter(p=>p>=TODAY).sort();
+  const next=pays[0],nb=next?byPay[next]:null;
+  if(nb){const amt=sum(nb.list),closed=nb.close<TODAY,dd=dnum(next)-dnum(TODAY);
+    $('#hh').textContent=`${md(next).replace(/（.）/,'')}の引き落としは ${Y(amt)}${closed?'':' から、まだ増えます'}`;
+    $('#dAmt').innerHTML=esc(Y(amt));
+    $('#dWhen').innerHTML=`三井住友カード（本人・家族・ETC） ・ 引き落とし <b>${esc(md(next))}</b>、あと${dd}日 ・ ${closed?'締め済み（'+esc(ms(nb.close))+'締め）':esc(ms(nb.close))+'締めまであと'+(dnum(nb.close)-dnum(TODAY))+'日'}`;
+    const by={};for(const t of nb.list){const g=grpOf(t.category);by[g.k]=(by[g.k]||0)+(+t.amount||0)}
+    $('#dStack').innerHTML=GROUPS.filter(g=>by[g.k]>0).map(g=>`<i style="width:${by[g.k]/amt*100}%;background:${g.c}" title="${g.n}"></i>`).join('');
+    $('#dLeg').innerHTML=GROUPS.filter(g=>by[g.k]>0).map(g=>`<span style="--c:${g.c}">${g.n} ${MAN(by[g.k])}</span>`).join('');
+    const rows=[];
+    if(!closed){const avg=dailyAvgBilled();const rest=dnum(nb.close)-dnum(TODAY);rows.push([`締めまでのペースで着地すると`,Y(amt+avg*rest),`1日平均 ${Y(avg)} × 残り${rest}日を足した見込み`])}
+    const p2=pays[1];if(p2)rows.push([`その次 ${md(p2)}`,Y(sum(byPay[p2].list)),`${ms(byPay[p2].close)}締め・いま積み上がっている分`]);
+    const deb=tx.filter(t=>t.method==='SBIデビット'&&inR(t,cycleOf(TODAY).start,TODAY));rows.push(['デビット（即時引き落とし）',Y(sum(deb)),'このサイクル、口座からすでに出た分']);
+    $('#dNext').innerHTML=rows.map(r=>`<div class="prow"><span>${esc(r[0])}</span><b class="num">${esc(r[1])}</b><small>${esc(r[2])}</small></div>`).join('');
+  }else{$('#hh').textContent='カードの明細がまだありません';$('#dAmt').textContent='¥0';$('#dWhen').textContent='右上の「取込」でGmailから明細を読み込めます。';$('#dStack').innerHTML='';$('#dLeg').innerHTML='';$('#dNext').innerHTML=''}
+  // figures
+  const c=cycleOf(TODAY),el=dnum(TODAY)-dnum(c.start)+1,cur=tx.filter(t=>inR(t,c.start,TODAY)&&living(t)),used=sum(cur),sp=sum(tx.filter(t=>inR(t,c.start,TODAY)&&!living(t)));
+  const prevs=cycles().filter(x=>x.end<c.start).slice(-3);
+  const land=projLand(c,el,used,prevs),left=SET.budget-used-sp;
+  const prevSame=prevs.length?prevs.map(p=>sum(tx.filter(t=>inR(t,p.start,addD(p.start,el-1))&&living(t)))).reduce((a,b)=>a+b,0)/prevs.length:null;
+  const delta=prevSame?used-prevSame:null;
+  $('#figs').innerHTML=[
+    [Y(used),`生活費（${el}/${c.days}日目）`,delta==null?'':`<em class="${delta>0?'up':'dn'}">過去同時点比 ${delta>0?'+':'−'}${Y(Math.abs(delta))}</em>`],
+    [Y(land),'このペースの着地',`<em class="${land>SET.budget?'up':'dn'}">使える額の${Math.round(land/SET.budget*100)}%</em>`],
+    [Y(left),'使える額の残り',`<em>1日あたり ${Y(Math.max(0,left)/Math.max(1,c.days-el+1))}</em>`],
+    [Y(sp),'特別費（旅行・税など）','<em>このサイクル</em>']
+  ].map(f=>`<div class="fg"><b class="num">${f[0]}</b><span>${f[1]}</span><br>${f[2]}</div>`).join('');
+  $('#paceT').textContent=land>SET.budget?`このままだと使える額を${Y(land-SET.budget)}超えます`:`使える額より${Y(SET.budget-land)}少なく着地するペース`;
+  $('#paceD').textContent=`${c.start.slice(5).replace('-','/')}〜${c.end.slice(5).replace('-','/')}のサイクル。生活費の累計。`;
+  drawPace();renderFinds();
+}
+function projLand(c,el,used,prevs){const tx=all();if(!prevs)prevs=cycles().filter(x=>x.end<c.start).slice(-3);
+  if(!prevs.length)return Math.round(used/el*c.days);
+  const rest=prevs.map(p=>sum(tx.filter(t=>inR(t,addD(p.start,el),p.end)&&living(t)))).reduce((a,b)=>a+b,0)/prevs.length;
+  const w=Math.min(1,el/c.days*1.5);return Math.round(used+rest*(1-w)+(used/el*(c.days-el))*w)}
+function dailyAvgBilled(){const st=addD(TODAY,-41);const l=all().filter(t=>BILLED.has(t.method)&&inR(t,st,addD(TODAY,-1)));return Math.round(sum(l)/42)}
+function drawPace(){
+  const s=$('#paceS'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const c=cycleOf(TODAY),tx=all();const cyc=cycles().filter(x=>x.end<c.start).slice(-4);
+  const series=cyc.map(p=>{let acc=0;const pts=[];for(let i=0;i<p.days;i++){const k=addD(p.start,i);acc+=sum(tx.filter(t=>dOf(t)===k&&living(t)));pts.push(acc)}return{p,pts}});
+  let acc=0;const curPts=[];const el=dnum(TODAY)-dnum(c.start)+1;for(let i=0;i<el;i++){const k=addD(c.start,i);acc+=sum(tx.filter(t=>dOf(t)===k&&living(t)));curPts.push(acc)}
+  const land=el?projLand(c,el,acc):0;
+  const maxY=Math.max(SET.budget,land,...series.map(x=>x.pts[x.pts.length-1]||0))*1.08;
+  const ml=W<520?36:46,mr=W<520?58:74,mt=14,mb=26,X=i=>ml+i/(c.days-1)*(W-ml-mr),Yp=v=>mt+(1-v/maxY)*(H-mt-mb);
+  const path=pts=>pts.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Yp(v).toFixed(1)).join('');
+  let g='';const step=maxY>4e5?1e5:5e4;for(let v=0;v<=maxY;v+=step){g+=`<line x1="${ml}" x2="${W-mr}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="var(--line)"/><text x="${ml-6}" y="${Yp(v)+4}" text-anchor="end">${v?MAN(v):'0'}</text>`}
+  for(const i of [0,Math.floor(c.days/2),c.days-1])g+=`<text x="${X(i)}" y="${H-6}" text-anchor="${i?i===c.days-1?'end':'middle':'start'}">${ms(addD(c.start,i))}</text>`;
+  g+=`<line x1="${ml}" x2="${W-mr}" y1="${Yp(SET.budget)}" y2="${Yp(SET.budget)}" stroke="var(--ink)" stroke-width="1.5"/><text x="${W-mr+6}" y="${Yp(SET.budget)+4}" class="lab">使える額</text>`;
+  g+=series.map(x=>`<path d="${path(x.pts)}" fill="none" stroke="var(--mute)" stroke-opacity=".45" stroke-width="1.5"/>`).join('');
+  if(series.length){const last=series[series.length-1];g+=`<text x="${X(last.pts.length-1)-6}" y="${Yp(last.pts[last.pts.length-1])-8}" text-anchor="end">前回 ${MAN(last.pts[last.pts.length-1])}</text>`}
+  if(curPts.length){g+=`<path d="M${X(el-1)},${Yp(acc)}L${X(c.days-1)},${Yp(land)}" stroke="var(--red)" stroke-width="2" stroke-dasharray="5 5" fill="none"/>`;
+    g+=`<path d="${path(curPts)}" fill="none" stroke="var(--red)" stroke-width="3.2" stroke-linejoin="round"/><circle cx="${X(el-1)}" cy="${Yp(acc)}" r="5" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/>`;
+    g+=`<text x="${X(el-1)-8}" y="${Yp(acc)-10}" text-anchor="end" class="lab">${MAN(acc)}</text><text x="${W-mr+6}" y="${Yp(land)+(Math.abs(Yp(land)-Yp(SET.budget))<16?18:4)}" class="lab" style="fill:var(--red)">着地 ${MAN(land)}</text>`}
+  s.innerHTML=g;
+}
+const paceRO=new ResizeObserver(()=>{if(cv==='home')drawPace()});paceRO.observe($('#pace'));
+function renderFinds(){
+  const tx=all(),c=cycleOf(TODAY),el=dnum(TODAY)-dnum(c.start)+1,cur=tx.filter(t=>inR(t,c.start,TODAY)),prevs=cycles().filter(x=>x.end<c.start).slice(-3),F=[];
+  const same=p=>tx.filter(t=>inR(t,p.start,addD(p.start,el-1)));
+  if(prevs.length){const cc={},pc={};for(const t of cur.filter(living))cc[t.category]=(cc[t.category]||0)+(+t.amount);for(const p of prevs)for(const t of same(p).filter(living))pc[t.category]=(pc[t.category]||0)+(+t.amount)/prevs.length;
+    const d=Object.keys({...cc,...pc}).map(k=>({k,d:(cc[k]||0)-(pc[k]||0),c:cc[k]||0,p:pc[k]||0})).sort((a,b)=>b.d-a.d);
+    if(d[0]&&d[0].d>2000)F.push([`${d[0].k}が過去の同じ時期より${Y(d[0].d)}多い`,`このサイクル${Y(d[0].c)}、過去${prevs.length}サイクルの同時点平均は${Y(d[0].p)}。`,d[0].d]);
+    const lo=d[d.length-1];if(lo&&lo.d<-2000)F.push([`${lo.k}は${Y(-lo.d)}少なく、よく抑えられている`,`このサイクル${Y(lo.c)}、同時点平均${Y(lo.p)}。`,-lo.d*.8]);}
+  const cvs=cur.filter(t=>t.category==='コンビニ');if(cvs.length>=4)F.push([`コンビニに${el}日で${cvs.length}回、${Y(sum(cvs))}`,`1回平均${Y(sum(cvs)/cvs.length)}。このペースだと年間約${Y(sum(cvs)/el*365)}。`,sum(cvs)/el*30]);
+  const night=cur.filter(t=>{const h=hOf(t);return h!=null&&(h>=21||h<5)&&living(t)});if(night.length>=3)F.push([`夜21時以降の支出が${night.length}回、${Y(sum(night))}`,`生活費の${Math.round(sum(night)/Math.max(1,sum(cur.filter(living)))*100)}%が夜。上位は${topShop(night)}。`,sum(night)]);
+  const subs=detectSubs();if(subs.length)F.push([`毎月の固定的な支払いが${subs.length}件、月${Y(subs.reduce((s,x)=>s+x.avg,0))}`,subs.slice(0,3).map(x=>x.name+' '+Y(x.avg)).join('、')+'。使っていないものはないか確認を。',subs.reduce((s,x)=>s+x.avg,0)*3]);
+  const big=cur.filter(living).sort((a,b)=>b.amount-a.amount)[0];if(big&&big.amount>15000)F.push([`いちばん大きな支出は${big.content} ${Y(big.amount)}`,`${md(dOf(big))}。このサイクルの生活費の${Math.round(big.amount/Math.max(1,sum(cur.filter(living)))*100)}%を占めます。`,big.amount*.5]);
+  const sm=cur.filter(t=>living(t)&&t.amount>0&&t.amount<1000);if(sm.length>=8)F.push([`1,000円未満の買い物が${sm.length}回で${Y(sum(sm))}`,`ちりも積もれば年間約${Y(sum(sm)/el*365)}。`,sum(sm)]);
+  const wk=cur.filter(living);if(wk.length>10){const we=wk.filter(t=>{const d=fromKey(dOf(t)).getDay();return d===0||d===6});const nwe=[...Array(el)].map((_,i)=>fromKey(addD(c.start,i)).getDay()).filter(d=>d===0||d===6).length;if(nwe&&el-nwe){const a=sum(we)/nwe,b=(sum(wk)-sum(we))/(el-nwe);F.push([`休日は1日${Y(a)}、平日は${Y(b)}`,`休日は平日の${(a/Math.max(1,b)).toFixed(1)}倍使っています。`,Math.abs(a-b)*4])}}
+  F.sort((a,b)=>b[2]-a[2]);
+  $('#finds').innerHTML=F.slice(0,5).map((f,i)=>`<li><span class="n">${i+1}</span><div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div></li>`).join('')||'<li><span></span><div><span>明細がたまると、ここに発見が並びます。</span></div></li>';
+}
+function topShop(list){const m={};for(const t of list){const k=t.content;m[k]=(m[k]||0)+(+t.amount)}return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join('、')}
+function detectSubs(){const by={};for(const t of all()){if(!t.content)continue;const k=norm(t.content);(by[k]=by[k]||[]).push(t)}const out=[];
+  for(const k in by){const l=by[k];const months=new Set(l.map(t=>dOf(t).slice(0,7)));if(months.size<2)continue;const am=l.map(t=>+t.amount);const mx=Math.max(...am),mn=Math.min(...am);
+    if(l.length!==months.size)continue;if(mx-mn>Math.max(30,mn*.05))continue;if(['外食','食費','コンビニ','日用品'].includes(l[0].category))continue;
+    const dom=l.map(t=>+dOf(t).slice(8,10));if(Math.max(...dom)-Math.min(...dom)>6)continue;out.push({name:l[0].content,avg:Math.round(sum(l)/months.size),n:months.size,last:l.map(dOf).sort().pop(),cat:l[0].category})}
+  return out.sort((a,b)=>b.avg-a.avg)}
+
+/* ================= 分析 ================= */
+let AP=null,ASP=false;
+function period(){const cs=cycles(),c=cycleOf(TODAY);if(AP==='cur')return{from:c.start,to:TODAY,label:'今サイクル',n:1,days:dnum(TODAY)-dnum(c.start)+1};
+  const pv=cs.filter(x=>x.end<c.start);if(AP==='prev'){const p=pv[pv.length-1]||c;return{from:p.start,to:p.end,label:'前サイクル',n:1,days:p.days}}
+  const l=pv.slice(-2);const st=(l[0]||c).start;return{from:st,to:TODAY,label:'直近3サイクル',n:l.length+1,days:dnum(TODAY)-dnum(st)+1}}
+function renderAna(){
+  if(!AP){const c=cycleOf(TODAY);AP=dnum(TODAY)-dnum(c.start)<6&&cycles().some(x=>x.end<c.start)?'prev':'cur';[...$('#aSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.p===AP))}
+  const P=period(),tx=all().filter(t=>inR(t,P.from,P.to)&&(ASP||living(t)));const tot=sum(tx);
+  $('#aT').textContent=`${P.label}は${Y(tot)}、1日あたり${Y(tot/P.days)}`;
+  // categories vs past avg (same number of days)
+  const c=cycleOf(TODAY),pv=cycles().filter(x=>x.end<c.start&&x.start<P.from).slice(-3);
+  const cat={},base={};for(const t of tx)cat[t.category]=(cat[t.category]||0)+(+t.amount);
+  for(const p of pv){const lim=AP==='cur'?addD(p.start,P.days-1):p.end;for(const t of all().filter(t=>inR(t,p.start,lim)&&(ASP||living(t))))base[t.category]=(base[t.category]||0)+(+t.amount)/pv.length*(AP==='3'?P.n:1)}
+  const ks=Object.keys({...cat,...base}).sort((a,b)=>(cat[b]||0)-(cat[a]||0));const mx=Math.max(1,...ks.map(k=>Math.max(cat[k]||0,base[k]||0)));
+  $('#catT').textContent=ks.length?`いちばん多いのは${ks[0]}（${Math.round((cat[ks[0]]||0)/Math.max(1,tot)*100)}%）`:'カテゴリ';
+  $('#cats').innerHTML=ks.map(k=>{const v=cat[k]||0,b=base[k];const d=b!=null?v-b:null;return`<button class="br" data-cat="${esc(k)}"><span>${esc(k)}${d!=null&&Math.abs(d)>500?`<small class="${d>0?'up':'dn'}">平均より${d>0?'+':'−'}${Y(Math.abs(d))}</small>`:''}</span><span class="t"><i style="width:${v/mx*100}%;background:${grpOf(k).c}"></i>${b!=null?`<u style="left:${b/mx*100}%"></u>`:''}</span><span class="v num">${Y(v)}</span></button>`}).join('')||'<p class="empty">この期間の明細はありません。</p>';
+  // calendar
+  const daily={};for(const t of tx){const k=dOf(t);daily[k]=(daily[k]||0)+(+t.amount)}const dmx=Math.max(1,...Object.values(daily));
+  const cf=AP==='3'?cycleOf(TODAY).start:P.from,ct=AP==='3'?cycleOf(TODAY).end:(AP==='cur'?cycleOf(TODAY).end:P.to);const off=(fromKey(cf).getDay()+6)%7;
+  let h='';for(let i=0;i<off;i++)h+='<button class="x" tabindex="-1"></button>';
+  for(let k=cf;k<=ct;k=addD(k,1)){const v=daily[k]||0,a=v/dmx;h+=`<button data-day="${k}" class="${k===TODAY?'tdy':''}" style="${v?`background:color-mix(in srgb,var(--slate) ${Math.round(12+a*88)}%,var(--bg));color:${a>.55?'#fff':'var(--ink)'}`:''}" ${k>TODAY?'disabled':''} aria-label="${ms(k)} ${Y(v)}">${fromKey(k).getDate()}${v?`<b>${v>=1e4?MAN(v):Math.round(v/100)/10+'千'}</b>`:''}</button>`}
+  $('#cal').innerHTML=h;const topD=Object.entries(daily).sort((a,b)=>b[1]-a[1])[0];$('#calT').textContent=topD?`最も使った日は${md(topD[0])}の${Y(topD[1])}`:'毎日の支出';
+  // heat weekday x time
+  const B=[[5,9,'朝'],[9,12,'午前'],[12,15,'昼'],[15,18,'午後'],[18,21,'夕方'],[21,24,'夜'],[0,5,'深夜']];const HM={};let hmx=1;
+  for(const t of tx){const hh=hOf(t);if(hh==null)continue;const bi=B.findIndex(b=>hh>=b[0]&&hh<b[1]);const wd=(fromKey(dOf(t)).getDay()+6)%7;const id=bi+'-'+wd;HM[id]=(HM[id]||0)+(+t.amount);hmx=Math.max(hmx,HM[id])}
+  let hh='<span></span>'+'月火水木金土日'.split('').map(x=>`<span style="text-align:center">${x}</span>`).join('');
+  B.forEach((b,bi)=>{hh+=`<span class="h">${b[2]}</span>`;for(let w=0;w<7;w++){const v=HM[bi+'-'+w]||0,a=v/hmx;hh+=`<div style="background:${v?`color-mix(in srgb,var(--red) ${Math.round(8+a*92)}%,var(--bg))`:'var(--soft)'};color:${a>.5?'#fff':'var(--mute)'}" title="${Y(v)}">${v>=1e4?MAN(v):''}</div>`}});
+  $('#heat').innerHTML=hh;const tp=Object.entries(HM).sort((a,b)=>b[1]-a[1])[0];if(tp){const[bi,w]=tp[0].split('-').map(Number);$('#heatT').textContent=`いちばん使うのは${'月火水木金土日'[w]}曜の${B[bi][2]}`}
+  // shops
+  const sh={};for(const t of tx){const k=norm(t.content)||'?';(sh[k]=sh[k]||{n:t.content,c:0,s:0,cat:t.category}).c++;sh[k].s+=+t.amount}
+  const sl=Object.values(sh).sort((a,b)=>b.s-a.s).slice(0,12);
+  $('#shopT').textContent=sl[0]?`${sl[0].n}に${sl[0].c}回、${Y(sl[0].s)}`:'よく行くお店';
+  $('#shops').innerHTML=`<tr><th>お店</th><th class="r">回数</th><th class="r">1回平均</th><th class="r">合計</th></tr>`+sl.map(x=>`<tr><td>${esc(x.n)}</td><td class="r num">${x.c}</td><td class="r num">${Y(x.s/x.c)}</td><td class="r num"><b>${Y(x.s)}</b></td></tr>`).join('');
+  // subs
+  const subs=detectSubs();$('#subT').textContent=subs.length?`固定的な支払いは月${Y(subs.reduce((s,x)=>s+x.avg,0))}、年${Y(subs.reduce((s,x)=>s+x.avg,0)*12)}`:'毎月の固定的な支払い';
+  $('#subs').innerHTML=subs.length?`<tr><th>お店</th><th class="r">月額</th><th class="r">年額</th><th class="r">最終</th></tr>`+subs.map(x=>`<tr><td>${esc(x.name)}</td><td class="r num">${Y(x.avg)}</td><td class="r num">${Y(x.avg*12)}</td><td class="r num">${ms(x.last)}</td></tr>`).join(''):'<tr><td class="empty">まだ見つかっていません（2か月分以上の明細で検出）。</td></tr>';
+  // small
+  const sm=tx.filter(t=>t.amount>0&&t.amount<1000);$('#smT').textContent=`1,000円未満が${sm.length}回、${Y(sum(sm))}`;
+  const smb={};for(const t of sm)smb[t.category]=(smb[t.category]||0)+(+t.amount);
+  $('#small').innerHTML=`<p class="dek">この期間の支出の${Math.round(sum(sm)/Math.max(1,tot)*100)}%。このペースだと年間 <b class="num">${Y(sum(sm)/P.days*365)}</b>。</p><div class="bars" style="margin-top:8px">`+Object.entries(smb).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,v])=>`<div class="br"><span>${esc(k)}</span><span class="t"><i style="width:${v/Math.max(1,sum(sm))*100}%;background:${grpOf(k).c}"></i></span><span class="v num">${Y(v)}</span></div>`).join('')+'</div>';
+  // who
+  const me=sum(tx.filter(t=>t.method==='SMBC')),fam=sum(tx.filter(t=>t.method==='家族')),oth=tot-me-fam;
+  $('#whoT').textContent=`本人${Math.round(me/Math.max(1,tot)*100)}%・家族カード${Math.round(fam/Math.max(1,tot)*100)}%`;
+  $('#who').innerHTML=`<div class="stack"><i style="width:${me/Math.max(1,tot)*100}%;background:var(--slate)"></i><i style="width:${fam/Math.max(1,tot)*100}%;background:var(--red)"></i><i style="width:${oth/Math.max(1,tot)*100}%;background:var(--line)"></i></div><div class="leg"><span style="--c:var(--slate)">本人 ${Y(me)}</span><span style="--c:var(--red)">家族 ${Y(fam)}</span><span style="--c:var(--line)">現金・デビット他 ${Y(oth)}</span></div>`;
+  // history
+  const cs=cycles();const H=cs.map(cy=>{const l=all().filter(t=>inR(t,cy.start,cy.end));const g={};for(const t of l){const gg=grpOf(t.category).k;g[gg]=(g[gg]||0)+(+t.amount)}return{cy,g,t:sum(l)}});
+  const hm=Math.max(SET.budget,...H.map(x=>x.t))*1.05;
+  $('#hist').innerHTML=H.map(x=>`<div class="c"><b class="num">${MAN(x.t)}</b><div class="s" style="height:${x.t/hm*82}%">${GROUPS.map(g=>x.g[g.k]?`<i style="height:${x.g[g.k]/x.t*100}%;background:${g.c}"></i>`:'').join('')}</div><span>${ms(x.cy.start)}〜${x.cy.end<=TODAY?'':'(途中)'}</span></div>`).join('');
+  $('#histL').innerHTML=GROUPS.map(g=>`<span style="--c:${g.c}">${g.n}</span>`).join('');
+  $('#cycL').textContent=`毎月${SET.cycleStart}日はじまり`;
+  const bl=document.getElementById('budL')||Object.assign(document.createElement('div'),{id:'budL'});bl.style.cssText=`position:absolute;left:0;right:0;border-top:2px dashed var(--ink);bottom:${18+ (SET.budget/hm*82)/100*(200-18-16)}px;pointer-events:none`;$('#histW').appendChild(bl);
+  const last=H[H.length-2];$('#histT').textContent=last?`前サイクルは${Y(last.t)}、使える額に対して${last.t>SET.budget?Y(last.t-SET.budget)+'超過':Y(SET.budget-last.t)+'の余り'}`:'サイクルごとの推移';
+}
+$('#aSeg').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;AP=b.dataset.p;[...$('#aSeg').children].forEach(x=>x.classList.toggle('on',x===b));renderAna()});
+$('#aSp').addEventListener('change',e=>{ASP=e.target.checked;renderAna()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;LF.cat=b.dataset.cat;LF.m=AP==='cur'?cycleOf(TODAY).start:'all';location.hash='list'});
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(b)openDay(b.dataset.day)});
+
+/* ================= 明細 ================= */
+let LF={q:'',m:null,cat:''};
+function renderList(){
+  const cs=cycles().slice().reverse();if(!LF.m)LF.m=cs[0]?.start||'all';
+  $('#lm').innerHTML=cs.map(c=>`<button class="chip${LF.m===c.start?' on':''}" data-m="${c.start}">${ms(c.start)}〜</button>`).join('')+`<button class="chip${LF.m==='all'?' on':''}" data-m="all">すべて</button>`;
+  const cy=cs.find(c=>c.start===LF.m);let l=all().filter(t=>!cy||inR(t,cy.start,cy.end));
+  const cats=[...new Set(l.map(t=>t.category))];$('#lc').innerHTML=`<button class="chip${!LF.cat?' on':''}" data-c="">全カテゴリ</button>`+cats.map(c=>`<button class="chip${LF.cat===c?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  if(LF.cat)l=l.filter(t=>t.category===LF.cat);const q=LF.q.trim().toUpperCase();if(q)l=l.filter(t=>(t.content+' '+t.category+' '+t.method).toUpperCase().includes(q));
+  l.sort((a,b)=>a.date<b.date?1:-1);
+  $('#lT').textContent=`${l.length}件、${Y(sum(l))}`;
+  const by={};for(const t of l)(by[dOf(t)]=by[dOf(t)]||[]).push(t);
+  const keys=Object.keys(by).slice(0,120);
+  $('#list').innerHTML=keys.map(k=>`<div class="day"><div class="dh"><span>${md(k)}</span><span class="num">${Y(sum(by[k]))}</span></div>${by[k].map(txRow).join('')}</div>`).join('')||'<p class="empty">該当する明細はありません。</p>';
+}
+const txRow=t=>`<button class="tx" data-id="${esc(t.id)}"><span class="tm num">${String(t.date).slice(11,16)||'—'}</span><span class="nm">${esc(t.content)}<span class="ct">${esc(t.category)} ・ ${esc(t.method)}${t.manual?' ・ 手入力':''}</span></span><span class="am num${t.amount<0?' neg':''}">${Y(t.amount)}</span></button>`;
+$('#lq').addEventListener('input',e=>{LF.q=e.target.value;renderList()});
+$('#lm').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){LF.m=b.dataset.m;LF.cat='';renderList()}});
+$('#lc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){LF.cat=b.dataset.c;renderList()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.tx[data-id]');if(b)openTx(b.dataset.id)});
+function openDay(k){const l=all().filter(t=>dOf(t)===k).sort((a,b)=>a.date<b.date?-1:1);sheet(`<div class="sh"><h2>${md(k)} ${Y(sum(l))}</h2>${X}</div>${l.map(txRow).join('')||'<p class="empty">記録はありません。</p>'}`)}
+function openTx(id){const t=TX.get(id);if(!t)return;
+  sheet(`<div class="sh"><h2>${esc(t.content)}</h2>${X}</div><p class="dek" style="margin-top:-6px">${md(dOf(t))} ${String(t.date).slice(11,16)} ・ ${esc(t.method)} ・ <b class="num">${Y(t.amount)}</b></p>
+  <p style="font-size:13px;margin:14px 0 6px">カテゴリ</p><div class="catg" id="cg">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===t.category?'on':''}">${esc(c)}</button>`).join('')}</div>
+  <label class="chk" style="margin:12px 0 0"><input type="checkbox" id="rl" checked>「${esc(t.content)}」は今後もこのカテゴリにする</label>
+  <div class="fld" style="margin-top:14px"><label for="sa">自分の負担額（割り勘・立替のとき）</label><input id="sa" type="number" inputmode="numeric" value="${+t.amount}"></div>
+  <div class="two"><button class="btn" id="sv">保存</button><button class="btn ghost" id="dl">削除</button></div>`);
+  let cat=t.category;$('#cg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;[...$('#cg').children].forEach(x=>x.classList.toggle('on',x===b))};
+  $('#sv').onclick=async()=>{const amt=Math.round(+$('#sa').value||0);const upd={category:cat};if(amt!==+t.amount){upd.amount=amt;if(t.gross==null)upd.gross=+t.amount}
+    if($('#rl').checked&&cat!==t.category){SET.rules=SET.rules||{};SET.rules[norm(t.content)]=cat;saveSet();let n=0;for(const x of TX.values())if(norm(x.content)===norm(t.content)&&x.id!==id&&x.category!==cat){await put(x.id,{...x,category:cat});n++}if(n)toast(`同じお店の${n}件も変更しました`)}
+    await put(id,{...t,...upd});close();refresh()};
+  let arm=false;$('#dl').onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}await del(id);close();refresh();toast('削除しました')};
+}
+$('#fab').addEventListener('click',()=>{sheet(`<div class="sh"><h2>手入力で記録</h2>${X}</div><p class="dek" style="margin-top:-6px">現金・PayPayなど、カード通知のない支払い。</p>
+  <div class="fld" style="margin-top:12px"><label for="na">金額</label><input id="na" type="number" inputmode="numeric" placeholder="0" style="font:800 28px var(--serif)"></div>
+  <div class="fld"><label for="nc">内容・お店</label><input id="nc" type="text" maxlength="40" placeholder="例：八百屋"></div>
+  <div class="two"><div class="fld"><label for="nm">支払い方法</label><select id="nm">${['現金','PayPay','SMBC','家族','SBIデビット','ETC','その他'].map(m=>`<option>${m}</option>`).join('')}</select></div><div class="fld"><label for="nd">日付</label><input id="nd" type="date" value="${TODAY}"></div></div>
+  <div class="fld"><label for="nk">カテゴリ</label><select id="nk">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  <button class="btn red full" id="ns">記録する</button>`);
+  $('#nc').addEventListener('change',e=>{$('#nk').value=guessCat(e.target.value)});
+  $('#ns').onclick=async()=>{const a=Math.round(+$('#na').value);if(!(a>0)){toast('金額を入れてください');return}const d=$('#nd').value||TODAY,c=$('#nc').value.trim()||$('#nk').value;
+    const now=new Date();const id='m-'+Date.now().toString(36);await put(id,{date:`${d}T${pad(now.getHours())}:${pad(now.getMinutes())}:00+09:00`,amount:a,content:c,category:$('#nk').value,method:$('#nm').value,manual:true,source:'manual'});close();refresh();toast(`${c} ${Y(a)} を記録しました`)};
+  setTimeout(()=>$('#na').focus(),60)});
+
+/* ================= AI ================= */
+const QS=['このサイクル、何にいちばん使いすぎてる？','月1万円浮かせるなら、どこを削るのが現実的？','先月と比べて増えたもの・減ったものは？','コンビニとカフェ、年間でいくら使ってる？','次の引き落としに向けて、あと何日いくらまで使える？'];
+$('#qs').innerHTML=QS.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
+$('#qs').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){$('#askI').value=b.dataset.q;ask()}});
+$('#askF').addEventListener('submit',e=>{e.preventDefault();ask()});
+function context(){
+  const c=cycleOf(TODAY),cs=cycles().slice(-4);const lines=cs.map(cy=>{const l=all().filter(t=>inR(t,cy.start,cy.end));const cat={};for(const t of l)cat[t.category]=(cat[t.category]||0)+(+t.amount);return`サイクル${cy.start}〜${cy.end}${cy.end>=TODAY?'(途中)':''}: 合計${sum(l)} `+Object.entries(cat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+v).join(' ')});
+  const recent=all().filter(t=>dOf(t)>=addD(TODAY,-75)).sort((a,b)=>a.date<b.date?-1:1).map(t=>`${String(t.date).slice(5,16).replace('T',' ')}|${t.amount}|${t.category}|${t.method}|${t.content}`);
+  const byPay={};for(const t of all()){if(!BILLED.has(t.method))continue;const p=payOf(dOf(t)).pay;if(p>=TODAY)byPay[p]=(byPay[p]||0)+(+t.amount)}
+  return`今日:${TODAY} 家計サイクル:毎月${SET.cycleStart}日はじまり 使える額(生活費+特別費の月予算):${SET.budget}円 特別費カテゴリ:${[...SPECIAL].join('、')}\nカード引き落とし予定(三井住友・${SET.smbcClose}日締め翌${SET.smbcPay}日払い想定): ${Object.entries(byPay).map(([k,v])=>k+'に'+v+'円').join(' ')}\n${lines.join('\n')}\n固定的な支払い: ${detectSubs().map(s=>s.name+s.avg).join(' ')}\n直近75日の明細(月-日 時刻|金額|カテゴリ|支払い|内容):\n${recent.join('\n')}`}
+async function ask(){
+  const q=$('#askI').value.trim();if(!q)return;
+  if(!SAMPLE){toast('この画面ではAIが使えません');return}
+  const box=document.createElement('div');box.className='qa';box.innerHTML=`<div class="q">${esc(q)}</div><div class="ans">考えています…</div>`;$('#answers').prepend(box);$('#askB').disabled=true;
+  try{const r=await SAMPLE(`あなたは日本の家計に詳しいアナリスト。以下はこの家計の実データ。質問に日本語で答える。最初の一文で結論、次に根拠の数字（データにある値だけ。計算したら式を短く添える）、最後にすぐできる行動を1〜2個。見出しや記号の装飾は使わず、300字以内。\n\n【データ】\n${context()}\n\n【質問】${q}`,{modelTier:'default'});
+    box.querySelector('.ans').textContent=((r&&r.text)||'').trim()||'答えを作れませんでした。'}
+  catch(e){box.querySelector('.ans').textContent=e&&e.code==='rate_limited'?'混み合っています。少し待ってもう一度。':'AIに問い合わせできませんでした。'}
+  $('#askB').disabled=false;$('#askI').value=''}
+
+/* ================= Gmail sync ================= */
+const PARSE=[
+  {from:'statement@vpass.ne.jp',test:s=>/ご利用のお知らせ/.test(s)&&!/明細/.test(s),parse(m){const b=m.plaintextBody||'';const out=[];const re=/◇利用日：(\d{4})\/(\d{2})\/(\d{2})(?:\s+(\d{2}):(\d{2}))?\s*\n◇利用先：([^\n]+)\n◇利用取引：([^\n]+)\n◇利用金額：([\d,，]+)円/g;let x;
+    const fam=/会員/.test((b.trim().split('\n')[0]||''));
+    while((x=re.exec(b))){let amt=+x[8].replace(/[,，]/g,'');if(/取消/.test(x[7]))amt=-amt;out.push({date:`${x[1]}-${x[2]}-${x[3]}T${x[4]||'12'}:${x[5]||'00'}:00+09:00`,amount:amt,content:x[6].trim(),method:fam?'家族':'SMBC'})}return out}},
+  {from:'post_master@netbk.co.jp',test:s=>/デビットカード.*ご利用のお知らせ/.test(s),parse(m){const b=m.plaintextBody||'';const d=b.match(/利用日時\s*：\s*(\d{4})\/(\d{2})\/(\d{2})\s+(\d{2}):(\d{2})/),s=b.match(/利用加盟店\s*：\s*([^\n]+)/),a=b.match(/引落金額\s*：\s*([\d,\.]+)/);if(!d||!a)return[];return[{date:`${d[1]}-${d[2]}-${d[3]}T${d[4]}:${d[5]}:00+09:00`,amount:Math.round(+a[1].replace(/,/g,'')),content:(s?s[1]:'デビット').trim(),method:'SBIデビット'}]}}];
+const pl=r=>{if(!r)return null;if(r.payload&&typeof r.payload==='object')return r.payload;const t=(r.content||[]).find(c=>c.type==='text');try{return t?JSON.parse(t.text):null}catch(e){return null}};
+let syncing=false;
+async function sync(manual){
+  if(syncing)return;if(!MCP){if(manual)banner('Gmailとの連携はclaude.aiで開いたときに使えます。いまはこの端末の記録を表示しています。');return}
+  syncing=true;$('#sync').classList.add('busy');$('#syncl').textContent='取込中…';
+  let added=0,seen=0;
+  try{
+    const since=SYNC.at?addD(String(SYNC.newest||SYNC.at).slice(0,10),-3):addD(TODAY,-90);
+    const q=`from:(statement@vpass.ne.jp OR post_master@netbk.co.jp) after:${since.replace(/-/g,'/')}`;
+    let tok=null,threads=[];for(let p=0;p<8;p++){const r=pl(await MCP.callTool('Gmail','search_threads',{query:q,pageSize:50,...(tok?{pageToken:tok}:{}),view:'THREAD_VIEW_MINIMAL'}));if(!r)break;threads=threads.concat(r.threads||[]);tok=r.nextPageToken;if(!tok)break}
+    for(const th of threads){const ids=(th.messages||[]).map(m=>m.id);if(ids.length&&ids.every(i=>TX.has(i)||TX.has(i+'-0'))&&(th.messageCount||ids.length)<=ids.length)continue;
+      const r=pl(await MCP.callTool('Gmail','get_thread',{threadId:th.id,messageFormat:'PLAIN_TEXT'}));
+      for(const m of (r&&r.messages)||[]){seen++;if(TX.has(m.id))continue;const P=PARSE.find(p=>(m.sender||'').includes(p.from)&&p.test(m.subject||''));if(!P)continue;const items=P.parse(m);
+        for(let i=0;i<items.length;i++){const id=items.length>1?m.id+'-'+i:m.id;if(TX.has(id))continue;const it=items[i];await put(id,{...it,category:guessCat(it.content),manual:false,source:'gmail'});added++}}}
+    const newest=all().filter(t=>!t.manual).map(t=>t.date).sort().pop();SYNC={at:new Date().toISOString(),newest,added};await saveSync();
+    toast(added?`${added}件の新しい明細を取り込みました`:'新しい明細はありません');banner('');
+  }catch(e){const c=e&&e.code;
+    banner(c==='server_not_connected'?'Gmailがつながっていません。claude.aiの設定 → コネクタでGmailを接続してください。':c==='needs_reauth'?'Gmailの再接続が必要です。claude.aiの設定 → コネクタから再接続してください。':c==='approval_required'||c==='not_in_manifest'?'Gmailの読み取りが許可されていません。「取込」を押して許可してください。':'Gmailから取り込めませんでした。少し待ってもう一度「取込」を押してください。');}
+  syncing=false;$('#sync').classList.remove('busy');updSync();refresh()}
+function banner(s){$('#banner').hidden=!s;$('#banner').textContent=s}
+function updSync(){const a=SYNC.at?new Date(SYNC.at):null;const mins=a?(Date.now()-a)/6e4:1e9;$('#sync').classList.toggle('stale',mins>360);$('#syncl').textContent=a?(mins<60?Math.max(1,Math.round(mins))+'分前':mins<1440?Math.round(mins/60)+'時間前':Math.round(mins/1440)+'日前'):'取込';}
+$('#sync').addEventListener('click',()=>sync(true));
+
+/* ================= storage ================= */
+async function put(id,doc){const d={...doc};delete d.id;TX.set(id,{...d,id});if(DB){try{await DB.collection('tx').doc(id).set(d)}catch(e){toast('保存に失敗しました')}}else saveLocal()}
+async function del(id){TX.delete(id);if(DB){try{await DB.collection('tx').doc(id).delete()}catch(e){}}else saveLocal()}
+async function saveSet(){if(DB){try{await DB.collection('meta').doc('settings').set(SET)}catch(e){}}else{try{localStorage.setItem('kz.set',JSON.stringify(SET))}catch(e){}}}
+async function saveSync(){if(DB){try{await DB.collection('meta').doc('sync').set(SYNC)}catch(e){}}}
+function saveLocal(){try{localStorage.setItem('kz.tx',JSON.stringify([...TX.values()]))}catch(e){}}
+
+/* settings */
+$('#mdate').addEventListener('click',openSet);
+function openSet(){sheet(`<div class="sh"><h2>設定</h2>${X}</div>
+  <div class="two"><div class="fld"><label for="s1">使える額（月）</label><input id="s1" type="number" value="${SET.budget}"></div><div class="fld"><label for="s2">家計サイクルの開始日</label><input id="s2" type="number" min="1" max="28" value="${SET.cycleStart}"></div></div>
+  <div class="two"><div class="fld"><label for="s3">三井住友の締め日</label><input id="s3" type="number" min="1" max="31" value="${SET.smbcClose}"></div><div class="fld"><label for="s4">引き落とし日（翌月）</label><input id="s4" type="number" min="1" max="31" value="${SET.smbcPay}"></div></div>
+  <p class="note">カードの締め日・支払日はVpassの「お支払い日」で確認できます（月末締めなら締め日に31）。土日は翌営業日として計算します。</p>
+  <button class="btn full" id="ss" style="margin-top:12px">保存</button>
+  <button class="btn ghost full" id="sr" style="margin-top:8px">Gmailから過去90日を取り込み直す</button>`);
+  $('#ss').onclick=()=>{SET.budget=+$('#s1').value||SET.budget;SET.cycleStart=Math.min(28,Math.max(1,+$('#s2').value||11));SET.smbcClose=Math.min(31,Math.max(1,+$('#s3').value||15));SET.smbcPay=Math.min(31,Math.max(1,+$('#s4').value||10));saveSet();close();refresh();toast('保存しました')};
+  $('#sr').onclick=()=>{SYNC={};close();sync(true)}}
+
+/* ================= router ================= */
+let cv='home';const V=['home','ana','list','ask'];
+function show(v){if(!V.includes(v))v='home';cv=v;V.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render();window.scrollTo({top:0})}
+function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='ana')renderAna();if(cv==='list')renderList()}
+function refresh(){TODAY=jstToday();const d=fromKey(TODAY);$('#mdate').innerHTML=`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）<br>設定`;learn();render()}
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(render,150)});
+
+/* ================= boot ================= */
+function bootLocal(){try{(JSON.parse(localStorage.getItem('kz.tx'))||[]).forEach(t=>TX.set(t.id,t))}catch(e){}try{Object.assign(SET,JSON.parse(localStorage.getItem('kz.set'))||{})}catch(e){}}
+bootLocal();ready=true;show(location.hash.slice(1)||'home');updSync();
+const C=window.claude;
+if(C&&typeof C.use==='function'){
+  C.use('db').then(db=>{if(!db)return;DB=db;let first=true;const tm=setTimeout(()=>{if(first)banner('データの読み込みに時間がかかっています…')},10000);
+    db.collection('tx').onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&s.empty)return;clearTimeout(tm);TX=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}]));if(first){first=false;banner('')}refresh();
+      if(!autoDone){autoDone=true;const a=SYNC.at?Date.parse(SYNC.at):0;if(Date.now()-a>30*6e4)setTimeout(()=>sync(false),800)}},()=>{});
+    db.collection('meta').doc('settings').onSnapshot(s=>{if(s.exists){Object.assign(SET,s.data());refresh()}},()=>{});
+    db.collection('meta').doc('sync').onSnapshot(s=>{if(s.exists){SYNC={...s.data()};updSync()}},()=>{});
+  }).catch(()=>{});
+  C.use('mcp').then(m=>{MCP=m}).catch(()=>{});
+  C.use('sample').then(s=>{SAMPLE=s}).catch(()=>{});
+}
+let autoDone=false;
+}
+</script>
+</body>
+</html>
