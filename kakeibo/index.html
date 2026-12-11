@@ -4,261 +4,276 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ふたりの家計</title>
-<meta name="claude:search" content="ふたりの家計は、夫婦で使う家計アプリです。カード利用通知をGmailから自動で取り込み、カテゴリが光るネットワークで今日・今週・今月あと使える額と今月貯金できそうな額を示します。AIのつぶやき、これ買っていい？、ふたりの目標と旅行、年1回の出費の積み立て、予定の一言入力、毎月10日締めのふたり会議と予算の調整があります。">
-<meta name="theme-color" content="#05070a">
+<meta name="claude:search" content="夫婦で使う家計アプリです。カード利用通知をGmailから取り込み、今日・今週・今月あといくら使えるかを横スワイプのカードで示します。「これやっていい？」で旅行や買い物の判定、日常・特別・税・立替の仕分け、振り返り（使いすぎの原因・カレンダー・比較・削れる所）、ふたりの目標と10日締めの会議があります。Apple風の白いカードの見た目です。">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
 <style>
-/* VOICE play: a household "mind" two people tend together; calm when on budget, restless when not
-   IDEA the household as a glowing network: categories are nodes, money flows as particles into the core
-   PICTURE the network with one big number in its core, goal stars orbiting, an AI murmuring underneath
-   COLOUR deep #05070a, lime #d4ff3a = on track/you, coral #ff5a4e = over, pink #ff9ec7 = wife, blue #7ee0ff = AI
-   TYPE Inter Tight 800 for figures + Noto Sans JP
-   LAYOUT phone: network top half, core number, segment, two stats, duo bar, murmur; floating 4-tab bar; laptop: centred 460px */
-:root{--bg:#05070a;--panel:rgba(255,255,255,.055);--panel2:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--ink:#f4f4f5;--mute:#8d8d97;--sub:#b9c0c7;--lime:#d4ff3a;--limeTxt:#d4ff3a;--limeInk:#05070a;--coral:#ff5a4e;--coralTxt:#ff7a70;--pink:#ff9ec7;--ai:#7ee0ff;--sheet:#11141a;color-scheme:dark;
+/* VOICE practical and calm: a household wallet two people glance at many times a day
+   IDEA a wallet's front pocket: the one number you need now, the next card one swipe away
+   PICTURE the big swipe card (today → week → month) with its "if this continues" line
+   COLOUR Apple-like daylight #f2f2f7 with white cards, ink #111, green #1f9d55 ok, amber #d48806 caution, red #e5484d over, blue #2f6fed AI; black at night
+   TYPE Inter Tight 700 for figures, Noto Sans JP for words
+   LAYOUT one column ≤480px centred, floating 4-tab bar, sheets slide up from the bottom; nothing scrolls sideways except the card deck */
+:root{color-scheme:light dark;--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#f6f6f9,#2c2c2e);--ink:light-dark(#111114,#f5f5f7);--mute:light-dark(#6e6e76,#98989f);--line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--good:light-dark(#1f9d55,#30d158);--warn:light-dark(#c27c00,#ffd60a);--bad:light-dark(#e5484d,#ff453a);--ai:light-dark(#2f6fed,#64a8ff);--wife:light-dark(#d6457f,#ff7eb0);--btn:light-dark(#111114,#f5f5f7);--btnInk:light-dark(#fff,#000);--tab:light-dark(rgba(255,255,255,.88),rgba(28,28,30,.88));--shadow:light-dark(0 1px 2px rgba(0,0,0,.04),none) ,light-dark(0 8px 24px rgba(0,0,0,.06),none);
 --num:"Inter Tight","Noto Sans JP",system-ui,sans-serif;--jp:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
-@media(prefers-color-scheme:light){:root{--bg:#f1f2ee;--panel:rgba(10,12,16,.05);--panel2:rgba(10,12,16,.08);--line:rgba(10,12,16,.1);--ink:#0b0d10;--mute:#666b73;--sub:#4a5058;--limeTxt:#4f6b00;--coralTxt:#c3261b;--sheet:#ffffff;--ai:#0e7fa6;color-scheme:light}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg)}
-body{color:var(--ink);font:15px/1.55 var(--jp);overflow-x:clip}
-button,input,select,textarea{font:inherit;color:inherit}
+html,body{margin:0;width:100%;overflow-x:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--jp)}
+button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
-.app{max-width:460px;margin:0 auto;min-height:100svh;position:relative;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(96px + env(safe-area-inset-bottom,0px))}
-.top{display:flex;align-items:center;gap:8px;height:44px;padding:0 4px;position:relative;z-index:4}
-.top h1{font:900 16px var(--jp);margin:0;white-space:nowrap}
-.who{display:flex;margin-left:2px}
-.who i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:900 11px var(--jp);color:#05070a;border:2px solid var(--bg);font-style:normal}
-.who i+i{margin-left:-7px}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;white-space:nowrap}
+.app{max-width:480px;margin:0 auto;overflow-x:clip;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(112px + env(safe-area-inset-bottom,0px))}
+.top{display:flex;align-items:center;gap:8px;height:44px}
+.top h1{font:900 18px var(--jp);margin:0;white-space:nowrap}
 .sp{flex:1}
-.syncp{height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--sub);white-space:nowrap}
-.syncp i{width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
-.syncp.stale i{background:var(--coral);box-shadow:0 0 8px var(--coral)}
-.syncp.busy i{animation:bl .9s infinite}
-.rb{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;padding:0;flex:none}
-.rb svg{width:17px;height:17px}
+.pill{height:34px;padding:0 12px;border-radius:99px;border:0;background:var(--card);box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.pill.stale i{background:var(--bad)}.pill.busy i{animation:bl .9s infinite}
 @keyframes bl{50%{opacity:.2}}
-.view{display:none}.view.on{display:block;animation:vin .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes vin{from{opacity:0;transform:translateY(6px)}}
-/* home */
-.world{position:relative;height:min(400px,50svh);min-height:320px;margin:0 -14px;touch-action:manipulation}
-.world canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
-.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;width:64%;transition:opacity .3s}
-.core span{font-size:12px;color:var(--sub);font-weight:500;display:block}
-.core b{display:block;font:800 clamp(38px,11vw,48px)/1.08 var(--num);letter-spacing:-.04em;color:var(--limeTxt);text-shadow:0 0 30px color-mix(in srgb,var(--lime) 35%,transparent),0 2px 14px var(--bg)}
-.core b.neg{color:var(--coralTxt);text-shadow:0 0 30px rgba(255,90,78,.35),0 2px 14px var(--bg)}
-.core em{font-style:normal;font-size:11px;color:var(--mute);display:block}
-.core .meet{pointer-events:auto;margin-top:8px;border:0;border-radius:99px;background:var(--lime);color:var(--limeInk);font-weight:900;font-size:12px;padding:7px 14px;box-shadow:0 0 24px color-mix(in srgb,var(--lime) 60%,transparent);animation:glow 1.6s ease-in-out infinite}
-@keyframes glow{50%{box-shadow:0 0 6px color-mix(in srgb,var(--lime) 40%,transparent)}}
-.zoomhd{position:absolute;left:14px;right:14px;top:8px;display:flex;align-items:center;gap:8px;z-index:3}
-.zoomhd button{height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);font-weight:800;font-size:12px;backdrop-filter:blur(8px);flex:none}
-.zoomhd b{font:800 13px var(--jp)}
-.chipsrow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:-4px;position:relative;z-index:2;min-height:0}
-.pchip{height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
-.pchip.hot{border-color:color-mix(in srgb,var(--ai) 50%,transparent);color:var(--ai)}
-.pchip.streak{color:var(--limeTxt)}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-radius:99px;padding:4px;margin-top:10px}
-.seg button{height:36px;border:0;border-radius:99px;background:none;color:var(--mute);font-weight:800;font-size:13px}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
-.box b{display:block;font:800 21px/1.2 var(--num)}
-.box span{font-size:11px;color:var(--mute)}
-.duo{margin-top:8px}
-.duo .l{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--sub)}
-.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;margin:8px 0 6px;background:var(--panel2)}
-.bar i{display:block;transition:width .8s}
-.murmur{margin-top:8px;border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--ai) 8%,transparent);border:1px solid color-mix(in srgb,var(--ai) 22%,transparent);min-height:80px;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;cursor:pointer}
-.murmur .ic{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,var(--ai),transparent 70%);margin-top:1px;animation:pl 2.4s ease-in-out infinite}
-@keyframes pl{50%{transform:scale(.8);opacity:.6}}
-.murmur p{margin:0;font-size:13px;line-height:1.7;color:var(--ink)}
-.murmur p b{color:var(--ai)}
-.murmur small{display:block;font-size:10px;color:var(--mute);margin-bottom:2px;letter-spacing:.06em}
-.cur{display:inline-block;width:6px;height:13px;background:var(--ai);vertical-align:-2px;margin-left:1px;animation:bl .9s infinite}
-.buy{width:100%;margin-top:8px;height:48px;border-radius:16px;border:1px dashed color-mix(in srgb,var(--lime) 45%,transparent);background:transparent;color:var(--limeTxt);font-weight:900;font-size:14px}
-/* generic */
-.h2{font:900 22px/1.3 var(--jp);margin:10px 4px 2px}
-.lead{font-size:13px;color:var(--mute);margin:0 4px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:12px}
-.lbl{font-size:12px;color:var(--mute);font-weight:700}
-.btn{height:46px;padding:0 18px;border-radius:99px;border:0;background:var(--lime);color:var(--limeInk);font-weight:900;font-size:14px;white-space:nowrap}
-.btn:disabled{opacity:.45}
-.btn.g{background:var(--panel2);color:var(--ink)}
-.btn.full{width:100%}
-.btn.sm{height:38px;font-size:12px;padding:0 14px}
-.empty{color:var(--mute);text-align:center;padding:18px 0;font-size:13px;margin:0}
-.prog{height:10px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:10px 0 6px}
-.prog i{display:block;height:100%;border-radius:99px;background:var(--lime)}
-.goal{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:16px;margin-top:10px}
-.goal .t{display:flex;align-items:center;gap:8px}
-.goal .t b{font:900 16px var(--jp)}
-.goal .t em{font-style:normal;font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--panel2);color:var(--sub);margin-left:auto;white-space:nowrap}
-.goal .t em.live{background:var(--lime);color:var(--limeInk)}
-.goal .r{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--mute)}
-.goal .big{font:800 26px var(--num);margin-top:6px}
-.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ib{width:34px;height:34px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;padding:0;flex:none}
+.ib svg{width:17px;height:17px}
+.view{display:none}.view.on{display:block;animation:vin .3s ease}
+@keyframes vin{from{opacity:0;transform:translateY(4px)}}
+.h2{font:900 26px/1.25 var(--jp);margin:8px 2px 2px}
+.lead{font-size:13px;color:var(--mute);margin:0 2px}
+.sec{margin-top:22px}
+.sh3{font:900 16px var(--jp);margin:0 2px 8px;display:flex;align-items:baseline;gap:8px}
+.sh3 small{font-size:12px;color:var(--mute);font-weight:500}
+.sh3 .r{margin-left:auto;font-size:13px;font-weight:700;color:var(--ai);border:0;background:none;padding:6px 2px}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:16px 18px}
+.card+.card{margin-top:10px}
+.banner{display:flex;align-items:center;gap:10px;margin:6px 0 4px;padding:12px 16px;border-radius:18px;background:var(--btn);color:var(--btnInk);font-weight:800;font-size:14px;border:0;width:100%;text-align:left}
+.banner span{margin-left:auto}
+.err{border-radius:16px;padding:11px 14px;font-size:12.5px;margin:6px 0;background:color-mix(in srgb,var(--bad) 12%,transparent)}
+/* deck */
+.deck{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:6px 16px 8px}
+.deck::-webkit-scrollbar{display:none}
+.pc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:22px 20px 18px}
+.pc .k{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);font-weight:700}
+.pc .big{font:700 clamp(50px,15vw,68px)/1.02 var(--num);letter-spacing:-.045em;margin:8px 0 4px}
+.pc .big.bad{color:var(--bad)}
+.pc .of{font-size:13px;color:var(--mute)}
+.pc .of b{color:var(--ink);font:600 13px var(--num)}
+.meter{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 12px;position:relative;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.45}
+.if{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.6;padding-top:12px;border-top:1px solid var(--line)}
+.dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.dots{display:flex;justify-content:center;gap:2px;margin-top:4px}
+.dots button{width:34px;height:26px;border:0;background:none;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:6px;height:6px;border-radius:9px;background:var(--line);transition:width .2s}
+.dots button.on::after{width:20px;background:var(--ink)}
+.askb{width:100%;margin-top:10px;height:54px;border-radius:18px;border:0;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:15px}
+.askb svg{width:20px;height:20px;color:var(--ai)}
+.askb span{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
+.alert{margin-top:10px;display:flex;gap:10px;align-items:center;font-size:13px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--bad) 10%,transparent);border:0;width:100%;text-align:left}
+.alert b{color:var(--bad)}
+/* inbox */
+.inbox{position:relative;height:158px}
+.ic{position:absolute;inset:0;background:var(--card);border-radius:22px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;transition:transform .25s,opacity .25s}
+.ic.under{transform:scale(.95) translateY(10px);opacity:.5}
+.ic .m{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ic .m b{font:800 17px var(--jp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic .m span{font:700 20px var(--num)}
+.ic .meta{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.four button{height:42px;border-radius:13px;border:1px solid var(--line);background:none;font-weight:800;font-size:13px}
+.four button.ai{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
+.empty{text-align:center;color:var(--mute);font-size:13px;padding:22px 0;margin:0}
+/* lists */
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
 .li:last-child{border-bottom:0}
 .li small{display:block;color:var(--mute);font-size:12px}
-.li b{font:800 15px var(--num)}
-.li button{border:0;background:none;color:var(--mute);font-size:18px;padding:4px 8px;min-width:36px;min-height:36px}
-.addrow{display:flex;gap:8px;margin-top:10px}
-.addrow input{flex:1;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--panel2);padding:0 16px;font-size:16px}
-/* ledger */
-.search{width:100%;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--panel);padding:0 16px;font-size:16px;margin-top:10px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px;padding-bottom:2px}
+.li b{font:700 15px var(--num)}
+.li .x{border:0;background:none;color:var(--mute);font-size:18px;min-width:40px;min-height:40px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kv .card{padding:14px 16px;margin:0}
+.kv b{display:block;font:700 22px/1.2 var(--num)}
+.kv span{font-size:12px;color:var(--mute)}
+.bar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--good)}
+.cols{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:10px}
+.cols div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.cols i{display:block;width:100%;border-radius:6px 6px 2px 2px;min-height:3px}
+.cols small{font-size:10.5px;color:var(--mute)}
+.zero{border-top:1px dashed var(--line);margin-top:-1px}
+.chips{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:10px 0 0;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:none;height:34px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:800;color:var(--mute)}
-.chip.on{background:var(--ink);color:var(--bg)}
-.cut{position:relative;margin:20px 0 4px;padding:13px 16px;border-radius:16px;background:var(--panel2);display:flex;align-items:center;gap:10px}
-.cut::before,.cut::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--bg);transform:translateY(-50%)}
-.cut::before{left:-7px}.cut::after{right:-7px}
-.cut .k{font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;background:var(--ink);color:var(--bg);flex:none}
-.cut .k.live{background:var(--lime);color:var(--limeInk)}
-.cut>b{margin-left:auto;font:800 19px var(--num)}
+.chip{flex:none;height:34px;padding:0 14px;border-radius:99px;border:0;background:var(--card);box-shadow:var(--shadow);font-size:13px;font-weight:700;color:var(--mute)}
+.chip.on{background:var(--btn);color:var(--btnInk)}
+.cause{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.cause:last-child{border-bottom:0}
+.cause .no{width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);display:grid;place-items:center;font:800 13px var(--num)}
+.cause b{font-weight:800}
+.cause small{display:block;font-size:12px;color:var(--mute)}
+.cause .v{font:700 15px var(--num);color:var(--bad)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cal .h{font-size:10.5px;color:var(--mute);text-align:center}
+.cal button{aspect-ratio:1;border-radius:9px;border:0;font:600 11px var(--num);display:grid;place-items:center;color:var(--ink);background:var(--card2);padding:0}
+.cal button.fut{opacity:.35}
+.cal button.today{outline:2px solid var(--ink);outline-offset:-2px}
+.leg{display:flex;gap:12px;font-size:11px;color:var(--mute);margin-top:8px;align-items:center}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;color:var(--mute);font-weight:700;text-align:right;padding:6px 0}
+th:first-child,td:first-child{text-align:left}
+td{padding:9px 0;border-top:1px solid var(--line);text-align:right;font-family:var(--num);white-space:nowrap}
+td:first-child{font-family:var(--jp);font-weight:700}
+.up{color:var(--bad)}.dn{color:var(--good)}
+.aiq{font-size:14px;line-height:1.75;white-space:pre-wrap}
+.aiq b{color:var(--ai)}
+.rk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.rk:last-child{border-bottom:0}
+.rk b{font-weight:800}
+.rk small{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.rk .v{font:700 15px var(--num);color:var(--good)}
+.sl{padding:10px 0;border-bottom:1px solid var(--line)}
+.sl:last-of-type{border-bottom:0}
+.sl .t{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}
+.sl input{width:100%;accent-color:var(--good);height:30px}
+.simr{margin-top:12px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--good) 10%,transparent);font-size:13.5px;line-height:1.7}
+.simr b{font:700 15px var(--num)}
+/* ledger */
+.search{width:100%;height:46px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--shadow);padding:0 16px;font-size:16px;margin-top:12px}
+.cut{display:flex;align-items:center;gap:10px;margin:20px 0 6px;padding:12px 16px;border-radius:16px;background:var(--card2)}
+.cut .t{font-size:11px;font-weight:900;padding:3px 9px;border-radius:99px;background:var(--btn);color:var(--btnInk);flex:none}
+.cut .t.live{background:var(--good);color:#fff}
 .cut span{font-size:13px;font-weight:800}
 .cut small{display:block;font-size:11px;color:var(--mute);font-weight:400}
-.dh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding:12px 2px 2px}
-.row{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:11px;align-items:center;padding:9px 0;width:100%;border:0;background:none;text-align:left;border-bottom:1px solid var(--line)}
-.av{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:900 14px var(--jp);color:#05070a;background:var(--c)}
+.cut b{margin-left:auto;font:700 17px var(--num)}
+.dh{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;padding:12px 4px 4px}
+.rows{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:0 16px}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 0;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}
+.row:last-child{border-bottom:0}
+.av{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font:800 13px var(--jp);color:#fff;background:var(--c)}
 .row .nm{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .ds{font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ds{font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .am{font:700 15px var(--num);text-align:right}
-.row .am.neg{color:var(--limeTxt)}
-.dotw{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px;background:var(--ai)}
-/* meeting */
-.stage{position:relative;height:300px;border-radius:24px;overflow:hidden;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--lime) 10%,transparent),transparent 65%),var(--panel);margin-top:12px}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.stage .cap{position:absolute;left:0;right:0;bottom:18px;text-align:center}
-.stage .cap b{display:block;font:800 40px var(--num);color:var(--limeTxt)}
-.stage .cap span{font-size:13px;color:var(--sub)}
-.slide{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px;min-height:230px;margin-top:12px}
-.slide .no{font:800 12px var(--num);color:var(--mute)}
-.slide h3{font:900 20px/1.35 var(--jp);margin:6px 0 6px}
-.slide p{margin:0;font-size:14px;line-height:1.8;color:var(--sub);white-space:pre-wrap}
-.slide .bigv{font:800 36px/1.2 var(--num);margin:2px 0 8px}
-.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
-.dots i{width:7px;height:7px;border-radius:50%;background:var(--panel2)}
-.dots i.on{background:var(--lime);width:20px;border-radius:9px}
-.nav2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.adj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.adj:last-of-type{border-bottom:0}
-.adj .nm{font-weight:800;font-size:14px}
-.adj .nm small{display:block;font-weight:400;color:var(--mute);font-size:11px}
-.step{display:flex;align-items:center;gap:4px}
-.step button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);font-size:18px;line-height:1;padding:0}
-.step b{font:800 15px var(--num);min-width:78px;text-align:center}
+.row .am small{display:block;font:600 10.5px var(--jp);color:var(--mute)}
+.newdot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ai);margin-right:5px;vertical-align:1px}
 /* tabs */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:2px;padding:5px;border-radius:99px;background:color-mix(in srgb,var(--sheet) 82%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.tabs a{display:flex;align-items:center;gap:6px;height:46px;padding:0 15px;border-radius:99px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:900;white-space:nowrap;position:relative}
-.tabs a svg{width:20px;height:20px;flex:none}
-.tabs a span{display:none}
-.tabs a.on{background:var(--lime);color:var(--limeInk)}
-.tabs a.on span{display:inline}
-.tabs a .badge{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--coral)}
-.fab{position:fixed;right:max(16px,calc(50% - 214px));bottom:calc(80px + env(safe-area-inset-bottom,0px));z-index:25;width:52px;height:52px;border-radius:17px;border:0;background:var(--ink);color:var(--bg);font-size:26px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:5px;border-radius:99px;background:var(--tab);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.14);z-index:30;will-change:transform}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:76px;height:54px;border-radius:99px;color:var(--mute);font-size:10.5px;font-weight:800;text-decoration:none;position:relative}
+.tabs svg{width:22px;height:22px}
+.tabs a.on{color:var(--ink);background:var(--card2)}
+.tabs .bd{position:absolute;top:7px;right:20px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:25;width:52px;height:52px;border-radius:18px;border:0;background:var(--btn);color:var(--btnInk);font-size:26px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 /* sheet */
-.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:grid;align-items:end;justify-items:center;animation:fd .2s}
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.4);display:grid;align-items:end;justify-items:center;animation:fd .2s}
 @keyframes fd{from{opacity:0}}
-.sb{width:min(460px,100%);max-height:92svh;overflow:auto;background:var(--sheet);border-radius:26px 26px 0 0;padding:10px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}
+.sb{width:min(480px,100%);max-height:92svh;overflow:auto;overscroll-behavior:contain;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40px)}}
-.grab{width:40px;height:5px;border-radius:9px;background:var(--panel2);margin:0 auto 14px}
-.sh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
-.sh h2{margin:0 auto 0 0;font:900 18px var(--jp);overflow:hidden;text-overflow:ellipsis}
-.x{width:40px;height:40px;border-radius:50%;border:0;background:var(--panel2);font-size:17px;flex:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.shd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.shd h2{margin:0 auto 0 0;font:900 19px var(--jp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{width:38px;height:38px;border-radius:50%;border:0;background:var(--card);font-size:17px;flex:none}
 .fld{display:grid;gap:5px;margin-bottom:12px;font-size:12px;color:var(--mute);font-weight:700}
-.fld input,.fld select{font-size:16px;height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%;font-weight:500}
+.fld input,.fld select{font-size:16px;height:48px;padding:0 14px;border-radius:14px;border:0;background:var(--card);color:var(--ink);width:100%;font-weight:500}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.catg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.catg button{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:12px;font-weight:700}
-.catg button.on{background:var(--lime);color:var(--limeInk);border-color:var(--lime)}
-.tog{display:inline-flex;background:var(--panel);border-radius:99px;padding:3px}
-.tog button{height:36px;padding:0 16px;border-radius:99px;border:0;background:none;font-weight:800;font-size:13px;color:var(--mute)}
-.tog button.on{background:var(--ink);color:var(--bg)}
-.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin:12px 0}
-.chk input{width:20px;height:20px;accent-color:var(--lime);flex:none}
-/* review card */
-.rv{position:relative;height:190px;margin:6px 0 12px}
-.rvc{position:absolute;inset:0;border-radius:22px;background:var(--panel2);border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;transition:transform .25s,opacity .25s}
-.rvc .m{font:900 18px/1.3 var(--jp);overflow-wrap:anywhere}
-.rvc .a{font:800 32px var(--num)}
-.rvc .meta{font-size:12px;color:var(--mute)}
-.rvc .g{display:inline-block;margin-top:6px;font-size:13px;font-weight:900;padding:5px 12px;border-radius:99px;background:var(--lime);color:var(--limeInk)}
-.impact{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
-.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:99px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:13px;padding:3px;margin-bottom:12px}
+.seg button{height:38px;border:0;border-radius:10px;background:none;font-weight:800;font-size:13px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.catg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.catg button{min-height:40px;border-radius:12px;border:0;background:var(--card);font-size:12px;font-weight:700}
+.catg button.on{background:var(--btn);color:var(--btnInk)}
+.btn{height:50px;padding:0 18px;border-radius:99px;border:0;background:var(--btn);color:var(--btnInk);font-weight:900;font-size:15px;width:100%}
+.btn.g{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.45}
+.chk{display:flex;gap:10px;align-items:center;font-size:13.5px;margin:4px 0 14px}
+.chk input{width:22px;height:22px;accent-color:var(--good);flex:none}
+.sig{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
+.lamp{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:900 13px var(--jp);color:#fff;flex:none}
+.sig b{font:900 18px/1.3 var(--jp);display:block}
+.sig span{font-size:13px;color:var(--mute)}
+.sig .lamp{color:#fff;font-size:13px}
+.flow div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.flow div:last-child{border-bottom:0}
+.flow b{font:700 14px var(--num);text-align:right;white-space:normal}
+.tip{font-size:13.5px;line-height:1.7;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--ai) 10%,transparent);margin:12px 0}
+.tip b{color:var(--ai)}
+.ex{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 12px}
+.ex button{height:32px;padding:0 12px;border-radius:99px;border:0;background:var(--card);font-size:12px;font-weight:700;color:var(--mute)}
+.slide{background:var(--card);border-radius:22px;padding:20px;min-height:220px}
+.slide .no{font:700 12px var(--num);color:var(--mute)}
+.slide h3{font:900 20px/1.35 var(--jp);margin:6px 0}
+.slide .bigv{font:700 36px/1.2 var(--num);margin:2px 0 8px}
+.slide p{margin:0;font-size:14px;line-height:1.8;color:var(--mute);white-space:pre-wrap}
+.pg{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.pg i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.pg i.on{width:20px;border-radius:9px;background:var(--ink)}
+.adj{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.adj small{display:block;font-size:11px;color:var(--mute)}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:38px;height:38px;border-radius:50%;border:0;background:var(--card2);font-size:18px;padding:0}
+.step b{font:700 15px var(--num);min-width:80px;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);background:var(--btn);color:var(--btnInk);padding:11px 18px;border-radius:99px;font-size:13px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:92vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.banner{border-radius:14px;background:color-mix(in srgb,var(--coral) 14%,transparent);border:1px solid color-mix(in srgb,var(--coral) 30%,transparent);padding:10px 12px;font-size:12px;margin:6px 4px 0}
-.rough{font-size:11px;font-weight:800;color:var(--ai);border:1px solid color-mix(in srgb,var(--ai) 35%,transparent);border-radius:99px;padding:2px 8px;margin-left:6px;white-space:nowrap}
+.tag{font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--card2);color:var(--mute);margin-left:6px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
-    <h1>ふたりの家計</h1>
-    <div class="who" aria-hidden="true"><i style="background:var(--lime)" id="whoA">夫</i><i style="background:var(--pink)" id="whoB">妻</i></div>
-    <span class="sp"></span>
-    <button class="syncp" id="sync" aria-label="最終取り込み。押すとGmailから取り込む"><i></i><span id="syncl">—</span></button>
-    <button class="rb" id="setb" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <h1>ふたりの家計</h1><span class="sp"></span>
+    <button class="pill" id="sync" aria-label="最終取り込み。押すとGmailから取り込む"><i></i><span id="syncl">—</span></button>
+    <button class="ib" id="setb" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
-  <div class="banner" id="banner" hidden></div>
+  <div class="err" id="err" hidden></div>
 
   <section class="view" id="v-home">
-    <div class="world" id="world">
-      <canvas id="net" aria-label="カテゴリのネットワーク。点を押すとお店が見られます"></canvas>
-      <div class="zoomhd" id="zoomhd" hidden><button id="zback">← 全体</button><b id="ztitle"></b></div>
-      <div class="core" id="core"><span id="cL">今日あと使える</span><b class="n" id="cBig">¥0</b><em id="cSub"></em><button class="meet" id="meetGo" hidden>会議の準備ができました</button></div>
-    </div>
-    <div class="chipsrow" id="chipsrow"></div>
-    <div class="seg" id="seg" role="tablist"><button data-k="d" class="on">今日</button><button data-k="w">今週</button><button data-k="m">今月</button></div>
-    <div class="stats"><div class="box"><b class="n" id="s1">—</b><span id="s1l">—</span></div><div class="box"><b class="n" id="s2">—</b><span id="s2l">—</span></div></div>
-    <div class="box duo"><div class="l"><span>ふたりの使った額（今月）</span><span class="n" id="duoS">—</span></div><div class="bar"><i id="duoA" style="background:var(--lime)"></i><i id="duoB" style="background:var(--pink)"></i></div><div class="l"><span id="duoAl">—</span><span id="duoBl">—</span></div></div>
-    <div class="murmur" id="murmur" role="button" tabindex="0" aria-label="AIのつぶやき。押すと次へ"><span class="ic"></span><div><small id="mType">AI</small><p id="mText" aria-live="polite"></p></div></div>
-    <button class="buy" id="buyB">これ買っていい？</button>
+    <button class="banner" id="meetB" hidden></button>
+    <div class="deck" id="deck" aria-label="使える額。横にスワイプで今日・今週・今月"></div>
+    <div class="dots" id="dots"><button aria-label="今日"></button><button aria-label="今週"></button><button aria-label="今月"></button></div>
+    <button class="askb" id="askB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>これやっていい？<span>旅行・買い物を判定</span></button>
+    <button class="alert" id="alert" hidden></button>
+    <div class="sec" id="inSec"><h3 class="sh3">新着の仕分け<small id="inN"></small></h3><div class="inbox" id="inbox"></div></div>
   </section>
 
-  <section class="view" id="v-goals">
-    <h2 class="h2">ふたりの目標</h2>
-    <p class="lead" id="gLead"></p>
-    <div id="goalList"></div>
-    <button class="btn g full" style="margin-top:10px" id="gAdd">＋ 目標・旅行を追加</button>
-    <div class="card">
-      <div class="lbl">お金がかかる予定</div>
-      <p class="lead" style="margin:4px 0 0">「12/20 忘年会 6000」のように一言で。日付と金額を読み取って、その分を先に取り分けます。</p>
-      <form class="addrow" id="evF"><input id="evI" placeholder="例：来週土曜 飲み会 5000" maxlength="80" aria-label="予定"><button class="btn sm" type="submit">追加</button></form>
-      <div id="evList"></div>
-    </div>
-    <div class="card">
-      <div class="lbl">年1回の出費の積み立て</div>
-      <p class="lead" style="margin:4px 0 0" id="anLead"></p>
-      <div id="anList"></div>
-      <button class="btn g full sm" style="margin-top:10px" id="anAdd">＋ 年1回の出費を追加</button>
-    </div>
+  <section class="view" id="v-wallet">
+    <h2 class="h2">お財布</h2><p class="lead" id="wLead"></p>
+    <div class="sec"><div class="kv" id="kinds"></div></div>
+    <div class="sec"><h3 class="sh3">貯金のプラス<small>締めた月の合計</small></h3><div class="card" id="pool"></div></div>
+    <div class="sec"><h3 class="sh3">立替・精算待ち<small id="tkN"></small></h3><div class="card" id="tk"></div></div>
+    <div class="sec"><h3 class="sh3">これからの予定<small>取り分け済み</small></h3><div class="card" id="evs"></div></div>
+    <div class="sec"><h3 class="sh3">ふたりの目標<button class="r" id="gAdd">＋ 追加</button></h3><div id="goals"></div></div>
   </section>
 
-  <section class="view" id="v-meet">
-    <h2 class="h2" id="mtH">ふたり会議</h2>
-    <p class="lead" id="mtLead"></p>
-    <div id="mtBody"></div>
+  <section class="view" id="v-look">
+    <h2 class="h2">振り返り</h2>
+    <div class="chips" id="lcy"></div>
+    <button class="banner" id="meetB2" hidden style="margin-top:12px"></button>
+    <div class="sec"><div class="kv" id="lsum"></div></div>
+    <div class="sec"><h3 class="sh3">使いすぎの原因<small>予算との差が大きい順</small></h3><div class="card" id="causes"></div></div>
+    <div class="sec"><h3 class="sh3">いつ使ったか<small>押すとその日の明細</small></h3><div class="card"><div class="cal" id="cal"></div><div class="leg"><span><i style="background:color-mix(in srgb,var(--good) 45%,var(--card2))"></i>目安以内</span><span><i style="background:color-mix(in srgb,var(--warn) 55%,var(--card2))"></i>少し多い</span><span><i style="background:color-mix(in srgb,var(--bad) 65%,var(--card2))"></i>多い</span></div></div></div>
+    <div class="sec"><h3 class="sh3">先月・平均との比較<small>日常のみ</small></h3><div class="card"><table id="cmp"></table></div></div>
+    <div class="sec"><h3 class="sh3">AIのひとこと<button class="r" id="aiGo">解説してもらう</button></h3><div class="card"><div class="aiq" id="aiT"></div></div></div>
+    <div class="sec"><h3 class="sh3">削れる所<small>大きい順</small></h3><div class="card" id="cuts"></div></div>
+    <div class="sec"><h3 class="sh3">毎月の固定の支払い</h3><div class="card" id="subs"></div></div>
+    <div class="sec"><h3 class="sh3">削ったらどうなる？</h3><div class="card" id="sim"></div></div>
+    <div class="sec"><h3 class="sh3">これまでの会議</h3><div class="card" id="pastM"></div></div>
   </section>
 
   <section class="view" id="v-ledger">
     <h2 class="h2">明細</h2>
     <input class="search" type="search" id="lq" placeholder="お店・カテゴリで検索" aria-label="検索">
-    <div class="chips" id="lw"></div>
-    <div class="chips" id="lc"></div>
+    <div class="chips" id="lk"></div>
     <div id="list"></div>
   </section>
 </div>
 
 <button class="fab" id="fab" aria-label="手入力で記録" hidden>＋</button>
-<nav class="tabs">
-  <a href="#home" data-v="home" aria-label="ホーム"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><circle cx="5" cy="6" r="1.6"/><circle cx="19" cy="7" r="1.6"/><circle cx="18" cy="18" r="1.6"/><circle cx="6" cy="18" r="1.6"/><path d="M6.3 7l3.5 3M17.6 8l-3.4 2.4M16.8 16.8l-2.6-2.6M7.3 16.8l2.6-2.6"/></svg><span>ホーム</span></a>
-  <a href="#goals" data-v="goals" aria-label="目標"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg><span>目標</span></a>
-  <a href="#meet" data-v="meet" aria-label="ふたり会議"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5M11 19c.8-3 2.8-4.5 5-4.5s4.2 1.5 5 4.5"/></svg><span>会議</span><i class="badge" id="meetBadge" hidden></i></a>
-  <a href="#ledger" data-v="ledger" aria-label="明細"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/></svg><span>明細</span></a>
+<nav class="tabs" aria-label="画面">
+  <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>ホーム</a>
+  <a href="#wallet" data-v="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>お財布</a>
+  <a href="#look" data-v="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M11 19V5M17 19v-6M2 19h20"/></svg>振り返り<i class="bd" id="lookBd" hidden></i></a>
+  <a href="#ledger" data-v="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/></svg>明細</a>
 </nav>
 <div class="sheet" id="sheet" hidden><div class="sb" id="sb" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -271,7 +286,6 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const Y=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n||0)).toLocaleString('ja-JP');
 const SY=n=>(n>=0?'+':'−')+'¥'+Math.abs(Math.round(n||0)).toLocaleString('ja-JP');
-const K=n=>{const a=Math.abs(n);return '¥'+(a>=1e4?(Math.round(a/1e3)/10)+'万':(Math.round(a/100)/10)+'k')};
 const WD='日月火水木金土';
 const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const fromKey=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
@@ -281,384 +295,330 @@ const jstToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'
 const ms=k=>{const d=fromKey(k);return`${d.getMonth()+1}/${d.getDate()}`};
 const md=k=>{const d=fromKey(k);return`${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let TODAY=jstToday();
 let tt;function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
 let onClose=null;
-function sheet(h){$('#sb').innerHTML='<div class="grab"></div>'+h;$('#sheet').hidden=false}
+function sheet(h){$('#sb').innerHTML='<div class="grab"></div>'+h;$('#sheet').hidden=false;$('#sb').scrollTop=0}
 function close(){$('#sheet').hidden=true;if(onClose){const f=onClose;onClose=null;f()}}
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-x]'))close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)close()});
 const X='<button class="x" data-x aria-label="閉じる">×</button>';
-function banner(s){$('#banner').hidden=!s;$('#banner').textContent=s||''}
+const err=s=>{$('#err').hidden=!s;$('#err').textContent=s||''};
 
 /* ================= model ================= */
-const CATS=['食費','外食','コンビニ','日用品','自動車','交通費','趣味・娯楽','衣服・美容','健康・医療','教養・教育','その他・未分類','旅行','旅行・特別費','税・特別','立替・還元待ち'];
-const SPECIAL=new Set(['旅行','旅行・特別費','税・特別','立替・還元待ち']);
-const TRAVEL=new Set(['旅行','旅行・特別費']);
-const ITEMS=[{k:'食費',cats:['食費']},{k:'外食',cats:['外食'],cut:.88},{k:'コンビニ',cats:['コンビニ'],cut:.85},{k:'日用品',cats:['日用品']},{k:'自動車',cats:['自動車']},{k:'交通費',cats:['交通費']},{k:'趣味・娯楽',cats:['趣味・娯楽'],cut:.9},{k:'衣服・美容',cats:['衣服・美容'],cut:.97},{k:'健康・医療',cats:['健康・医療']},{k:'その他',cats:['その他・未分類','教養・教育']}];
-const itemOf=c=>ITEMS.find(i=>i.cats.includes(c));
+const CATS=['食費','外食','コンビニ','日用品','自動車','交通費','趣味・娯楽','衣服・美容','健康・医療','教養・教育','その他・未分類','旅行・特別費','税・特別','立替・還元待ち'];
+const ITEMS=[{k:'食費',c:['食費']},{k:'外食',c:['外食'],cut:.88},{k:'コンビニ',c:['コンビニ'],cut:.85},{k:'日用品',c:['日用品']},{k:'自動車',c:['自動車']},{k:'交通費',c:['交通費']},{k:'趣味・娯楽',c:['趣味・娯楽'],cut:.9},{k:'衣服・美容',c:['衣服・美容'],cut:.97},{k:'健康・医療',c:['健康・医療']},{k:'その他',c:['その他・未分類','教養・教育','旅行','旅行・特別費','税・特別','立替・還元待ち']}];
+const itemOf=c=>ITEMS.find(i=>i.c.includes(c))||ITEMS[ITEMS.length-1];
+const KINDS=['日常','特別','税','立替'];
+const KCOL={日常:'var(--good)',特別:'var(--ai)',税:'var(--warn)',立替:'var(--wife)'};
 const CARD=new Set(['SMBC','家族','ETC']);
-const KW=[[/セブン|ローソン|LAWSON|ファミリーマート|FAMILYMART|ミニストップ|NEWDAYS|デイリーヤマザキ/i,'コンビニ'],[/ライフ|イオン|東急ストア|TOKYUSTORE|成城石井|OKストア|西友|まいばすけっと|サミット|業務スーパー/i,'食費'],[/マクドナルド|スターバックス|STARBUCKS|スシロー|SUSHIRO|ガスト|サイゼ|吉野家|すき家|松屋|ドトール|タリーズ|コメダ|珈琲|COFFEE|CAFE|カフェ|ラーメン|RAMEN|食堂|酒場|居酒屋|UBER|焼肉|YAKINIKU|BRONCO/i,'外食'],[/WELCIA|ウエルシア|マツモトキヨシ|ココカラ|サンドラッグ|ツルハ|MUJI|無印|ダイソー|DAISO|ニトリ|AMAZON/i,'日用品'],[/ENEOS|出光|コスモ|オートバックス|タイムズ|TIMES|PARKING|駐車|ETC|NEXCO/i,'自動車'],[/PASMO|SUICA|JR|鉄道|バス|タクシー/i,'交通費'],[/APPLE\.COM|楽天マガジン|NETFLIX|SPOTIFY|YOUTUBE|シネマ|NINTENDO|PLAYSTATION/i,'趣味・娯楽'],[/クリニック|医院|病院|薬局|歯科/i,'健康・医療'],[/楽天トラベル|じゃらん|ホテル|HOTEL|旅館|JAL|ANA/i,'旅行・特別費'],[/ユニクロ|UNIQLO|ZARA|美容|HAIR/i,'衣服・美容']];
-const DEF={income:553291,fixed:198630,nisa:30000,pocket:15000,cycleStart:11,names:{a:'夫',b:'妻'},rules:{},plan:null,annual:[]};
+const KW=[[/セブン|ローソン|LAWSON|ファミリーマート|FAMILYMART|ミニストップ|NEWDAYS|デイリーヤマザキ/i,'コンビニ'],[/ライフ|イオン|東急ストア|TOKYUSTORE|成城石井|OKストア|西友|まいばすけっと|サミット|業務スーパー/i,'食費'],[/マクドナルド|スターバックス|STARBUCKS|スシロー|SUSHIRO|ガスト|サイゼ|吉野家|すき家|松屋|ドトール|タリーズ|コメダ|珈琲|COFFEE|CAFE|カフェ|ラーメン|RAMEN|食堂|酒場|居酒屋|UBER|焼肉|YAKINIKU|BRONCO/i,'外食'],[/WELCIA|ウエルシア|マツモトキヨシ|ココカラ|サンドラッグ|ツルハ|MUJI|無印|ダイソー|DAISO|ニトリ|AMAZON/i,'日用品'],[/ENEOS|出光|コスモ|オートバックス|タイムズ|TIMES|PARKING|駐車|ETC|NEXCO/i,'自動車'],[/PASMO|SUICA|JR|鉄道|バス|タクシー/i,'交通費'],[/APPLE\.COM|楽天マガジン|NETFLIX|SPOTIFY|YOUTUBE|シネマ|NINTENDO|PLAYSTATION/i,'趣味・娯楽'],[/クリニック|医院|病院|薬局|歯科/i,'健康・医療'],[/楽天トラベル|じゃらん|ホテル|HOTEL|旅館|JAL|ANA|航空|新幹線/i,'旅行・特別費'],[/ユニクロ|UNIQLO|ZARA|美容|HAIR/i,'衣服・美容'],[/税|納税|市役所|区役所|県税|TAX AGENCY/i,'税・特別']];
+const DEF={income:553291,fixed:198630,nisa:30000,pocket:15000,names:{a:'夫',b:'妻'},rules:{},kindRules:{},plan:null};
 const clone=o=>JSON.parse(JSON.stringify(o));
 let TX=new Map(),GOALS=new Map(),EVENTS=new Map(),MEETS=new Map(),SET=clone(DEF),SYNC={},MUR={items:[]},DB=null,MCP=null,SAMPLE=null,ready=false;
 const norm=s=>String(s||'').toUpperCase().replace(/[\s　]+/g,'').replace(/[／/](NFC|AP|ＮＦＣ|ＡＰ)$/,'');
 let RULES={};
 function learn(){const cnt={};for(const t of TX.values()){if(!t.content||t.category==='その他・未分類')continue;const k=norm(t.content);(cnt[k]=cnt[k]||{})[t.category]=(cnt[k][t.category]||0)+1}RULES={};for(const k in cnt)RULES[k]=Object.entries(cnt[k]).sort((a,b)=>b[1]-a[1])[0][0];Object.assign(RULES,SET.rules||{})}
 function guessCat(c){const k=norm(c);if(RULES[k])return RULES[k];for(const[re,x]of KW)if(re.test(c))return x;return'その他・未分類'}
+/* kind: saved choice → learned per shop → category → big one-off purchases */
+function autoKind(t){const kr=(SET.kindRules||{})[norm(t.content)];if(kr)return kr;const c=t.category||'';
+  if(/立替|還元/.test(c))return'立替';if(/税/.test(c))return /税|納税|役所|TAX/i.test(t.content||'')?'税':'特別';if(/TAX AGENCY|納税|県税|市税|区税/i.test(t.content||''))return'税';if(/旅行|特別費/.test(c))return'特別';
+  if(+t.amount>=30000&&!['食費','外食','コンビニ'].includes(c))return'特別';return'日常'}
+const kindOf=t=>t.kind||autoKind(t);
 const dOf=t=>String(t.date).slice(0,10);
 const tOf=t=>String(t.date).slice(11,16);
 const whoOf=t=>t.by?t.by:(t.method==='家族'?'b':'a');
 const nm=w=>((SET.names||DEF.names)[w])||(w==='a'?'夫':'妻');
-function cycleOf(k){const d=fromKey(k),s=SET.cycleStart||11;let st=new Date(d.getFullYear(),d.getMonth(),s);if(d.getDate()<s)st=new Date(d.getFullYear(),d.getMonth()-1,s);const en=new Date(st.getFullYear(),st.getMonth()+1,s-1);return{start:keyOf(st),end:keyOf(en),days:dnum(keyOf(en))-dnum(keyOf(st))+1}}
-function cycles(){const m=new Map();for(const t of TX.values()){const c=cycleOf(dOf(t));m.set(c.start,c)}const c=cycleOf(TODAY);m.set(c.start,c);return[...m.values()].sort((a,b)=>a.start<b.start?-1:1)}
+function cycleOf(k){const d=fromKey(k);let st=new Date(d.getFullYear(),d.getMonth(),11);if(d.getDate()<11)st=new Date(d.getFullYear(),d.getMonth()-1,11);const en=new Date(st.getFullYear(),st.getMonth()+1,10);return{start:keyOf(st),end:keyOf(en),days:dnum(keyOf(en))-dnum(keyOf(st))+1,m:en.getMonth()+1}}
 const all=()=>[...TX.values()];
+function cycles(){const m=new Map();for(const t of TX.values()){const c=cycleOf(dOf(t));m.set(c.start,c)}const c=cycleOf(TODAY);m.set(c.start,c);return[...m.values()].sort((a,b)=>a.start<b.start?-1:1)}
 const inR=(t,a,b)=>{const d=dOf(t);return d>=a&&d<=b};
-const living=t=>!SPECIAL.has(t.category);
+const inC=(t,c)=>inR(t,c.start,c.end);
 const sum=a=>a.reduce((s,t)=>s+(+t.amount||0),0);
 const pastFull=()=>{const c=cycleOf(TODAY);return cycles().filter(x=>x.end<c.start)};
-const cap=()=>(+SET.income)-(+SET.fixed)-(+SET.nisa)-(+SET.pocket);
-const annualMonthly=()=>(SET.annual||[]).reduce((s,a)=>s+(+a.amount||0)/12,0);
-const available=()=>cap()-annualMonthly();
-let subsCache=null;
-function detectSubs(){if(subsCache)return subsCache;const by={};for(const t of all()){if(!t.content)continue;(by[norm(t.content)]=by[norm(t.content)]||[]).push(t)}const out=[];
-  for(const k in by){const l=by[k],months=new Set(l.map(t=>dOf(t).slice(0,7)));if(months.size<2||l.length!==months.size)continue;const am=l.map(t=>+t.amount),mx=Math.max(...am),mn=Math.min(...am);if(mx-mn>Math.max(30,mn*.05))continue;if(['外食','食費','コンビニ','日用品'].includes(l[0].category))continue;const dom=l.map(t=>+dOf(t).slice(8,10));if(Math.max(...dom)-Math.min(...dom)>6)continue;out.push({name:l[0].content,avg:Math.round(sum(l)/months.size),n:months.size,cat:l[0].category,dom:Math.round(dom.reduce((x,y)=>x+y,0)/dom.length)})}
-  return subsCache=out.sort((a,b)=>b.avg-a.avg)}
-/* budget proposal: average of the last full cycles, trimmed about 5% (mostly 外食・コンビニ・趣味), capped by what is available */
-function proposal(){const pf=pastFull().slice(-4),out={};
-  const avgOf=cats=>{let s=0;for(const p of pf)s+=sum(all().filter(t=>cats.includes(t.category)&&inR(t,p.start,p.end)));return pf.length?s/pf.length:0};
-  const lastOf=cats=>{const p=pf[pf.length-1];return p?sum(all().filter(t=>cats.includes(t.category)&&inR(t,p.start,p.end))):0};
-  /* food: older records lumped 外食・コンビニ into 食費, so average the group and split it by the latest cycle's shares */
-  const FOOD=['食費','外食','コンビニ'],G=avgOf(FOOD),lastT=FOOD.reduce((a,k)=>a+Math.max(0,lastOf([k])),0);
-  for(const it of ITEMS){const avg=FOOD.includes(it.k)&&lastT>0?G*Math.max(0,lastOf([it.k]))/lastT:avgOf(it.cats);out[it.k]=Math.max(0,Math.round(avg*(it.cut||1)/500)*500)}
-  const tot=Object.values(out).reduce((a,b)=>a+b,0),lim=available()*.97;if(tot>lim&&tot>0){const f=lim/tot;for(const k in out)out[k]=Math.round(out[k]*f/500)*500}
-  return out}
-const rough=()=>pastFull().length<4;
-let planCache=null;
-function plan(){if(planCache)return planCache;const p=SET.plan&&Object.keys(SET.plan).length?SET.plan:proposal();const o={};for(const it of ITEMS)o[it.k]=+p[it.k]||0;return planCache=o}
-/* pacemaker: each category budget spread by the couple's weekday pattern; fixed payments land on their day */
-const bpCache=new Map();
-function buildPlan(c){if(bpCache.has(c.start))return bpCache.get(c.start);
-  const pf=pastFull().slice(-3),P=plan(),subs=detectSubs(),daily=new Array(c.days).fill(0),byItem={};
-  const cnt=[0,0,0,0,0,0,0];for(const p of pf)for(let i=0;i<p.days;i++)cnt[fromKey(addD(p.start,i)).getDay()]++;const cntT=cnt.reduce((a,b)=>a+b,0);
-  const dows=[];for(let i=0;i<c.days;i++){const d=fromKey(addD(c.start,i));dows.push([d.getDay(),d.getDate()])}
-  for(const it of ITEMS){const w=[0,0,0,0,0,0,0];
-    for(const t of all())if(it.cats.includes(t.category)&&t.amount>0&&pf.some(p=>inR(t,p.start,p.end)))w[fromKey(dOf(t)).getDay()]+=+t.amount;
-    const tot=w.reduce((a,b)=>a+b,0),base=[1.6,1,1,1,1,1,1.6];
-    const wt=w.map((v,d)=>{const h=cnt[d]&&tot?v/cnt[d]/(tot/cntT):base[d];return .6*h+.4*base[d]});
-    const fixed=subs.filter(s=>it.cats.includes(s.cat));const fx=Math.min(P[it.k],fixed.reduce((a,s)=>a+s.avg,0));const rest=Math.max(0,P[it.k]-fx);
-    const arr=new Array(c.days).fill(0);
-    let left=fx;for(const s of fixed){let idx=dows.findIndex(x=>x[1]===s.dom);if(idx<0)idx=0;const v=Math.min(s.avg,left);arr[idx]+=v;left-=v}
-    const ws=dows.map(x=>wt[x[0]]),S=ws.reduce((a,b)=>a+b,0)||1;
-    for(let i=0;i<c.days;i++){arr[i]+=rest*ws[i]/S;daily[i]+=arr[i]}byItem[it.k]=arr}
-  const cum=[];let a=0;for(const v of daily){a+=v;cum.push(a)}
-  const r={cum,daily,byItem,total:Object.values(P).reduce((s,x)=>s+x,0),P};bpCache.set(c.start,r);return r}
+const AVAIL=()=>(+SET.income)-(+SET.fixed)-(+SET.nisa)-(+SET.pocket);
 const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
-/* every number the screens show */
-function state(){
-  const c=cycleOf(TODAY),el=dnum(TODAY)-dnum(c.start)+1,pl=buildPlan(c),tx=all().filter(t=>inR(t,c.start,c.end));
-  const liv=tx.filter(living),spent=sum(liv),spentToday=sum(liv.filter(t=>dOf(t)===TODAY)),special=sum(tx.filter(t=>!living(t)));
-  const evRes=[...EVENTS.values()].filter(e=>e.date>=TODAY&&e.date<=c.end).reduce((s,e)=>s+(+e.amount||0),0);
-  const planToday=pl.cum[el-1]||0,lead=planToday-spent;
-  const restPlan=pl.total-planToday,ratio=planToday>0?Math.min(1.6,Math.max(.6,spent/planToday)):1;
-  const land=spent+Math.max(restPlan*(el<5?1:ratio),evRes);
-  const save=available()-land-special;
-  let wsum=0,wweek=0;const dow=fromKey(TODAY).getDay(),toSun=dow===0?0:7-dow;
-  for(let k=TODAY;k<=c.end;k=addD(k,1)){const w=dayW(k);wsum+=w;if(dnum(k)-dnum(TODAY)<=toSun)wweek+=w}
-  const remain=pl.total-(spent-spentToday)-evRes,unit=Math.max(0,remain)/(wsum||1);
-  const todayLeft=unit*dayW(TODAY)-spentToday,weekLeft=unit*wweek-spentToday;
-  let wkStart=addD(TODAY,-(dow===0?6:dow-1));if(wkStart<c.start)wkStart=c.start;
-  const weekSpent=sum(all().filter(t=>living(t)&&inR(t,wkStart,TODAY)));
-  const byWho={a:0,b:0};for(const t of tx)byWho[whoOf(t)]=(byWho[whoOf(t)]||0)+(+t.amount||0);
-  const act={};for(const t of liv){const it=itemOf(t.category);if(it)act[it.k]=(act[it.k]||0)+(+t.amount)}
-  const cats=ITEMS.map(it=>{const pv=pl.byItem[it.k].slice(0,el).reduce((x,y)=>x+y,0),av=act[it.k]||0;return{k:it.k,b:pl.P[it.k],pv,av,d:pv-av,over:av-pv>Math.max(2000,pv*.15)}});
-  const cardDue=sum(tx.filter(t=>CARD.has(t.method)));
-  return{c,el,pl,spent,spentToday,special,evRes,planToday,lead,land,save,todayLeft,weekLeft,weekSpent,byWho,cats,cardDue,tx}}
-function streak(){const first=all().map(dOf).sort()[0];if(!first)return 0;const byDay={};for(const t of all())if(living(t)){const k=dOf(t);byDay[k]=(byDay[k]||0)+(+t.amount||0)}
-  let n=0;for(let k=addD(TODAY,-1);n<120&&k>=first;k=addD(k,-1)){const c=cycleOf(k),pl=buildPlan(c),i=dnum(k)-dnum(c.start),lim=(pl.daily[i]||0)*1.05;
-    if((byDay[k]||0)<=Math.max(lim,500))n++;else break}
-  return n}
+let cache={};const memo=(k,f)=>k in cache?cache[k]:(cache[k]=f());
+const invalidate=()=>{cache={}};
+/* daily budget: history average trimmed ~5%; food group split by the latest cycle (older records lumped 外食 into 食費) */
+function proposal(){return memo('prop',()=>{const pf=pastFull().slice(-4),out={};
+  const av=it=>pf.length?pf.reduce((s,c)=>s+sum(all().filter(t=>inC(t,c)&&kindOf(t)==='日常'&&it.c.includes(t.category))),0)/pf.length:0;
+  const F=ITEMS.slice(0,3),hasSplit=c=>all().some(t=>inC(t,c)&&kindOf(t)==='日常'&&(t.category==='外食'||t.category==='コンビニ')),last=[...pf].reverse().find(hasSplit)||(hasSplit(cycleOf(TODAY))?cycleOf(TODAY):pf[pf.length-1]),G=F.reduce((s,it)=>s+av(it),0),lt=F.map(it=>last?Math.max(0,sum(all().filter(t=>inC(t,last)&&kindOf(t)==='日常'&&it.c.includes(t.category)))):0),LT=lt.reduce((a,b)=>a+b,0);
+  ITEMS.forEach((it,i)=>{const v=i<3&&LT?G*lt[i]/LT:av(it);out[it.k]=Math.max(0,Math.round(v*(it.cut||1)/500)*500)});
+  const tot=Object.values(out).reduce((a,b)=>a+b,0),lim=AVAIL()*.95;if(tot>lim&&tot>0){const f=lim/tot;for(const k in out)out[k]=Math.round(out[k]*f/500)*500}return out})}
+const rough=()=>pastFull().length<4;
+const plan=()=>memo('plan',()=>{const p=SET.plan&&Object.keys(SET.plan).length?SET.plan:proposal(),o={};for(const it of ITEMS)o[it.k]=+p[it.k]||0;return o});
+const budget=()=>Object.values(plan()).reduce((a,b)=>a+b,0);
+function cstat(c){return memo('cs'+c.start,()=>{const tx=all().filter(t=>inC(t,c)),by={日常:0,特別:0,税:0,立替:0};for(const t of tx)by[kindOf(t)]+=+t.amount||0;
+  const daily=tx.filter(t=>kindOf(t)==='日常'),cat={};for(const t of daily){const k=itemOf(t.category).k;cat[k]=(cat[k]||0)+(+t.amount)}
+  return{c,tx,daily,by,cat,saved:AVAIL()-by.日常-by.特別-by.税}})}
+function pool(){return memo('pool',()=>pastFull().slice(-12).reduce((s,c)=>s+cstat(c).saved,0))}
+function state(){return memo('state',()=>{const c=cycleOf(TODAY),cs=cstat(c),B=budget(),el=dnum(TODAY)-dnum(c.start)+1;
+  const spent=cs.by.日常,spentT=sum(cs.daily.filter(t=>dOf(t)===TODAY));
+  const evs=[...EVENTS.values()].filter(e=>e.date>=TODAY&&e.date<=c.end),evD=evs.filter(e=>e.kind!=='特別').reduce((s,e)=>s+(+e.amount||0),0),evS=evs.filter(e=>e.kind==='特別').reduce((s,e)=>s+(+e.amount||0),0);
+  let ws=0,ww=0;const dow=fromKey(TODAY).getDay(),toSun=dow===0?0:7-dow;for(let k=TODAY;k<=c.end;k=addD(k,1)){ws+=dayW(k);if(dnum(k)-dnum(TODAY)<=toSun)ww+=dayW(k)}
+  const unit=Math.max(0,B-(spent-spentT)-evD)/(ws||1);
+  let wk=addD(TODAY,-(dow===0?6:dow-1));if(wk<c.start)wk=c.start;const weekSpent=sum(cs.daily.filter(t=>inR(t,wk,TODAY)));
+  const todayB=unit*dayW(TODAY),weekB=unit*ww+(weekSpent-spentT);
+  const paceB=B*el/c.days,ratio=el>4?Math.min(1.6,Math.max(.6,spent/Math.max(1,paceB))):1,land=spent+Math.max((B-paceB)*ratio,evD);
+  const save=AVAIL()-land-cs.by.特別-cs.by.税-evS;
+  const pl=plan(),cats=ITEMS.map(it=>{const pv=pl[it.k]*el/c.days,av=cs.cat[it.k]||0;return{k:it.k,b:pl[it.k],pv,av,over:av-pv>Math.max(3000,pv*.2)}});
+  return{c,cs,B,el,left:c.days-el,spent,spentT,unit,ws,dow,toSun,todayB,todayLeft:todayB-spentT,weekB,weekSpent,weekLeft:weekB-weekSpent,monthLeft:B-spent-evD,land,save,cats,evD,evS,card:sum(cs.tx.filter(t=>CARD.has(t.method)))}})}
+function detectSubs(){return memo('subs',()=>{const by={};for(const t of all()){if(!t.content||t.amount<=0)continue;(by[norm(t.content)]=by[norm(t.content)]||[]).push(t)}const out=[];
+  for(const k in by){const l=by[k],months=new Set(l.map(t=>dOf(t).slice(0,7)));if(months.size<2||l.length!==months.size)continue;const am=l.map(t=>+t.amount),mx=Math.max(...am),mn=Math.min(...am);if(mx-mn>Math.max(30,mn*.05))continue;if(['外食','食費','コンビニ','日用品'].includes(l[0].category))continue;const dom=l.map(t=>+dOf(t).slice(8,10));if(Math.max(...dom)-Math.min(...dom)>6)continue;
+    const lastD=l.map(dOf).sort().pop();out.push({name:l[0].content,avg:Math.round(sum(l)/months.size),n:months.size,cat:l[0].category,last:lastD,stale:dnum(TODAY)-dnum(lastD)>45})}
+  return out.sort((a,b)=>b.avg-a.avg)})}
+const pendingMeeting=()=>{const pf=pastFull(),last=pf[pf.length-1];if(!last||MEETS.has(last.end)||dnum(TODAY)-dnum(last.end)>20)return null;return last};
 
 /* ================= HOME ================= */
-let SEG='d',ST=null,STREAK=0;
-function renderHome(){
-  ST=state();STREAK=streak();const s=ST;
-  const V={d:['今日あと使える',s.todayLeft,`${ms(s.c.end)}締めまで あと${s.c.days-s.el}日`],w:['今週あと使える',s.weekLeft,`今週はここまで ${Y(s.weekSpent)}`],m:['今月 貯金できそう',s.save,`10日の引き落とし予定 ${Y(s.cardDue)}`]}[SEG];
-  $('#cL').textContent=V[0];countUp($('#cBig'),V[1]);$('#cBig').classList.toggle('neg',V[1]<0);$('#cSub').textContent=V[2];
-  const S2={d:[[SY(s.lead),'予算ペースとの差',s.lead<0],[Y(s.spentToday),'今日使った']],w:[[Y(s.weekSpent),'今週使った'],[SY(s.lead),'予算ペースとの差',s.lead<0]],m:[[Y(s.land),'生活費の着地見込み',s.land>s.pl.total],[Y(s.pl.total),`今月の予算${rough()?'（目安）':''}`]]}[SEG];
-  $('#s1').textContent=S2[0][0];$('#s1l').textContent=S2[0][1];$('#s2').textContent=S2[1][0];$('#s2l').textContent=S2[1][1];
-  $('#s1').style.color=S2[0][2]?'var(--coralTxt)':'';$('#s2').style.color=S2[1][2]?'var(--coralTxt)':'';
-  const A=s.byWho.a||0,B=s.byWho.b||0,T=Math.max(1,Math.abs(A)+Math.abs(B));
-  $('#duoS').textContent=Y(A+B);$('#duoA').style.width=Math.max(0,A)/T*100+'%';$('#duoB').style.width=Math.max(0,B)/T*100+'%';$('#duoAl').textContent=`${nm('a')} ${Y(A)}`;$('#duoBl').textContent=`${nm('b')} ${Y(B)}`;
-  const rv=all().filter(t=>t.reviewed===false).length,chips=[];
-  if(STREAK>0)chips.push(`<span class="pchip streak">🔥 ふたりで予算内 ${STREAK}日連続</span>`);
-  if(rv)chips.push(`<button class="pchip hot" id="rvGo">新着 ${rv}件を確認</button>`);
-  $('#chipsrow').innerHTML=chips.join('');const rg=$('#rvGo');if(rg)rg.onclick=openReview;
-  $('#meetGo').hidden=!pendingMeeting();
-  NET.setData(s.cats,activeGoals(),1+Math.min(STREAK,10)*.06);
-  buildMurmurs();
-}
-$('#seg').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;SEG=b.dataset.k;[...$('#seg').children].forEach(x=>x.classList.toggle('on',x===b));renderHome()});
-$('#meetGo').onclick=()=>location.hash='meet';
-function countUp(el,to){if(reduce){el.textContent=Y(to);el.dataset.v=to;return}const from=+(el.dataset.v||0);el.dataset.v=to;const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/800),e=1-Math.pow(1-p,3);el.textContent=Y(from+(to-from)*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function renderHome(){const s=state();
+  const pm=pendingMeeting();$('#meetB').hidden=!pm;if(pm){$('#meetB').innerHTML=`${ms(pm.end)}締めのふたり会議をはじめる<span>→</span>`}
+  const tomorrow=s.todayLeft>0&&s.ws>dayW(TODAY)?s.todayLeft/(s.ws-dayW(TODAY))*dayW(addD(TODAY,1)):0;
+  const C=[{k:'今日',sub:`${ms(TODAY)}（${WD[s.dow]}）`,v:s.todayLeft,of:`今日の目安 <b>${Y(s.todayB)}</b> ・ 使った <b>${Y(s.spentT)}</b>`,pct:s.spentT/Math.max(1,s.todayB),
+      ifs:s.todayLeft>=0?['good',`このまま使わなければ、明日の目安が <b>${Y(tomorrow)}</b> 増えます。`]:['bad',`今日は <b>${Y(-s.todayLeft)} 超え</b>。明日からの目安が少し下がります。`]},
+    {k:'今週',sub:`日曜まで あと${s.toSun+1}日`,v:s.weekLeft,of:`今週の目安 <b>${Y(s.weekB)}</b> ・ 使った <b>${Y(s.weekSpent)}</b>`,pct:s.weekSpent/Math.max(1,s.weekB),
+      ifs:s.weekLeft<0?['bad',`今週は <b>${Y(-s.weekLeft)} 超え</b>。来週の目安で調整されます。`]:(s.dow>=4||s.dow===0)?['warn',`週末は平日の1.6倍の前提です。土日は1日 <b>${Y(s.unit*1.6)}</b> までが目安。`]:['good',`平日は1日 <b>${Y(s.unit)}</b> まで。週末の分を残しておく計算です。`]},
+    {k:'今月',sub:`${s.c.m}/10締め ・ あと${s.left}日`,v:s.monthLeft,of:`日常の予算${rough()?'（目安）':''} <b>${Y(s.B)}</b> ・ 使った <b>${Y(s.spent)}</b>`,pct:s.spent/Math.max(1,s.B),mark:s.el/s.c.days,
+      ifs:s.save>=0?['good',`このままなら今月は <b>${Y(s.save)} 貯金</b> できそう。`]:['bad',`このままだと今月は <b>${Y(-s.save)} 足りません</b>（約${recoup(-s.save)}か月で取り戻せます）。`]}];
+  const col=p=>p>1?'var(--bad)':p>.85?'var(--warn)':'var(--good)';
+  $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div><div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
+  onDeck();
+  const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];$('#alert').hidden=!ov;if(ov)$('#alert').innerHTML=`<span>⚠︎</span><span><b>${esc(ov.k)}</b> が予算のペースより ${Y(ov.av-ov.pv)} 多め</span>`;
+  drawInbox()}
+const deck=$('#deck'),dotB=[...document.querySelectorAll('#dots button')];
+function onDeck(){const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));dotB.forEach((d,j)=>d.classList.toggle('on',j===i))}
+deck.addEventListener('scroll',onDeck,{passive:true});
+dotB.forEach((d,i)=>d.onclick=()=>deck.children[i]&&deck.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'}));
+$('#alert').onclick=()=>location.hash='look';
+$('#meetB').onclick=$('#meetB2').onclick=()=>openMeeting();
+const recoup=x=>Math.max(1,Math.ceil(x/Math.max(10000,AVAIL()-budget())));
 
-/* ---------- network ---------- */
-const NET=(()=>{
-  const cv=$('#net'),ctx=cv.getContext('2d');let W=0,H=0,cats=[],goals=[],bright=1,nodes=[],sat=[],parts=[],ripples=[],zoom=null,zt=0,shopNodes=[],running=false,light=false,L='212,255,58';
-  const rgb=h=>{h=(h||'#d4ff3a').replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255].join(',')};
-  function size(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0);light=matchMedia('(prefers-color-scheme: light)').matches;L=light?'110,150,0':rgb(cssv('--lime'));layout()}
-  function layout(){if(!W)return;const cx=W/2,cy=H/2,R=Math.min(W*.4,H*.4);const mx=Math.max(1,...cats.map(c=>Math.max(c.av,c.b/2)));
-    nodes=cats.map((c,i)=>{const a=i/cats.length*Math.PI*2-Math.PI/2+.31,rr=R*(.84+((i*37)%10)/50);return{...c,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr*.92,r:4+Math.sqrt(Math.max(0,c.av)/mx)*14,ph:i*1.7}});
-    if(sat.W!==W){sat=[];for(let i=0;i<46;i++){const a=Math.random()*Math.PI*2,rr=R*(.35+Math.random()*1.1);sat.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr*.92,r:.8+Math.random()*1.4,ph:Math.random()*6})}sat.W=W}
-    if(zoom)layoutZoom()}
-  function layoutZoom(){const cx=W/2,cy=H/2+10,R=Math.min(W*.36,H*.34);const it=ITEMS.find(i=>i.k===zoom);const c=cycleOf(TODAY);const by={};
-    for(const t of all())if(it&&it.cats.includes(t.category)&&inR(t,c.start,c.end)){const k=norm(t.content);(by[k]=by[k]||{n:t.content,v:0,c:0,ids:[]}).v+=+t.amount;by[k].c++;by[k].ids.push(t.id)}
-    const l=Object.values(by).sort((a,b)=>b.v-a.v).slice(0,10),mx=Math.max(1,...l.map(x=>x.v));
-    shopNodes=l.map((s,i)=>{const a=i/Math.max(1,l.length)*Math.PI*2-Math.PI/2+(l.length>1?.2:0),rr=l.length===1?0:R*(.8+(i%2)*.2);return{...s,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr*.9,r:5+Math.sqrt(s.v/mx)*12,ph:i}})}
-  function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;ctx[i?'lineTo':'moveTo'](x+Math.cos(a)*rr,y+Math.sin(a)*rr)}ctx.closePath();ctx.fill()}
-  function frame(now){if(!running)return;if(!W){size();if(!W){running=false;return}}const t=now/1000;ctx.clearRect(0,0,W,H);const cx=W/2,cy=H/2,C=light?'215,50,40':'255,90,78',D=light?'20,30,40':'200,220,230',T=light?'11,13,16':'244,244,245',AI=light?'14,127,166':'126,224,255';
-    zt+=((zoom?1:0)-zt)*.14;const z=zt,A=1-z;
-    for(const s of sat){ctx.fillStyle=`rgba(${D},${(.16+.18*Math.sin(t*1.3+s.ph))*(1-z*.6)})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}
-    const pr=(40+Math.sin(t*1.6)*4)*A+8;const g=ctx.createRadialGradient(cx,cy,0,cx,cy,pr*2.8*bright);g.addColorStop(0,`rgba(${L},${(light?.18:.26)*bright})`);g.addColorStop(.45,`rgba(${L},.07)`);g.addColorStop(1,`rgba(${L},0)`);ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,pr*2.8*bright,0,7);ctx.fill();
-    if(A>.1){ctx.strokeStyle=`rgba(${L},${.3*A})`;ctx.lineWidth=1;ctx.setLineDash([2,6]);ctx.beginPath();ctx.arc(cx,cy,pr+24,t*.2,t*.2+Math.PI*1.6);ctx.stroke();ctx.setLineDash([])}
-    ripples=ripples.filter(r=>r.a>0);for(const r of ripples){r.r+=3;r.a-=.012;ctx.strokeStyle=`rgba(${r.bad?C:L},${Math.max(0,r.a)})`;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r.r,0,7);ctx.stroke()}
-    if(A>.02){
-      for(const n of nodes){const jx=n.over?Math.sin(t*23+n.ph)*1.6:0,jy=n.over?Math.cos(t*19+n.ph)*1.6:0;n.dx=cx+(n.x-cx)*(1+z*.8)+jx;n.dy=cy+(n.y-cy)*(1+z*.8)+jy;
-        const gr=ctx.createLinearGradient(n.dx,n.dy,cx,cy);gr.addColorStop(0,`rgba(${n.over?C:L},${.42*A})`);gr.addColorStop(1,`rgba(${L},0)`);ctx.strokeStyle=gr;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(n.dx,n.dy);ctx.quadraticCurveTo((n.dx+cx)/2+(cy-n.dy)*.15,(n.dy+cy)/2+(n.dx-cx)*.15,cx,cy);ctx.stroke()}
-      for(let i=0;i<nodes.length;i++){const a=nodes[i],b=nodes[(i+1)%nodes.length];ctx.strokeStyle=`rgba(${D},${.08*A})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.dx,a.dy);ctx.lineTo(b.dx,b.dy);ctx.stroke()}
-      if(!reduce&&z<.05&&nodes.length){const n=nodes[Math.floor(Math.random()*nodes.length)];if(n.av>0&&Math.random()<.3+n.r/40)parts.push({n,t:0,sp:.007+Math.random()*.01})}
-      parts=parts.filter(p=>p.t<1);for(const p of parts){p.t+=p.sp;const n=p.n,u=p.t,mx=(n.dx+cx)/2+(cy-n.dy)*.15,my=(n.dy+cy)/2+(n.dx-cx)*.15,x=(1-u)*(1-u)*n.dx+2*(1-u)*u*mx+u*u*cx,y=(1-u)*(1-u)*n.dy+2*(1-u)*u*my+u*u*cy;ctx.fillStyle=`rgba(${n.over?C:L},${(1-u*.6)*A})`;ctx.beginPath();ctx.arc(x,y,1.7,0,7);ctx.fill()}
-      ctx.textAlign='center';
-      for(const n of nodes){const pul=1+.08*Math.sin(t*2+n.ph),c=n.over?C:L;const gg=ctx.createRadialGradient(n.dx,n.dy,0,n.dx,n.dy,n.r*3.2*pul);gg.addColorStop(0,`rgba(${c},${.5*A})`);gg.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(n.dx,n.dy,n.r*3.2*pul,0,7);ctx.fill();
-        ctx.fillStyle=`rgba(${c},${A})`;ctx.beginPath();ctx.arc(n.dx,n.dy,n.r*pul,0,7);ctx.fill();
-        ctx.font='700 11px "Noto Sans JP",sans-serif';ctx.fillStyle=n.over?`rgba(${C},${A})`:`rgba(${T},${.85*A})`;ctx.fillText(n.k,n.dx,n.dy+n.r+14);
-        ctx.font='700 10px "Inter Tight",sans-serif';ctx.fillStyle=`rgba(${T},${.5*A})`;ctx.fillText(K(n.av)+' / '+K(n.b),n.dx,n.dy+n.r+26)}
-      goals.forEach((gl,i)=>{const R=Math.min(W*.46,H*.46),a=t*.1+i*2.1,x=cx+Math.cos(a)*R,y=cy+Math.sin(a)*R*.95;gl.x=x;gl.y=y;const p=Math.min(1,gl.p);
-        ctx.fillStyle=`rgba(${AI},${.9*A})`;star(x,y,6+p*3);ctx.font='700 10px "Noto Sans JP",sans-serif';ctx.fillStyle=`rgba(${T},${.7*A})`;const lb=gl.name+' '+Math.round(p*100)+'%',lw=ctx.measureText(lb).width/2+4;ctx.fillText(lb,Math.min(W-lw,Math.max(lw,x)),y+18)});
-    }
-    if(z>.02){ctx.textAlign='center';const zc=cy+10;
-      if(!shopNodes.length){ctx.font='500 13px "Noto Sans JP",sans-serif';ctx.fillStyle=`rgba(${T},${.6*z})`;ctx.fillText('今月はまだ使っていません',cx,zc)}
-      for(const s of shopNodes){const x=cx+(s.x-cx)*(.4+.6*z),y=zc+(s.y-zc)*(.4+.6*z);s.dx=x;s.dy=y;
-        ctx.strokeStyle=`rgba(${L},${.25*z})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(cx,zc);ctx.stroke();
-        const gg=ctx.createRadialGradient(x,y,0,x,y,s.r*3);gg.addColorStop(0,`rgba(${L},${.45*z})`);gg.addColorStop(1,`rgba(${L},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(x,y,s.r*3,0,7);ctx.fill();
-        ctx.fillStyle=`rgba(${L},${z})`;ctx.beginPath();ctx.arc(x,y,s.r,0,7);ctx.fill();
-        ctx.font='700 10px "Noto Sans JP",sans-serif';ctx.fillStyle=`rgba(${T},${.85*z})`;const name=s.n.length>9?s.n.slice(0,9)+'…':s.n;ctx.fillText(name,x,y+s.r+13);ctx.font='700 10px "Inter Tight",sans-serif';ctx.fillStyle=`rgba(${T},${.55*z})`;ctx.fillText(Y(s.v)+' ・ '+s.c+'回',x,y+s.r+25)}}
-    if(!reduce||ripples.length||Math.abs(zt-(zoom?1:0))>.01)requestAnimationFrame(frame);else running=false}
-  function kick(){if(!running&&!document.hidden){running=true;requestAnimationFrame(frame)}}
-  function hit(x,y){if(zoom)return shopNodes.find(s=>s.dx!=null&&Math.hypot(s.dx-x,s.dy-y)<Math.max(24,s.r+14));return goals.find(g=>g.x&&Math.hypot(g.x-x,g.y-y)<22)||nodes.find(n=>n.dx!=null&&Math.hypot(n.dx-x,n.dy-y)<Math.max(26,n.r+16))}
-  cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=hit(x,y);if(!h)return;
-    if(zoom){openShop(h);return}if(h.p!=null&&h.name){location.hash='goals';return}setZoom(h.k)});
-  function setZoom(k){zoom=k;$('#zoomhd').hidden=!k;$('#core').style.opacity=k?'0':'';$('#ztitle').textContent=k?`${k} ・ 今月のお店`:'';if(k)layoutZoom();kick()}
-  $('#zback').onclick=()=>setZoom(null);
-  new ResizeObserver(()=>{size();kick()}).observe(cv);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
-  return{setData(c,g,b){cats=c;goals=g;bright=b;layout();kick()},ripple(bad){ripples.push({r:30,a:.9,bad},{r:10,a:.7,bad});kick()},kick,zoomOut(){if(zoom)setZoom(null)}};
-})();
-function openShop(s){const l=s.ids.map(id=>TX.get(id)).filter(Boolean).sort((a,b)=>a.date<b.date?1:-1);sheet(`<div class="sh"><h2>${esc(s.n)}</h2>${X}</div><p class="lead" style="margin:0 0 8px">今月 ${s.c}回 ・ ${esc(Y(s.v))}</p>${l.map(rowHTML).join('')}`)}
+/* ---------- 新着の仕分け ---------- */
+function drawInbox(){const q=all().filter(t=>t.reviewed===false).sort((a,b)=>a.date<b.date?-1:1),box=$('#inbox');
+  $('#inSec').hidden=!q.length;if(!q.length)return;$('#inN').textContent=`${q.length}件 ・ 右スワイプでこのまま確定`;
+  box.innerHTML=q.slice(0,2).reverse().map((t,k,arr)=>{const top=k===arr.length-1,kd=kindOf(t);return`<article class="ic${top?'':' under'}"${top?` id="itop" data-id="${esc(t.id)}"`:''}><div><div class="m"><b>${esc(t.content)}</b><span class="n">${Y(t.amount)}</span></div><div class="meta">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.category)}</div></div><div class="four">${KINDS.map(x=>`<button class="${x===kd?'ai':''}" data-k="${x}">${x}</button>`).join('')}</div></article>`}).join('');
+  const c=$('#itop');if(!c)return;let x0=null;
+  c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
+  c.addEventListener('touchmove',e=>{if(x0==null)return;const dx=e.touches[0].clientX-x0;if(dx>0)c.style.transform=`translateX(${dx}px) rotate(${dx/24}deg)`},{passive:true});
+  c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx>80)confirmTx(c.dataset.id,null);else c.style.transform=''});
+  c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>confirmTx(c.dataset.id,b.dataset.k))}
+async function confirmTx(id,k){const t=TX.get(id);if(!t)return;const c=$('#itop');if(c){c.style.transform='translateX(110%) rotate(12deg)';c.style.opacity=0}
+  const nt={...t,reviewed:true};if(k&&k!==autoKind(t)){nt.kind=k;SET.kindRules={...(SET.kindRules||{}),[norm(t.content)]:k};saveSet();toast(`「${t.content}」は次から${k}にします`)}else if(k)nt.kind=k;
+  setTimeout(()=>put(id,nt).then(refresh),200)}
 
-/* ---------- murmurs (computed instantly + AI ones written by the schedule) ---------- */
-let MQ=[],MI=0,mTimer=null,mSig='';
-function buildMurmurs(){const s=ST,q=[];
-  const worst=s.cats.filter(c=>c.over).sort((a,b)=>a.d-b.d)[0];
-  if(worst)q.push(['使いすぎの警告',`<b>${esc(worst.k)}</b>が予算ペースより${esc(Y(-worst.d))}多め。ここから数日おさえると取り戻せます。`]);
-  q.push(['この先の予測',s.save>=0?`このままなら今月は <b>${esc(Y(s.save))}</b> 貯金できそう。`:`このままだと今月は <b>${esc(Y(-s.save))}</b> 足りなくなりそう。`]);
-  const dow=fromKey(TODAY).getDay();if(dow===4||dow===5)q.push(['この先の予測',`週末は平日の<b>1.6倍</b>使う前提です。日曜までにあと <b>${esc(Y(Math.max(0,s.weekLeft)))}</b> が目安。`]);
-  const ev=[...EVENTS.values()].filter(e=>e.date>=TODAY&&dnum(e.date)-dnum(TODAY)<=10).sort((a,b)=>a.date<b.date?-1:1)[0];
-  if(ev)q.push(['予定',`${esc(ms(ev.date))}の<b>${esc(ev.title)}</b>に${esc(Y(ev.amount))}を取り分けてあります。今日の使える額はその分少なめです。`]);
-  const best=s.cats.filter(c=>c.b>0&&c.d>3000).sort((a,b)=>b.d-a.d)[0];
-  if(STREAK>=2)q.push(['ふたりへ',`ふたりで予算内 <b>${STREAK}日連続</b>。ネットワークが明るくなっています。`]);
-  else if(best)q.push(['ふたりへ',`<b>${esc(best.k)}</b>は予算ペースより${esc(Y(best.d))}少なく、よく抑えられています。`]);
-  const subs=detectSubs();if(subs.length)q.push(['発見',`毎月決まって出ていく支払いが${subs.length}件、年間で <b>${esc(Y(subs.reduce((a,x)=>a+x.avg,0)*12))}</b>。`]);
-  const T={warn:'使いすぎの警告',predict:'この先の予測',discover:'発見',praise:'ふたりへ'};
-  for(const it of (MUR.items||[]))if(it&&it.text)q.push([(T[it.type]||'つぶやき')+' ・ AI',esc(it.text)]);
-  const sig=q.map(x=>x[1]).join('|');if(sig===mSig&&mTimer)return;mSig=sig;MQ=q;MI=0;nextMurmur()}
-function nextMurmur(){clearTimeout(mTimer);if(!MQ.length){mTimer=null;return}const[ty,html]=MQ[MI++%MQ.length];$('#mType').textContent=ty;const p=$('#mText');
-  if(reduce){p.innerHTML=html;mTimer=setTimeout(nextMurmur,8000);return}
-  const plain=html.replace(/<[^>]+>/g,'').replace(/&[a-z#0-9]+;/gi,'x').length;let i=0;
-  const step=()=>{i+=2;let out='',cnt=0,tag=false,ent=false;for(const ch of html){if(ch==='<')tag=true;if(tag){out+=ch;if(ch==='>')tag=false;continue}if(cnt>=i&&!ent)break;out+=ch;if(ch==='&'){ent=true;continue}if(ent){if(ch===';'){ent=false;cnt++}continue}cnt++}
-    const done=cnt>=plain;p.innerHTML=out+(done?'':'<span class="cur"></span>');mTimer=setTimeout(done?nextMurmur:step,done?5600:35)};step()}
-$('#murmur').onclick=nextMurmur;$('#murmur').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();nextMurmur()}};
+/* ---------- これやっていい？ ---------- */
+function parseAsk(s0){let when=0,date='';const mm=s0.match(/(\d{1,2})月(?:(\d{1,2})日)?/);const cur=cycleOf(TODAY);
+  if(mm&&+mm[1]>=1&&+mm[1]<=12){const t=fromKey(TODAY);let y=t.getFullYear();if(+mm[1]<t.getMonth()+1)y++;date=keyOf(new Date(y,+mm[1]-1,Math.min(28,+mm[2]||15)));let k=cur.end;while(k<date&&when<36){when++;k=cycleOf(addD(k,1)).end}}
+  else if(/再来月/.test(s0))when=2;else if(/来月/.test(s0))when=1;
+  const s=s0.replace(/(\d{1,2})月(\d{1,2}日)?に?/,' ');const m=s.match(/(\d[\d,\.]*)\s*(万|千|円)?/);let amt=0;if(m){amt=+m[1].replace(/,/g,'');if(m[2]==='万')amt*=1e4;else if(m[2]==='千')amt*=1e3}
+  const what=s.replace(/(\d[\d,\.]*)\s*(万|千|円)?/,'').replace(/^(来月|再来月|今月|週末に?|今週)/,'').trim()||'これ';
+  const trip=/旅行|沖縄|北海道|京都|大阪|帰省|温泉|ホテル|海外|旅|泊/.test(s0);return{amt:Math.round(amt),when,date,what:what.slice(0,30),kind:trip||amt>=30000?'特別':'日常'}}
+function judge(q){const s=state(),P=pool(),cap=Math.max(10000,AVAIL()-budget());
+  const room=Math.max(0,s.save)+cap*q.when,short=Math.max(0,q.amt-room),fromPool=Math.min(short,Math.max(0,P)),ahead=short-fromPool,months=ahead>0?Math.ceil(ahead/cap):0;
+  let lv,why;
+  if(q.kind==='日常'&&short===0){lv=q.amt<=s.unit*2?'good':'warn';why=lv==='good'?'今月の日常の予算の中でおさまります':`OK。ただし残りの日の目安が1日約${Y(q.amt/Math.max(1,s.ws))}下がります`}
+  else if(short===0){lv='good';why=`${q.when?q.when+'か月後までの':'今月の'}余り見込みでまかなえます`}
+  else if(ahead===0){lv='warn';why=`貯金のプラスから ${Y(fromPool)} 埋めればOK`}
+  else if(months<=3){lv='warn';why=`先に使っても、約${months}か月で取り戻せます`}
+  else{lv='bad';why=`取り戻すのに約${months}か月かかります`}
+  const flow=[['分類',q.kind==='特別'?'特別費（毎日の使える額は減らない）':'日常（今月の使える額から）'],
+    [q.when?`${q.when}か月後までの余り見込み`:'今月の貯金見込み',`${Y(q.when?room:s.save)} → ${Y((q.when?room:s.save)-q.amt)}`],
+    ['貯金のプラスから',fromPool?`${Y(fromPool)}（残り ${Y(P-fromPool)}）`:P>0?`使わない（${Y(P)} のまま）`:'プラスはまだありません']];
+  if(q.kind==='日常')flow.splice(1,0,['今日あと使える',`${Y(s.todayLeft)} → ${Y(s.todayLeft-q.amt*Math.min(1,dayW(TODAY)/Math.max(1,s.ws)*3))}`]);
+  if(ahead)flow.push(['先取りになる分',`${Y(ahead)}（月${Y(cap)}の貯金ペースで約${months}か月）`]);
+  const over=s.cats.filter(c=>c.over).map(c=>c.k);
+  const tip=lv==='good'?'予定に入れておくと、その分を先に取り分けて毎日の目安に反映します。':
+    q.kind==='特別'?`<b>${q.when+Math.max(1,Math.ceil(short/cap))}か月後</b>にすると無理なくまかなえます。予定どおりなら、<b>${esc(over[0]||'外食')}を月${Y(Math.ceil(short/3/1000)*1000)}</b>おさえる3か月で取り戻せます。`:
+    `今週は<b>${esc(over[0]||'外食')}とコンビニで合わせて${Y(Math.ceil(q.amt/2/1000)*1000)}</b>おさえると、目安どおりに戻せます。`;
+  return{...q,lv,why,flow,tip,room,short,fromPool,ahead,months,P,cap}}
+$('#askB').onclick=()=>openAsk('');
+function openAsk(pre){sheet(`<div class="shd"><h2>これやっていい？</h2>${X}</div>
+  <form id="askF" style="display:flex;gap:8px;margin-bottom:10px"><input id="askI" class="search" style="margin:0;flex:1" placeholder="例：3月に沖縄 15万" maxlength="60" value="${esc(pre)}" aria-label="やりたいこと"><button class="btn" style="width:auto" type="submit">判定</button></form>
+  <div class="ex">${['週末に焼肉 1万','ルンバ 8万','3月に沖縄 15万','来月 帰省 6万'].map(x=>`<button>${x}</button>`).join('')}</div><div id="ans"></div>`);
+  $('#askF').onsubmit=e=>{e.preventDefault();ask($('#askI').value.trim())};$('.ex').onclick=e=>{const b=e.target.closest('button');if(b){$('#askI').value=b.textContent;ask(b.textContent)}};
+  if(pre)ask(pre);else setTimeout(()=>$('#askI').focus(),80)}
+async function ask(s){const q=parseAsk(s);if(!q.amt){toast('金額も入れてください（例：ルンバ 8万）');return}const j=judge(q);const L={good:'OK',warn:'注意',bad:'待った'};
+  const draw=()=>{$('#ans').innerHTML=`<div class="card"><div class="sig"><span class="lamp" style="background:var(--${j.lv})">${L[j.lv]}</span><div><b>${esc(j.what)} ${Y(j.amt)}</b><span id="aWhy">${esc(j.why)}</span></div></div>
+    <div class="flow">${j.flow.map(f=>`<div><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('')}</div></div>
+    <div class="tip" id="aTip">${j.tip}</div>
+    <div class="seg" id="aKind">${['日常','特別'].map(k=>`<button class="${k===j.kind?'on':''}" data-k="${k}">${k}として</button>`).join('')}</div>
+    <div class="two" style="margin-bottom:10px"><div class="fld" style="margin:0"><label for="aD">いつ</label><input id="aD" type="date" value="${esc(j.date||defDate(j.when))}"></div><div class="fld" style="margin:0"><label for="aA">金額</label><input id="aA" type="number" inputmode="numeric" value="${j.amt}"></div></div>
+    <button class="btn" id="aPlan">予定に入れて取り分ける</button>`;
+    $('#aKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;Object.assign(j,judge({...q,kind:b.dataset.k}));draw()};
+    $('#aPlan').onclick=async()=>{const amount=Math.round(+$('#aA').value||0),date=$('#aD').value||TODAY;if(!(amount>0))return;await putC('events','e-'+Date.now().toString(36),{date,title:j.what,amount,kind:j.kind},EVENTS);close();refresh();toast(`${ms(date)} ${j.what} ${Y(amount)} を取り分けました`)}};
+  draw();
+  if(SAMPLE){$('#aWhy').textContent=j.why+'（AIが確認中…）';try{const s0=state();const r=await SAMPLE(`夫婦の家計アシスタント。次の計画を判定し、JSONだけを1行で返す: {"verdict":"OK|注意|待った","why":"40字以内","tip":"80字以内。やるならこうするといい具体策"}。数字は与えたものだけ使う。
+計画:「${s}」（${j.kind}、${j.amt}円、${j.when}か月後）
+今月の貯金見込み:${Math.round(s0.save)}円 今日あと使える:${Math.round(s0.todayLeft)}円 締めまで${s0.left}日
+これまでの貯金のプラス:${Math.round(j.P)}円 毎月の貯金ペース:${Math.round(j.cap)}円
+計算結果: 余り見込み${Math.round(j.room)}円、足りない分${Math.round(j.short)}円、プラスから${Math.round(j.fromPool)}円、先取り${Math.round(j.ahead)}円で約${j.months}か月で回収
+予算ペースを超えているカテゴリ:${s0.cats.filter(c=>c.over).map(c=>c.k).join('、')||'なし'}`,{modelTier:'default'});
+    const m=((r&&r.text)||'').match(/\{[\s\S]*\}/),o=m?JSON.parse(m[0]):null;if(o&&o.why){const map={'OK':'good','注意':'warn','待った':'bad'};if(map[o.verdict])j.lv=map[o.verdict];j.why=String(o.why);if(o.tip)j.tip=esc(String(o.tip));draw()}else $('#aWhy').textContent=j.why}catch(e){const w=$('#aWhy');if(w)w.textContent=j.why}}}
+function defDate(when){if(!when)return TODAY;const c=cycleOf(TODAY);const d=fromKey(c.start);d.setMonth(d.getMonth()+when);d.setDate(Math.min(28,fromKey(TODAY).getDate()));return keyOf(d)}
 
-/* ---------- これ買っていい？ ---------- */
-$('#buyB').onclick=()=>{sheet(`<div class="sh"><h2>これ買っていい？</h2>${X}</div>
-  <div class="fld"><label for="ba">金額</label><input id="ba" type="number" inputmode="numeric" placeholder="0" style="font:800 28px var(--num);height:60px"></div>
-  <div class="fld"><label for="bc">なにを買う？（任意）</label><input id="bc" type="text" maxlength="40" placeholder="例：冬のコート"></div>
-  <div class="impact"><div class="box"><b class="n" id="bi1">—</b><span>買ったあと 今日使える</span></div><div class="box"><b class="n" id="bi2">—</b><span>買ったあと 今月の貯金</span></div></div>
-  <p class="lead" id="bai" style="margin:0 0 12px;min-height:1.5em" aria-live="polite"></p>
-  <button class="btn full" id="bAsk">AIに聞く</button>`);
-  const upd=()=>{const a=Math.max(0,+$('#ba').value||0),s=ST||state();$('#bi1').textContent=Y(s.todayLeft-a);$('#bi2').textContent=Y(s.save-a);$('#bi1').style.color=s.todayLeft-a<0?'var(--coralTxt)':'';$('#bi2').style.color=s.save-a<0?'var(--coralTxt)':'var(--limeTxt)'};
-  let rt;$('#ba').addEventListener('input',()=>{upd();clearTimeout(rt);rt=setTimeout(()=>{const a=+$('#ba').value||0,s=ST||state();if(a>0)NET.ripple(s.save-a<0)},250)});upd();
-  $('#bAsk').onclick=async()=>{const a=+$('#ba').value||0,s=ST||state();if(!a){toast('金額を入れてください');return}
-    const plainAns=s.save-a>=0?`買っても今月は${Y(s.save-a)}貯金できる見込みです。`:`買うと今月は${Y(a-s.save)}足りなくなりそうです。`;
-    if(!SAMPLE){$('#bai').textContent=plainAns;return}
-    $('#bai').textContent='考えています…';$('#bAsk').disabled=true;
-    try{const r=await SAMPLE(`夫婦の家計アシスタントとして、日本語2文以内（80字以内）で答える。「${$('#bc').value.trim()||'これ'}」を${a}円で買ってもよいか。データ: 今日あと使える${Math.round(s.todayLeft)}円、今月の貯金見込み${Math.round(s.save)}円、締めまで${s.c.days-s.el}日、使いすぎカテゴリ:${s.cats.filter(c=>c.over).map(c=>c.k).join('、')||'なし'}。結論を先に、責めない口調で。`,{modelTier:'default'});$('#bai').textContent=((r&&r.text)||'').trim()||plainAns}
-    catch(e){$('#bai').textContent=plainAns}$('#bAsk').disabled=false};
-  setTimeout(()=>$('#ba').focus(),80)};
-
-/* ---------- 新着の確認（カード） ---------- */
-function openReview(){const q=all().filter(t=>t.reviewed===false).sort((a,b)=>a.date<b.date?-1:1);if(!q.length)return;let i=0;
-  const draw=()=>{const t=q[i];if(!t){close();toast('確認おわり');return}
-    sheet(`<div class="sh"><h2>新着の確認 ${i+1}/${q.length}</h2>${X}</div><p class="lead" style="margin:0 0 6px">合っていれば右へスワイプ（またはOK）。違うときは下のカテゴリを押すと、次からそのお店はそれで覚えます。</p>
-    <div class="rv"><div class="rvc" id="rvc"><div><div class="meta">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</div><div class="m">${esc(t.content)}</div></div><div><div class="a n">${esc(Y(t.amount))}</div><span class="g">${esc(t.category)}</span></div></div></div>
-    <div class="catg" id="rvg">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===t.category?'on':''}">${esc(c)}</button>`).join('')}</div>
-    <button class="btn full" style="margin-top:12px" id="rvok">OK（${esc(t.category)}）</button>`);
-    let busy=false;const ok=async cat=>{if(busy)return;busy=true;const nt={...t,reviewed:true};if(cat&&cat!==t.category){nt.category=cat;SET.rules={...(SET.rules||{}),[norm(t.content)]:cat};saveSet()}await put(t.id,nt);i++;draw()};
-    $('#rvok').onclick=()=>ok();$('#rvg').onclick=e=>{const b=e.target.closest('[data-c]');if(b)ok(b.dataset.c)};
-    const c=$('#rvc');let x0=null;c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});c.addEventListener('touchmove',e=>{if(x0==null)return;const dx=e.touches[0].clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`},{passive:true});
-    c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx>80){c.style.transform='translateX(400px) rotate(20deg)';c.style.opacity=0;setTimeout(()=>ok(),200)}else c.style.transform=''})};
-  onClose=()=>refresh();draw()}
-
-/* ================= GOALS ================= */
-const activeGoals=()=>[...GOALS.values()].filter(g=>!g.done).map(g=>({name:g.name,p:(+g.saved||0)/Math.max(1,+g.target||1)}));
-function monthsTo(date){const c=cycleOf(TODAY);let n=0,k=c.end;while(k<date&&n<240){n++;k=cycleOf(addD(k,1)).end}return Math.max(1,n)}
-const goalMonthly=g=>Math.max(0,(+g.target-(+g.saved||0)))/monthsTo(g.date||addD(TODAY,365));
-function renderGoals(){const s=ST||state();
+/* ================= WALLET ================= */
+function renderWallet(){const s=state(),cs=s.cs,P=pool();
+  $('#wLead').textContent=`${ms(s.c.start)}〜${ms(s.c.end)} の区切り ・ 使えるお金 ${Y(AVAIL())}`;
+  const unpaid=all().filter(t=>kindOf(t)==='立替'&&!t.settled);
+  $('#kinds').innerHTML=[['日常',cs.by.日常,`予算 ${Y(s.B)}`,cs.by.日常/Math.max(1,s.B)],['特別',cs.by.特別,s.evS?`予定 ${Y(s.evS)}`:'旅行・家電など',null],['税',cs.by.税,'住民税など',null],['立替',sum(unpaid),`未精算 ${unpaid.length}件`,null]].map(([k,v,sub,p])=>`<div class="card"><span style="color:${KCOL[k]};font-weight:800">${k}</span><b class="n">${Y(v)}</b><span>${esc(sub)}</span>${p!=null?`<div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${p>1?'var(--bad)':'var(--good)'}"></i></div>`:''}</div>`).join('');
+  const pf=pastFull().slice(-6),mx=Math.max(1,...pf.map(c=>Math.abs(cstat(c).saved)));
+  $('#pool').innerHTML=`<div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px"><b class="n" style="font:700 30px var(--num);color:${P>=0?'var(--good)':'var(--bad)'}">${Y(P)}</b><span class="lead">今月の見込み ${SY(s.save)}</span></div>
+    <p class="lead" style="margin:4px 0 0">${P>=0?'旅行などの特別費は、まずここから埋められます。':`マイナスです。今のペース（月${Y(Math.max(10000,AVAIL()-budget()))}の貯金）で約${recoup(-P)}か月で取り戻せます。`}</p>
+    <div class="cols">${pf.map(c=>{const v=cstat(c).saved,h=Math.abs(v)/mx*100;return`<div title="${esc(Y(v))}"><small class="n">${Math.round(v/1000)}k</small><i style="height:${Math.max(3,h*.7)}%;background:${v>=0?'var(--good)':'var(--bad)'};opacity:${v>=0?1:.75}"></i><small>${c.m}月</small></div>`}).join('')||'<p class="empty" style="width:100%">締めた月がまだありません</p>'}</div>`;
+  $('#tkN').textContent=unpaid.length?`${unpaid.length}件 ${Y(sum(unpaid))}`:'';
+  $('#tk').innerHTML=unpaid.length?unpaid.sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="li"><span>${esc(t.content)}<small>${esc(md(dOf(t)))} ・ ${esc(nm(whoOf(t)))}</small></span><span style="display:flex;align-items:center;gap:8px"><b>${Y(t.amount)}</b><button class="chip" data-settle="${esc(t.id)}">精算済み</button></span></div>`).join(''):'<p class="empty">精算待ちはありません。明細で「立替」にすると、ここに出ます。</p>';
+  const ev=[...EVENTS.values()].filter(e=>e.date>=addD(TODAY,-3)).sort((a,b)=>a.date<b.date?-1:1);
+  $('#evs').innerHTML=ev.length?ev.map(e=>`<div class="li"><span>${esc(e.title)}<span class="tag">${esc(e.kind||'日常')}</span><small>${esc(md(e.date))}</small></span><span style="display:flex;align-items:center"><b>${Y(e.amount)}</b><button class="x" data-ev="${esc(e.id)}" aria-label="${esc(e.title)}を削除">×</button></span></div>`).join(''):'<p class="empty">ホームの「これやっていい？」から予定を入れると、ここに出ます。</p>';
   const gs=[...GOALS.values()].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
-  const need=gs.filter(g=>!g.done).reduce((a,g)=>a+goalMonthly(g),0);
-  $('#gLead').textContent=gs.length?`目標に必要なのは毎月 ${Y(need)}。今月は ${Y(s.save)} 余りそう${s.save>=need?'で、順調です。':'で、少し足りません。'}`:'旅行や欲しいものを、ふたりの目標にしましょう。毎月の余りが会議のときに積み上がります。';
-  $('#goalList').innerHTML=gs.map(g=>{const p=Math.min(1,(+g.saved||0)/Math.max(1,+g.target)),live=g.kind==='travel'&&g.tripStart&&TODAY>=g.tripStart&&TODAY<=(g.tripEnd||g.tripStart);
-    let extra='';if(g.kind==='travel'&&g.tripStart){const sp=sum(all().filter(t=>inR(t,g.tripStart,g.tripEnd||g.tripStart)&&TRAVEL.has(t.category)));const bud=+g.tripBudget||+g.target;
-      if(live||TODAY>(g.tripEnd||g.tripStart))extra=`<div class="r" style="margin-top:8px"><span>${live?'旅行中 あと使える':'旅行で使った額'}</span><b class="n" style="color:var(--limeTxt)">${esc(Y(live?bud-sp:sp))}</b></div>`}
-    return`<button class="goal" data-g="${esc(g.id)}"><div class="t"><b>${g.kind==='travel'?'✈︎ ':''}${esc(g.name)}</b><em class="${live?'live':''}">${live?'旅行中':g.done?'達成':g.date?esc(ms(g.date))+'まで':'期限なし'}</em></div><div class="big n">${esc(Y(+g.saved||0))} <span style="font-size:14px;color:var(--mute)">/ ${esc(Y(+g.target))}</span></div><div class="prog"><i style="width:${p*100}%"></i></div><div class="r"><span>${g.done?'おめでとう！':'毎月 '+esc(Y(goalMonthly(g)))+' 余らせれば間に合う'}</span><span>${Math.round(p*100)}%</span></div>${extra}</button>`}).join('');
-  const ev=[...EVENTS.values()].sort((a,b)=>a.date<b.date?-1:1).filter(e=>e.date>=addD(TODAY,-3));
-  $('#evList').innerHTML=ev.map(e=>`<div class="li"><span>${esc(e.title)}<small>${esc(md(e.date))}</small></span><span><b class="n">${esc(Y(e.amount))}</b><button data-ev="${esc(e.id)}" aria-label="${esc(e.title)}を削除">×</button></span></div>`).join('')||'<p class="empty">予定はまだありません</p>';
-  const an=SET.annual||[];$('#anLead').textContent=an.length?`毎月 ${Y(annualMonthly())} を予算から先に取り分けています。`:'自動車税・保険・車検などを登録すると、12か月に分けて毎月取り分けます。';
-  $('#anList').innerHTML=an.map((a,i)=>`<div class="li"><span>${esc(a.name)}<small>毎年${esc(a.month)}月 ・ 月${esc(Y(a.amount/12))}ずつ</small></span><span><b class="n">${esc(Y(a.amount))}</b><button data-an="${i}" aria-label="${esc(a.name)}を削除">×</button></span></div>`).join('');
-}
-$('#goalList').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openGoal(GOALS.get(b.dataset.g))});
+  $('#goals').innerHTML=gs.length?gs.map(g=>{const p=Math.min(1,(+g.saved||0)/Math.max(1,+g.target)),mo=Math.max(0,(+g.target-(+g.saved||0)))/monthsTo(g.date);return`<button class="card li" style="display:block;border:0;margin-bottom:10px" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font:800 16px var(--jp)">${esc(g.name)}</b><span class="tag">${g.done?'達成':g.date?esc(ms(g.date))+'まで':'期限なし'}</span></div><div class="n" style="font:700 24px var(--num);margin-top:4px">${Y(+g.saved||0)} <span style="font-size:13px;color:var(--mute)">/ ${Y(+g.target)}</span></div><div class="bar"><i style="width:${p*100}%"></i></div><small style="margin-top:6px">${g.done?'おめでとう！':`毎月 ${Y(mo)} 余らせれば間に合う`}</small></button>`}).join(''):'<div class="card"><p class="empty">旅行や欲しいものを目標にすると、会議のときに余りを振り分けられます。</p></div>'}
+$('#tk').addEventListener('click',async e=>{const b=e.target.closest('[data-settle]');if(!b)return;const t=TX.get(b.dataset.settle);if(!t)return;await put(t.id,{...t,settled:true,settledAt:TODAY,reviewed:true});refresh();toast(`${t.content} を精算済みにしました`)});
+$('#evs').addEventListener('click',async e=>{const b=e.target.closest('[data-ev]');if(b){await delC('events',b.dataset.ev,EVENTS);refresh()}});
+function monthsTo(date){if(!date)return 12;const c=cycleOf(TODAY);let n=0,k=c.end;while(k<date&&n<240){n++;k=cycleOf(addD(k,1)).end}return Math.max(1,n)}
+$('#goals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openGoal(GOALS.get(b.dataset.g))});
 $('#gAdd').onclick=()=>openGoal(null);
-function openGoal(g){const isNew=!g;g=g||{kind:'goal',name:'',target:'',saved:0,date:''};
-  sheet(`<div class="sh"><h2>${isNew?'目標を追加':esc(g.name)}</h2>${X}</div>
-  <div class="tog" id="gk" style="margin-bottom:12px"><button data-k="goal" class="${g.kind!=='travel'?'on':''}">目標</button><button data-k="travel" class="${g.kind==='travel'?'on':''}">旅行</button></div>
+function openGoal(g){const isNew=!g;g=g||{name:'',target:'',saved:0,date:''};
+  sheet(`<div class="shd"><h2>${isNew?'目標を追加':esc(g.name)}</h2>${X}</div>
   <div class="fld"><label for="gn">名前</label><input id="gn" maxlength="30" value="${esc(g.name)}" placeholder="例：夏の沖縄旅行"></div>
   <div class="two"><div class="fld"><label for="gt">目標額</label><input id="gt" type="number" inputmode="numeric" value="${esc(g.target)}"></div><div class="fld"><label for="gd">いつまでに</label><input id="gd" type="date" value="${esc(g.date||'')}"></div></div>
-  <div id="gtrip" ${g.kind==='travel'?'':'hidden'}><div class="two"><div class="fld"><label for="gs1">旅行の初日</label><input id="gs1" type="date" value="${esc(g.tripStart||'')}"></div><div class="fld"><label for="gs2">最終日</label><input id="gs2" type="date" value="${esc(g.tripEnd||'')}"></div></div><div class="fld"><label for="gb">旅行中の予算</label><input id="gb" type="number" inputmode="numeric" value="${esc(g.tripBudget||'')}" placeholder="空なら目標額"></div><p class="lead" style="margin:-4px 0 12px">旅行中のカテゴリ「旅行」の支出は生活費とは別に数えます。</p></div>
   <div class="fld"><label for="gv">いま貯まっている額</label><input id="gv" type="number" inputmode="numeric" value="${esc(g.saved||0)}"></div>
-  <p class="lead" id="gcalc" style="margin:0 0 12px"></p>
-  <div class="two"><button class="btn" id="gsv">保存</button>${isNew?'<button class="btn g" data-x>やめる</button>':'<button class="btn g" id="gdl">削除</button>'}</div>`);
-  let kind=g.kind||'goal';$('#gk').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;[...$('#gk').children].forEach(x=>x.classList.toggle('on',x===b));$('#gtrip').hidden=kind!=='travel'};
-  const calc=()=>{const t=+$('#gt').value||0,v=+$('#gv').value||0,d=$('#gd').value;if(!t){$('#gcalc').textContent='';return}const mo=Math.max(0,t-v)/monthsTo(d||addD(TODAY,365));const sv=(ST||state()).save;$('#gcalc').textContent=`毎月 ${Y(mo)} 余らせれば間に合います。今月の余り見込みは ${Y(sv)}${sv>=mo?'で、十分まかなえます。':'で、少し足りません。'}`};
-  ['gt','gv','gd'].forEach(id=>$('#'+id).addEventListener('input',calc));calc();
-  $('#gsv').onclick=async()=>{const name=$('#gn').value.trim(),target=Math.round(+$('#gt').value||0);if(!name||!(target>0)){toast('名前と目標額を入れてください');return}
-    const id=g.id||'g-'+Date.now().toString(36);const doc={kind,name,target,date:$('#gd').value||'',saved:Math.max(0,Math.round(+$('#gv').value||0)),createdAt:g.createdAt||new Date().toISOString()};
-    if(kind==='travel'){doc.tripStart=$('#gs1').value||'';doc.tripEnd=$('#gs2').value||'';doc.tripBudget=Math.round(+$('#gb').value||0)}
-    doc.done=doc.saved>=doc.target;await putC('goals',id,doc,GOALS);close();refresh();toast('保存しました')};
+  <p class="lead" id="gc" style="margin:0 0 14px"></p>
+  <div class="two"><button class="btn" id="gs">保存</button>${isNew?'<button class="btn g" data-x>やめる</button>':'<button class="btn g" id="gdl">削除</button>'}</div>`);
+  const calc=()=>{const t=+$('#gt').value||0,v=+$('#gv').value||0;if(!t){$('#gc').textContent='';return}const mo=Math.max(0,t-v)/monthsTo($('#gd').value),sv=state().save;$('#gc').textContent=`毎月 ${Y(mo)} 余らせれば間に合います。今月の余り見込みは ${Y(sv)}。`};['gt','gv','gd'].forEach(i=>$('#'+i).addEventListener('input',calc));calc();
+  $('#gs').onclick=async()=>{const name=$('#gn').value.trim(),target=Math.round(+$('#gt').value||0);if(!name||!(target>0)){toast('名前と目標額を入れてください');return}const saved=Math.max(0,Math.round(+$('#gv').value||0));
+    await putC('goals',g.id||'g-'+Date.now().toString(36),{name,target,date:$('#gd').value||'',saved,done:saved>=target,createdAt:g.createdAt||new Date().toISOString()},GOALS);close();refresh();toast('保存しました')};
   const dl=$('#gdl');if(dl){let arm=false;dl.onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}await delC('goals',g.id,GOALS);close();refresh()}}}
-/* events: one line → date / title / amount (AI first, simple reader as fallback) */
-function parseEventLocal(s){const now=fromKey(TODAY),cw=now.getDay();let date=null,m,rest=s;
-  if((m=rest.match(/(\d{1,2})\s*[\/月]\s*(\d{1,2})\s*日?/))){const d=new Date(now.getFullYear(),+m[1]-1,+m[2]);if(keyOf(d)<addD(TODAY,-30))d.setFullYear(d.getFullYear()+1);date=keyOf(d);rest=rest.replace(m[0],' ')}
-  else if((m=rest.match(/明後日|あさって/))){date=addD(TODAY,2);rest=rest.replace(m[0],' ')}
-  else if((m=rest.match(/明日|あした/))){date=addD(TODAY,1);rest=rest.replace(m[0],' ')}
-  else if((m=rest.match(/(来週|今週)?\s*([日月火水木金土])曜日?/))){const tw=WD.indexOf(m[2]);const mon=i=>(i+6)%7;
-    if(m[1]==='来週')date=addD(TODAY,7-mon(cw)+mon(tw));else{let d=(tw-cw+7)%7;date=addD(TODAY,d)}rest=rest.replace(m[0],' ')}
-  const am=rest.match(/(\d[\d,]*(?:\.\d+)?)\s*(万|千)?\s*円?/);let amount=0;if(am){amount=+am[1].replace(/,/g,'');if(am[2]==='万')amount*=1e4;if(am[2]==='千')amount*=1e3;rest=rest.replace(am[0],' ')}
-  const title=rest.replace(/\s+/g,' ').trim().slice(0,30)||'予定';
-  return date&&amount>0?{date,title,amount:Math.round(amount)}:null}
-async function parseEventAI(s){if(!SAMPLE)return null;try{const r=await SAMPLE(`今日は${TODAY}（${WD[fromKey(TODAY).getDay()]}曜）。次の予定の一言から、日付・短いタイトル・かかりそうな金額を読み取り、JSONだけを1行で返す。形式: {"date":"YYYY-MM-DD","title":"","amount":0}。金額が書かれていなければ一般的な目安の円額。一言:「${s}」`,{modelTier:'default'});
-  const m=((r&&r.text)||'').match(/\{[\s\S]*\}/);if(!m)return null;const o=JSON.parse(m[0]);if(o&&/^\d{4}-\d{2}-\d{2}$/.test(o.date)&&+o.amount>0)return{date:o.date,title:String(o.title||'予定').slice(0,30),amount:Math.round(+o.amount)}}catch(e){}return null}
-$('#evF').addEventListener('submit',async e=>{e.preventDefault();const s=$('#evI').value.trim();if(!s)return;const btn=e.target.querySelector('button');btn.disabled=true;
-  let ev=parseEventLocal(s);if(!ev)ev=await parseEventAI(s);btn.disabled=false;
-  if(!ev){toast('日付と金額を入れてください（例：12/20 忘年会 6000）');return}
-  await putC('events','e-'+Date.now().toString(36),ev,EVENTS);$('#evI').value='';refresh();toast(`${ms(ev.date)} ${ev.title} ${Y(ev.amount)} を織り込みました`)});
-$('#evList').addEventListener('click',async e=>{const b=e.target.closest('[data-ev]');if(b){await delC('events',b.dataset.ev,EVENTS);refresh()}});
-$('#anAdd').onclick=()=>{sheet(`<div class="sh"><h2>年1回の出費</h2>${X}</div><div class="fld"><label for="an1">名前</label><input id="an1" maxlength="30" placeholder="例：自動車税"></div><div class="two"><div class="fld"><label for="an2">金額（年）</label><input id="an2" type="number" inputmode="numeric"></div><div class="fld"><label for="an3">支払う月</label><select id="an3">${[...Array(12)].map((_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('')}</select></div></div><button class="btn full" id="ans">追加</button>`);
-  $('#ans').onclick=()=>{const name=$('#an1').value.trim(),amount=Math.round(+$('#an2').value||0);if(!name||!(amount>0)){toast('名前と金額を入れてください');return}SET.annual=[...(SET.annual||[]),{name,amount,month:+$('#an3').value}];saveSet();close();refresh()}};
-$('#anList').addEventListener('click',e=>{const b=e.target.closest('[data-an]');if(!b)return;SET.annual=(SET.annual||[]).filter((_,i)=>i!==+b.dataset.an);saveSet();refresh()});
 
-/* ================= MEETING ================= */
-function pendingMeeting(){const pf=pastFull(),last=pf[pf.length-1];if(!last||MEETS.has(last.end))return null;if(dnum(TODAY)-dnum(last.end)>20)return null;return last}
-let MT={step:0,i:0,slides:null,adj:null,for:null};
-function cycleStats(cy){const tx=all().filter(t=>inR(t,cy.start,cy.end)),liv=tx.filter(living),pl=buildPlan(cy),act={};for(const t of liv){const it=itemOf(t.category);if(it)act[it.k]=(act[it.k]||0)+(+t.amount)}
-  const cats=ITEMS.map(it=>({k:it.k,b:pl.P[it.k],av:act[it.k]||0,d:pl.P[it.k]-(act[it.k]||0)}));const special=sum(tx.filter(t=>!living(t))),spent=sum(liv);
-  return{tx,cats,spent,special,saved:available()-spent-special,big:liv.slice().sort((a,b)=>b.amount-a.amount)[0],byWho:{a:sum(tx.filter(t=>whoOf(t)==='a')),b:sum(tx.filter(t=>whoOf(t)==='b'))}}}
-function renderMeet(){const pend=pendingMeeting(),body=$('#mtBody');
-  if(!pend){const c=cycleOf(TODAY);$('#mtH').textContent='ふたり会議';$('#mtLead').textContent=`次の会議は ${ms(c.end)}締めのあと（あと${dnum(c.end)-dnum(TODAY)+1}日）。締めが来ると、ホームの中心が光ってお知らせします。`;
-    const past=[...MEETS.entries()].sort((a,b)=>a[0]<b[0]?1:-1);
-    body.innerHTML=`<div class="card"><div class="lbl">これまでの会議</div>${past.map(([k,m])=>`<div class="li"><span>${esc(ms(k))}締め<small>${esc(String(m.summary||'').slice(0,60))}</small></span><b class="n" style="color:${(m.saved||0)>=0?'var(--limeTxt)':'var(--coralTxt)'}">${esc(Y(m.saved||0))}</b></div>`).join('')||'<p class="empty">まだありません</p>'}</div>
-      <div class="card"><div class="lbl">今月の予算 ${rough()?'<span class="rough">データが少ないので目安</span>':''}</div>${ITEMS.map(it=>`<div class="li"><span>${esc(it.k)}</span><b class="n">${esc(Y(plan()[it.k]))}</b></div>`).join('')}<p class="lead" style="margin:8px 0 0">予算は会議で決め直します。</p></div>`;return}
-  if(MT.for!==pend.end)MT={step:0,i:0,slides:null,adj:null,for:pend.end};
-  const cs=cycleStats(pend);$('#mtH').textContent=`${ms(pend.end)}締めのふたり会議`;$('#mtLead').textContent=`${ms(pend.start)}〜${ms(pend.end)}を振り返って、来月の予算を決めましょう。`;
-  if(MT.step===0){body.innerHTML=`<div class="stage"><canvas id="cry"></canvas><div class="cap"><b class="n" id="cryV">¥0</b><span id="cryL">${cs.saved>=0?'今月、使わなかったお金':'今月は予算をこえました'}</span></div></div><button class="btn full" style="margin-top:12px" id="mt1">振り返りへ</button>`;crystal(cs.saved);$('#mt1').onclick=()=>{MT.step=1;MT.i=0;renderMeet()};return}
-  if(MT.step===1){if(!MT.slides)MT.slides=makeSlides(pend,cs);const sl=MT.slides[MT.i];
-    body.innerHTML=`<div class="slide"><div class="no">${MT.i+1} / ${MT.slides.length}</div><h3>${esc(sl.h)}</h3>${sl.v!=null?`<div class="bigv n" style="color:${sl.c||'var(--ink)'}">${esc(sl.v)}</div>`:''}<p id="slP">${esc(sl.p)}</p></div><div class="dots">${MT.slides.map((_,i)=>`<i class="${i===MT.i?'on':''}"></i>`).join('')}</div><div class="nav2"><button class="btn g" id="mtp" ${MT.i?'':'disabled'}>戻る</button><button class="btn" id="mtn">${MT.i<MT.slides.length-1?'次へ':'来月の予算へ'}</button></div>`;
-    $('#mtp').onclick=()=>{MT.i--;renderMeet()};$('#mtn').onclick=()=>{if(MT.i<MT.slides.length-1){MT.i++;renderMeet()}else{MT.step=2;renderMeet()}};
-    if(sl.ai&&!sl.asked){sl.asked=true;aiSummary(pend,cs).then(t=>{sl.p=t;const el=$('#slP');if(el&&MT.slides&&MT.slides[MT.i]===sl)el.textContent=t})}return}
-  if(!MT.adj)MT.adj={...proposal()};const tot=Object.values(MT.adj).reduce((a,b)=>a+b,0);
-  body.innerHTML=`<div class="card"><div class="lbl">来月の予算 ${rough()?'<span class="rough">データが少ないので目安</span>':''}</div><p class="lead" style="margin:4px 0 8px">AIの案：実績から約5%減らしました（外食・コンビニ・趣味が中心）。ふたりで ± を押して決めます。</p>${ITEMS.map(it=>{const last=cs.cats.find(c=>c.k===it.k);return`<div class="adj"><span class="nm">${esc(it.k)}<small>前回 ${esc(Y(last?last.av:0))}</small></span><span class="step"><button data-k="${esc(it.k)}" data-d="-1000" aria-label="${esc(it.k)}を1000円減らす">−</button><b class="n">${esc(Y(MT.adj[it.k]))}</b><button data-k="${esc(it.k)}" data-d="1000" aria-label="${esc(it.k)}を1000円増やす">＋</button></span></div>`}).join('')}
-    <div class="adj"><span class="nm">合計</span><b class="n" style="font-size:18px">${esc(Y(tot))}</b></div><p class="lead" style="margin:6px 0 0">使えるお金 ${esc(Y(available()))} − 予算 ＝ 毎月の貯金目標 <b class="n" style="color:var(--limeTxt)">${esc(Y(available()-tot))}</b></p></div>
-    <button class="btn full" style="margin-top:12px" id="mtok">この予算で確定する</button><button class="btn g full" style="margin-top:8px" id="mtbk">振り返りに戻る</button>`;
-  body.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{MT.adj[b.dataset.k]=Math.max(0,MT.adj[b.dataset.k]+(+b.dataset.d));renderMeet()});
-  $('#mtbk').onclick=()=>{MT.step=1;renderMeet()};
-  $('#mtok').onclick=async e=>{e.target.disabled=true;SET.plan={...MT.adj};await saveSet();
-    const gs=[...GOALS.values()].filter(g=>!g.done);let moved=0;
-    if(cs.saved>0&&gs.length){const needs=gs.map(g=>Math.max(1,goalMonthly(g))),S=needs.reduce((a,b)=>a+b,0);for(let i=0;i<gs.length;i++){const g=gs[i],add=Math.round(cs.saved*needs[i]/S),saved=(+g.saved||0)+add;moved+=add;await putC('goals',g.id,{...g,saved,done:saved>=+g.target},GOALS)}}
-    const last=MT.slides&&MT.slides[MT.slides.length-1];
-    await putC('meetings',pend.end,{saved:Math.round(cs.saved),plan:SET.plan,at:new Date().toISOString(),toGoals:moved,summary:last&&last.asked?last.p:''},MEETS);
-    MT={step:0,i:0,slides:null,adj:null,for:null};toast(moved?`予算を確定。${Y(moved)}を目標へ移しました`:'来月の予算を確定しました');location.hash='home'};
-}
-function makeSlides(cy,cs){const good=cs.cats.filter(c=>c.b>0).sort((a,b)=>b.d-a.d),bad=cs.cats.filter(c=>c.d<0).sort((a,b)=>a.d-b.d);
-  return[{h:cs.saved>=0?'今月、貯金できた額':'今月は少し足りませんでした',v:Y(cs.saved),c:cs.saved>=0?'var(--limeTxt)':'var(--coralTxt)',p:`生活費 ${Y(cs.spent)}、特別費 ${Y(cs.special)}。使えるお金 ${Y(available())} との差です。\n${nm('a')} ${Y(cs.byWho.a)} ／ ${nm('b')} ${Y(cs.byWho.b)}`},
-    {h:'頑張ったカテゴリ',v:good[0]&&good[0].d>0?good[0].k:'—',c:'var(--limeTxt)',p:good.filter(c=>c.d>0).slice(0,3).map(c=>`${c.k}：予算 ${Y(c.b)} に対して ${Y(c.av)}（${SY(c.d)}）`).join('\n')||'予算より少なかったカテゴリはありませんでした。'},
-    {h:'使いすぎたカテゴリ',v:bad[0]?bad[0].k:'なし',c:bad[0]?'var(--coralTxt)':'var(--limeTxt)',p:bad.slice(0,3).map(c=>`${c.k}：予算 ${Y(c.b)} に対して ${Y(c.av)}（${Y(-c.d)} 多い）`).join('\n')||'すべてのカテゴリが予算内でした。'},
-    {h:'いちばん大きな支出',v:cs.big?Y(cs.big.amount):'—',p:cs.big?`${md(dOf(cs.big))} ${cs.big.content}（${cs.big.category}・${nm(whoOf(cs.big))}）`:'—'},
-    {h:'AIのまとめ',ai:true,p:SAMPLE?'まとめを書いています…':'AIが使える環境で開くと、ここにまとめが出ます。'}]}
-async function aiSummary(cy,cs){if(!SAMPLE)return'AIが使える環境で開くと、ここにまとめが出ます。';
-  try{const r=await SAMPLE(`夫婦の家計の月次振り返り。日本語で150字以内、温かく前向きに、数字はデータにあるものだけ使う。最後に来月ひとつだけ意識することを提案。\n区切り:${cy.start}〜${cy.end}\n貯金:${Math.round(cs.saved)}円 生活費:${cs.spent}円 特別費:${cs.special}円\nカテゴリ(予算/実績):${cs.cats.map(c=>c.k+' '+c.b+'/'+c.av).join('、')}\n${nm('a')}${cs.byWho.a}円 ${nm('b')}${cs.byWho.b}円`,{modelTier:'default'});return((r&&r.text)||'').trim()||'—'}catch(e){return'AIに問い合わせできませんでした。'}}
-function crystal(val){const cv=$('#cry'),ctx=cv.getContext('2d'),r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);const W=r.width,H=r.height,cx=W/2,cy=H*.4;
-  const light=matchMedia('(prefers-color-scheme: light)').matches,good=val>=0,Lc=good?(light?'#6e9600':(cssv('--lime')||'#d4ff3a')):'#ff5a4e';
-  const ps=[...Array(90)].map(()=>{const a=Math.random()*7,rr=W*.6;return{x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr,s:.012+Math.random()*.02,t:0}});const t0=performance.now(),el=$('#cryV'),gl=GOALS.size;
-  const step=now=>{if(!document.body.contains(cv))return;const T=(now-t0)/1000;ctx.clearRect(0,0,W,H);
-    for(const p of ps){p.t=Math.min(1,p.t+p.s);const x=p.x+(cx-p.x)*p.t,y=p.y+(cy-p.y)*p.t;ctx.fillStyle=Lc;ctx.globalAlpha=1-p.t*.7;ctx.beginPath();ctx.arc(x,y,1.6,0,7);ctx.fill()}ctx.globalAlpha=1;
-    const g=Math.min(1,T/2.2),sz=10+g*30;ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.sin(T*.8)*.25);ctx.shadowColor=Lc;ctx.shadowBlur=30*g;ctx.fillStyle=Lc;ctx.globalAlpha=.25+.75*g;ctx.beginPath();ctx.moveTo(0,-sz*1.3);ctx.lineTo(sz*.8,0);ctx.lineTo(0,sz*1.3);ctx.lineTo(-sz*.8,0);ctx.closePath();ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=.55;ctx.strokeStyle=light?'#fff':'#05070a';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-sz*1.3);ctx.lineTo(0,sz*1.3);ctx.moveTo(-sz*.8,0);ctx.lineTo(sz*.8,0);ctx.stroke();ctx.restore();
-    if(good&&gl&&T>2.6){const k=Math.min(1,(T-2.6)/1.2);for(let i=0;i<Math.min(gl,3);i++){const ang=-Math.PI/2+(i-(Math.min(gl,3)-1)/2)*.9,tx=cx+Math.cos(ang)*W*.36*k,ty=cy+Math.sin(ang)*H*.32*k;ctx.fillStyle=light?'#0e7fa6':'#7ee0ff';ctx.beginPath();ctx.arc(tx,ty,3+2*k,0,7);ctx.fill()}if(k>=1)$('#cryL').textContent='会議で確定すると、余りが目標の星へ飛びます'}
-    el.style.color=good?'':'var(--coralTxt)';el.textContent=Y(val*g);if(T<4.2&&!reduce)requestAnimationFrame(step);else el.textContent=Y(val)};requestAnimationFrame(step)}
+/* ================= LOOK BACK ================= */
+let LC=null,AIC={};
+function renderLook(){const cys=cycles().slice(-7);if(!LC||!cys.find(c=>c.start===LC)){const cur=cys[cys.length-1];LC=(dnum(TODAY)-dnum(cur.start)<7&&cys.length>1?cys[cys.length-2]:cur).start}
+  $('#lcy').innerHTML=cys.map(c=>`<button class="chip${c.start===LC?' on':''}" data-c="${c.start}">${c.m}月${c.end>=TODAY?' いま':''}</button>`).join('');
+  const pm=pendingMeeting();$('#meetB2').hidden=!pm;if(pm)$('#meetB2').innerHTML=`${ms(pm.end)}締めのふたり会議をはじめる<span>→</span>`;
+  const c=cys.find(x=>x.start===LC),cs=cstat(c),live=c.end>=TODAY,el=live?dnum(TODAY)-dnum(c.start)+1:c.days,pl=plan(),B=budget(),f=el/c.days;
+  const prevs=cycles().filter(x=>x.end<c.start),prev=prevs[prevs.length-1],avgC=prevs.slice(-3);
+  const saved=live?state().save:cs.saved;
+  $('#lsum').innerHTML=`<div class="card"><span>日常${live?'（ここまで）':''}</span><b class="n" style="color:${cs.by.日常>B*f*1.05?'var(--bad)':'var(--ink)'}">${Y(cs.by.日常)}</b><span>予算${live?'ペース':''} ${Y(B*f)}</span></div><div class="card"><span>${live?'貯金の見込み':'貯金'}</span><b class="n" style="color:${saved>=0?'var(--good)':'var(--bad)'}">${Y(saved)}</b><span>特別 ${Y(cs.by.特別)} ・ 税 ${Y(cs.by.税)}</span></div>`;
+  /* causes */
+  const causes=ITEMS.map(it=>{const av=cs.cat[it.k]||0,pv=pl[it.k]*f,list=cs.daily.filter(t=>itemOf(t.category).k===it.k);const by={};for(const t of list)(by[t.content]=by[t.content]||{n:t.content,v:0,c:0}).v+=+t.amount,by[t.content].c++;const top=Object.values(by).sort((a,b)=>b.v-a.v)[0];
+    return{k:it.k,d:av-pv,av,pv,top,list}}).filter(x=>x.d>1000).sort((a,b)=>b.d-a.d).slice(0,3);
+  const big=cs.tx.filter(t=>kindOf(t)==='特別').sort((a,b)=>b.amount-a.amount)[0];
+  $('#causes').innerHTML=causes.length||big?causes.map((x,i)=>`<button class="cause" data-cause="${esc(x.k)}"><span class="no">${i+1}</span><span><b>${esc(x.k)}</b><small>${x.top?`${esc(x.top.n)} ${x.top.c}回 ${Y(x.top.v)} が中心`:''}</small></span><span class="v">${SY(x.d)}</span></button>`).join('')+(big?`<button class="cause" data-tx="${esc(big.id)}"><span class="no" style="background:color-mix(in srgb,var(--ai) 14%,transparent);color:var(--ai)">特</span><span><b>特別費 ${esc(big.content)}</b><small>${esc(md(dOf(big)))} ・ 日常とは別に計算</small></span><span class="v" style="color:var(--ai)">${Y(big.amount)}</span></button>`:''):'<p class="empty">予算をこえたカテゴリはありません</p>';
+  /* calendar */
+  const daily={};for(const t of cs.daily)daily[dOf(t)]=(daily[dOf(t)]||0)+(+t.amount);const dB=B/c.days;const first=fromKey(c.start).getDay();const off=(first+6)%7;
+  let cal='月火水木金土日'.split('').map(d=>`<span class="h">${d}</span>`).join('')+'<span></span>'.repeat(off);
+  for(let i=0;i<c.days;i++){const k=addD(c.start,i),v=daily[k]||0,lim=dB*dayW(k),fut=k>TODAY;const r=v/Math.max(1,lim);const bg=fut||!v?'var(--card2)':r<=1?`color-mix(in srgb,var(--good) ${Math.round(18+30*r)}%,var(--card2))`:r<=1.6?'color-mix(in srgb,var(--warn) 55%,var(--card2))':'color-mix(in srgb,var(--bad) 65%,var(--card2))';
+    cal+=`<button style="background:${bg}" class="${fut?'fut':''}${k===TODAY?' today':''}" data-day="${k}" aria-label="${esc(md(k))} ${esc(Y(v))}">${fromKey(k).getDate()}</button>`}
+  $('#cal').innerHTML=cal;
+  /* compare */
+  const val=(cy,k)=>sum(all().filter(t=>inC(t,cy)&&kindOf(t)==='日常'&&itemOf(t.category).k===k));
+  $('#cmp').innerHTML=`<tr><th>カテゴリ</th><th>${c.m}月${live?'(換算)':''}</th><th>先月</th><th>平均</th></tr>`+ITEMS.map(it=>{const a=(cs.cat[it.k]||0)/f,p=prev?val(prev,it.k):0,av=avgC.length?avgC.reduce((s,x)=>s+val(x,it.k),0)/avgC.length:0;if(!a&&!p&&!av)return'';const d=av&&!(live&&el<7)?Math.round((a/av-1)*100):null;
+    return`<tr><td>${esc(it.k)}</td><td>${Y(a)}${d!=null&&Math.abs(d)>=10?` <span class="${d>0?'up':'dn'}">${d>0?'▲':'▼'}${Math.abs(d)}%</span>`:''}</td><td>${prev?Y(p):'—'}</td><td>${avgC.length?Y(av):'—'}</td></tr>`}).join('');
+  /* AI */
+  const key=c.start;$('#aiT').innerHTML=AIC[key]?esc(AIC[key]):(live&&MUR.items&&MUR.items.length?esc(MUR.items.map(x=>'・'+x.text).join('\n')):`<span style="color:var(--mute)">「解説してもらう」を押すと、${c.m}月の使い方の理由をAIがまとめます。</span>`);
+  $('#aiGo').hidden=!SAMPLE;$('#aiGo').onclick=async()=>{$('#aiT').textContent='考えています…';try{const r=await SAMPLE(`夫婦の家計の振り返り。なぜこの月はこう使ったのかを、日本語150字以内で、責めずに具体的に。数字はデータのものだけ。最後に一番効く改善をひとつ。
+区切り:${c.start}〜${c.end}${live?'（途中）':''} 日常:${cs.by.日常}円（予算${Math.round(B*f)}円） 特別:${cs.by.特別}円 税:${cs.by.税}円
+原因上位:${causes.map(x=>`${x.k} +${Math.round(x.d)}円（${x.top?x.top.n+' '+x.top.c+'回':''}）`).join('、')||'なし'}
+カテゴリ(今月/平均):${ITEMS.map(it=>`${it.k} ${cs.cat[it.k]||0}/${Math.round(avgC.length?avgC.reduce((s,x)=>s+val(x,it.k),0)/avgC.length:0)}`).join('、')}
+曜日別:${WD.split('').map((w,i)=>w+Math.round(sum(cs.daily.filter(t=>fromKey(dOf(t)).getDay()===i)))).join(' ')}`,{modelTier:'default'});AIC[key]=((r&&r.text)||'').trim()||'—';$('#aiT').textContent=AIC[key]}catch(e){$('#aiT').textContent='AIに問い合わせできませんでした。'}};
+  /* cuts */
+  const base=pastFull().slice(-3).length?pastFull().slice(-3):[c];const ideas=[];
+  for(const it of ITEMS){const list=all().filter(t=>kindOf(t)==='日常'&&itemOf(t.category).k===it.k&&base.some(x=>inC(t,x))&&t.amount>0);if(list.length<3)continue;const per=sum(list)/base.length,cnt=list.length/base.length,avgT=sum(list)/list.length;
+    const shops={};for(const t of list)shops[t.content]=(shops[t.content]||0)+1;const top=Object.entries(shops).sort((a,b)=>b[1]-a[1])[0];
+    if(['外食','コンビニ','趣味・娯楽','衣服・美容','日用品'].includes(it.k)){const red=Math.max(1,Math.round(cnt/3));ideas.push({t:`${it.k}を月${Math.round(cnt)}回 → ${Math.round(cnt-red)}回に`,s:Math.round(red*avgT/100)*100,n:`1回平均 ${Y(avgT)}${top?` ・ 多いのは ${top[0]}（${Math.round(top[1]/base.length)}回/月）`:''}`})}
+    else if(per>10000)ideas.push({t:`${it.k}を1割減らす`,s:Math.round(per*.1/100)*100,n:`月平均 ${Y(per)}`})}
+  const subs=detectSubs();const stale=subs.filter(x=>x.stale);for(const x of stale)ideas.push({t:`${x.name} を見直す`,s:x.avg,n:'最近の請求がない固定の支払い'});
+  ideas.sort((a,b)=>b.s-a.s);
+  $('#cuts').innerHTML=ideas.slice(0,5).map(x=>`<div class="rk"><b>${esc(x.t)}</b><span class="v">月 ${Y(x.s)}</span><small>${esc(x.n)} ・ 年間 ${Y(x.s*12)}</small></div>`).join('')||'<p class="empty">明細がもう少し増えると提案が出ます</p>';
+  $('#subs').innerHTML=subs.length?subs.map(x=>`<div class="li"><span>${esc(x.name)}<small>${esc(x.cat)} ・ ${x.n}か月連続${x.stale?' ・ 最近請求なし':''}</small></span><span style="text-align:right"><b>${Y(x.avg)}</b><small>年 ${Y(x.avg*12)}</small></span></div>`).join('')+`<p class="lead" style="margin:8px 0 0">合計 月${Y(subs.reduce((s,x)=>s+x.avg,0))} ・ 年${Y(subs.reduce((s,x)=>s+x.avg,0)*12)}</p>`:'<p class="empty">毎月決まった支払いは見つかっていません</p>';
+  renderSim();renderPastM()}
+let SIM={};
+function renderSim(){const pl=plan(),top=ITEMS.filter(it=>pl[it.k]>0&&['外食','コンビニ','趣味・娯楽','衣服・美容','日用品','食費'].includes(it.k)).sort((a,b)=>pl[b.k]-pl[a.k]).slice(0,4);
+  const tot=()=>top.reduce((s,it)=>s+Math.round(pl[it.k]*(SIM[it.k]||0)/100),0);
+  const goal=[...GOALS.values()].filter(g=>!g.done).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1)[0];
+  const res=()=>{const m=tot(),base=Math.max(1,state().save>0?state().save:AVAIL()-budget());let g='';if(goal&&m>0){const rest=Math.max(0,goal.target-(goal.saved||0)),a=Math.ceil(rest/base),b=Math.ceil(rest/(base+m));g=`<br>目標「${esc(goal.name)}」に <b>${Math.max(0,a-b)}か月</b> 早く届きます（${a}か月 → ${b}か月）。`}
+    return m?`毎月 <b>${Y(m)}</b> 浮いて、1年で <b>${Y(m*12)}</b>。${g}`:'スライダーを動かすと、浮くお金がすぐに出ます。'};
+  $('#sim').innerHTML=top.map(it=>`<div class="sl"><div class="t"><span>${esc(it.k)}（予算 ${Y(pl[it.k])}）</span><span class="n" id="sv-${it.k}">${SIM[it.k]?'−'+SIM[it.k]+'%':'そのまま'}</span></div><input type="range" min="0" max="40" step="5" value="${SIM[it.k]||0}" data-k="${esc(it.k)}" aria-label="${esc(it.k)}を何％減らすか"></div>`).join('')+`<div class="simr" id="simr">${res()}</div>`;
+  $('#sim').querySelectorAll('input').forEach(r=>r.oninput=()=>{SIM[r.dataset.k]=+r.value;$('#sv-'+r.dataset.k).textContent=+r.value?'−'+r.value+'%':'そのまま';$('#simr').innerHTML=res()})}
+function renderPastM(){const p=[...MEETS.entries()].sort((a,b)=>a[0]<b[0]?1:-1);$('#pastM').innerHTML=p.length?p.map(([k,m])=>`<div class="li"><span>${esc(ms(k))}締め<small>${esc(String(m.summary||'').slice(0,60))}</small></span><b style="color:${(m.saved||0)>=0?'var(--good)':'var(--bad)'}">${Y(m.saved||0)}</b></div>`).join(''):'<p class="empty">締めの翌日から、ふたり会議ができます</p>'}
+$('#lcy').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){LC=b.dataset.c;renderLook()}});
+$('#causes').addEventListener('click',e=>{const b=e.target.closest('[data-cause]'),t=e.target.closest('[data-tx]');if(t){openTx(t.dataset.tx);return}if(!b)return;const c=cycles().find(x=>x.start===LC),k=b.dataset.cause;
+  const l=cstat(c).daily.filter(t=>itemOf(t.category).k===k).sort((a,b)=>b.amount-a.amount);sheet(`<div class="shd"><h2>${esc(k)}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${c.m}月分 ・ ${l.length}件 ・ ${Y(sum(l))}（金額の大きい順）</p><div class="rows">${l.map(rowHTML).join('')}</div>`)});
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;const k=b.dataset.day,l=all().filter(t=>dOf(t)===k).sort((a,b)=>a.date<b.date?-1:1);
+  sheet(`<div class="shd"><h2>${esc(md(k))}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${l.length}件 ・ ${Y(sum(l))}</p>${l.length?`<div class="rows">${l.map(rowHTML).join('')}</div>`:'<p class="empty">この日は使っていません</p>'}`)});
+
+/* ---------- ふたり会議 ---------- */
+function openMeeting(){const pm=pendingMeeting();if(!pm)return;const cs=cstat(pm),pl=plan(),B=budget();let i=0,adj=null,sum5='';
+  const ov=ITEMS.map(it=>({k:it.k,b:pl[it.k],av:cs.cat[it.k]||0})).map(x=>({...x,d:x.b-x.av}));const good=ov.filter(x=>x.d>0).sort((a,b)=>b.d-a.d),bad=ov.filter(x=>x.d<0).sort((a,b)=>a.d-b.d);
+  const big=cs.tx.slice().sort((a,b)=>b.amount-a.amount)[0];
+  const S=[{h:cs.saved>=0?'今月、貯金できた額':'今月は少し足りませんでした',v:Y(cs.saved),c:cs.saved>=0?'var(--good)':'var(--bad)',p:`日常 ${Y(cs.by.日常)}（予算 ${Y(B)}） ・ 特別 ${Y(cs.by.特別)} ・ 税 ${Y(cs.by.税)}\n${nm('a')} ${Y(sum(cs.tx.filter(t=>whoOf(t)==='a')))} ／ ${nm('b')} ${Y(sum(cs.tx.filter(t=>whoOf(t)==='b')))}`},
+    {h:'頑張ったカテゴリ',v:good[0]?good[0].k:'—',c:'var(--good)',p:good.slice(0,3).map(x=>`${x.k}：予算 ${Y(x.b)} に対して ${Y(x.av)}（${SY(x.d)}）`).join('\n')||'予算より少なかったカテゴリはありませんでした。'},
+    {h:'使いすぎたカテゴリ',v:bad[0]?bad[0].k:'なし',c:bad[0]?'var(--bad)':'var(--good)',p:bad.slice(0,3).map(x=>`${x.k}：予算 ${Y(x.b)} に対して ${Y(x.av)}（${Y(-x.d)} 多い）`).join('\n')||'すべて予算内でした。'},
+    {h:'いちばん大きな支出',v:big?Y(big.amount):'—',p:big?`${md(dOf(big))} ${big.content}（${kindOf(big)}・${nm(whoOf(big))}）`:'—'},
+    {h:'AIのまとめ',ai:true,p:SAMPLE?'まとめを書いています…':'AIが使える環境で開くと、ここにまとめが出ます。'}];
+  const draw=()=>{if(i<S.length){const s=S[i];sheet(`<div class="shd"><h2>${ms(pm.end)}締めのふたり会議</h2>${X}</div><div class="slide"><div class="no">${i+1} / ${S.length+1}</div><h3>${esc(s.h)}</h3>${s.v!=null?`<div class="bigv n" style="color:${s.c||'var(--ink)'}">${esc(s.v)}</div>`:''}<p id="slP">${esc(s.p)}</p></div><div class="pg">${[...S,0].map((_,j)=>`<i class="${j===i?'on':''}"></i>`).join('')}</div><div class="two"><button class="btn g" id="mp" ${i?'':'disabled'}>戻る</button><button class="btn" id="mn">次へ</button></div>`);
+      if(s.ai&&!s.asked&&SAMPLE){s.asked=true;SAMPLE(`夫婦の家計の月次振り返り。日本語150字以内、温かく前向きに、数字はデータのものだけ。最後に来月ひとつだけ意識することを提案。\n${pm.start}〜${pm.end} 貯金:${Math.round(cs.saved)}円 日常:${cs.by.日常}円(予算${B}円) 特別:${cs.by.特別}円\nカテゴリ(予算/実績):${ov.map(x=>x.k+' '+x.b+'/'+x.av).join('、')}`,{modelTier:'default'}).then(r=>{s.p=((r&&r.text)||'').trim()||'—';sum5=s.p;const el=$('#slP');if(el&&i===S.length-1)el.textContent=s.p}).catch(()=>{s.p='AIに問い合わせできませんでした。'})}
+      $('#mp').onclick=()=>{i--;draw()};$('#mn').onclick=()=>{i++;draw()};return}
+    if(!adj)adj={...proposal()};const tot=Object.values(adj).reduce((a,b)=>a+b,0);
+    sheet(`<div class="shd"><h2>来月の予算を決める</h2>${X}</div><p class="lead" style="margin:0 0 8px">AIの案：実績から約5%減らしました（外食・コンビニ・趣味が中心）。${rough()?'データが少ないので目安です。':''}ふたりで ± を押して決めます。</p>
+      <div class="card">${ITEMS.map(it=>`<div class="adj"><span><b>${esc(it.k)}</b><small>前回 ${Y(cs.cat[it.k]||0)}</small></span><span class="step"><button data-k="${esc(it.k)}" data-d="-1000" aria-label="${esc(it.k)}を減らす">−</button><b class="n">${Y(adj[it.k])}</b><button data-k="${esc(it.k)}" data-d="1000" aria-label="${esc(it.k)}を増やす">＋</button></span></div>`).join('')}
+      <div class="adj" style="border:0"><b>合計</b><b class="n">${Y(tot)}</b></div><p class="lead" style="margin:0">使えるお金 ${Y(AVAIL())} − 予算 ＝ 毎月の貯金目標 <b class="n" style="color:var(--good)">${Y(AVAIL()-tot)}</b></p></div>
+      <div class="two" style="margin-top:12px"><button class="btn g" id="mb">戻る</button><button class="btn" id="mok">この予算で確定</button></div>`);
+    $('#sb').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{adj[b.dataset.k]=Math.max(0,adj[b.dataset.k]+(+b.dataset.d));const y=$('#sb').scrollTop;draw();$('#sb').scrollTop=y});
+    $('#mb').onclick=()=>{i=S.length-1;draw()};
+    $('#mok').onclick=async e=>{e.target.disabled=true;SET.plan={...adj};await saveSet();let moved=0;const gs=[...GOALS.values()].filter(g=>!g.done);
+      if(cs.saved>0&&gs.length){const need=gs.map(g=>Math.max(1,(g.target-(g.saved||0))/monthsTo(g.date))),T=need.reduce((a,b)=>a+b,0);for(let j=0;j<gs.length;j++){const add=Math.round(cs.saved*need[j]/T),saved=(+gs[j].saved||0)+add;moved+=add;await putC('goals',gs[j].id,{...gs[j],saved,done:saved>=gs[j].target},GOALS)}}
+      await putC('meetings',pm.end,{saved:Math.round(cs.saved),plan:SET.plan,at:new Date().toISOString(),toGoals:moved,summary:sum5},MEETS);close();refresh();toast(moved?`予算を確定。${Y(moved)}を目標へ`:'来月の予算を確定しました')}};
+  draw()}
 
 /* ================= LEDGER ================= */
-let LF={q:'',cat:'',who:''};
-function rowHTML(t){const w=whoOf(t),d=fromKey(dOf(t));const c=SPECIAL.has(t.category)?'#a78bfa':(w==='b'?'#ff9ec7':'#d4ff3a');
-  return`<button class="row" data-id="${esc(t.id)}"><span class="av" style="--c:${c}">${esc(String(t.content||'?').trim().charAt(0).toUpperCase())}</span><span><div class="nm">${t.reviewed===false?'<span class="dotw" title="未確認"></span>':''}${esc(t.content)}</div><div class="ds">${esc(t.category)} ・ ${esc(nm(w))} ・ ${esc(t.method)} ・ ${d.getMonth()+1}/${d.getDate()} ${esc(tOf(t))}</div></span><span class="am n${t.amount<0?' neg':''}">${esc(Y(t.amount))}</span></button>`}
+let LF={q:'',k:''};
+function rowHTML(t){const w=whoOf(t),k=kindOf(t);const c=w==='b'?'var(--wife)':'var(--ai)';
+  return`<button class="row" data-id="${esc(t.id)}"><span class="av" style="--c:${k==='日常'?c:KCOL[k]}">${esc(String(t.content||'?').trim().charAt(0).toUpperCase())}</span><span><div class="nm">${t.reviewed===false?'<span class="newdot"></span>':''}${esc(t.content)}</div><div class="ds">${esc(t.category)} ・ ${esc(nm(w))} ・ ${esc(t.method)} ・ ${esc(tOf(t))}</div></span><span class="am n">${Y(t.amount)}${k!=='日常'?`<small>${k}${k==='立替'?(t.settled?' 済':' 未'):''}</small>`:''}</span></button>`}
 function renderLedger(){let l=all();
-  $('#lw').innerHTML=[['','ふたり'],['a',nm('a')],['b',nm('b')]].map(([k,v])=>`<button class="chip${LF.who===k?' on':''}" data-w="${k}">${esc(v)}</button>`).join('');
-  const cats=[...new Set(l.map(t=>t.category))];$('#lc').innerHTML=`<button class="chip${!LF.cat?' on':''}" data-c="">すべて</button>`+cats.map(c=>`<button class="chip${LF.cat===c?' on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  if(LF.who)l=l.filter(t=>whoOf(t)===LF.who);if(LF.cat)l=l.filter(t=>t.category===LF.cat);const q=LF.q.trim().toUpperCase();if(q)l=l.filter(t=>(t.content+' '+t.category+' '+t.method).toUpperCase().includes(q));
+  $('#lk').innerHTML=[['','すべて'],...KINDS.map(k=>[k,k]),['a',nm('a')],['b',nm('b')]].map(([k,v])=>`<button class="chip${LF.k===k?' on':''}" data-k="${esc(k)}">${esc(v)}</button>`).join('');
+  if(LF.k==='a'||LF.k==='b')l=l.filter(t=>whoOf(t)===LF.k);else if(LF.k)l=l.filter(t=>kindOf(t)===LF.k);
+  const q=LF.q.trim().toUpperCase();if(q)l=l.filter(t=>(t.content+' '+t.category+' '+t.method).toUpperCase().includes(q));
   l.sort((a,b)=>a.date<b.date?1:-1);const dayT={};for(const t of l)dayT[dOf(t)]=(dayT[dOf(t)]||0)+(+t.amount||0);
-  const cardBy={};for(const x of all())if(CARD.has(x.method)){const c=cycleOf(dOf(x)).start;cardBy[c]=(cardBy[c]||0)+(+x.amount||0)}
-  let h='',cc=null,cd=null;for(const t of l.slice(0,400)){const k=dOf(t),c=cycleOf(k);
-    if(c.start!==cc){cc=c.start;cd=null;const live=c.end>=TODAY;const pay=cycleOf(addD(c.end,1)).start;h+=`<div class="cut"><span class="k${live?' live':''}">${live?'進行中':'ここまで'}</span><span>${ms(c.end)} 締め<small>${ms(c.start)}〜${ms(c.end)} の利用 ・ カード合計</small></span><b class="n">${esc(Y(cardBy[c.start]||0))}</b></div>`}
-    if(k!==cd){cd=k;h+=`<div class="dh"><span>${md(k)}</span><span class="n">${esc(Y(dayT[k]))}</span></div>`}h+=rowHTML(t)}
-  if(l.length>400)h+='<p class="empty">古い明細は検索で絞り込んでください</p>';
+  const card={};for(const x of all())if(CARD.has(x.method)){const c=cycleOf(dOf(x)).start;card[c]=(card[c]||0)+(+x.amount||0)}
+  let h='',cc=null,cd=null,open=false;const end=()=>{if(open){h+='</div>';open=false}};
+  for(const t of l.slice(0,400)){const k=dOf(t),c=cycleOf(k);
+    if(c.start!==cc){end();cc=c.start;cd=null;const live=c.end>=TODAY;h+=`<div class="cut"><span class="t${live?' live':''}">${live?'進行中':'ここまで'}</span><span>${ms(c.end)} 締め<small>${ms(c.start)}〜${ms(c.end)} ・ カード合計</small></span><b class="n">${Y(card[c.start]||0)}</b></div>`}
+    if(k!==cd){end();cd=k;h+=`<div class="dh"><span>${md(k)}</span><span class="n">${Y(dayT[k])}</span></div><div class="rows">`;open=true}h+=rowHTML(t)}
+  end();if(l.length>400)h+='<p class="empty">古い明細は検索で絞り込んでください</p>';
   $('#list').innerHTML=h||'<p class="empty">該当する明細はありません</p>'}
 $('#lq').addEventListener('input',e=>{LF.q=e.target.value;renderLedger()});
-$('#lw').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){LF.who=b.dataset.w;renderLedger()}});
-$('#lc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){LF.cat=b.dataset.c;renderLedger()}});
+$('#lk').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){LF.k=b.dataset.k;renderLedger()}});
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)openTx(b.dataset.id)});
-function openTx(id){const t=TX.get(id);if(!t)return;
-  sheet(`<div class="sh"><h2>${esc(t.content)}</h2>${X}</div><div class="n" style="font:800 36px var(--num)">${esc(Y(t.amount))}</div><p class="lead" style="margin:2px 0 0">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</p>
-  <p class="lbl" style="margin:14px 0 6px">カテゴリ</p><div class="catg" id="cg">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===t.category?'on':''}">${esc(c)}</button>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="rl" checked>「${esc(t.content)}」は今後もこのカテゴリにする</label>
-  <div class="fld"><label for="sa">自分たちの負担額（割り勘・立替のとき）</label><input id="sa" type="number" inputmode="numeric" value="${+t.amount}"></div>
+function openTx(id){const t=TX.get(id);if(!t)return;let kind=kindOf(t),cat=t.category;
+  sheet(`<div class="shd"><h2>${esc(t.content)}</h2>${X}</div><div class="n" style="font:700 36px var(--num)">${Y(t.amount)}</div><p class="lead" style="margin:2px 0 14px">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</p>
+  <div class="fld"><span>区分</span></div><div class="seg" id="tk2" style="margin-top:-8px">${KINDS.map(k=>`<button class="${k===kind?'on':''}" data-k="${k}">${k}</button>`).join('')}</div>
+  <label class="chk" id="stl" ${kind==='立替'?'':'hidden'}><input type="checkbox" id="st" ${t.settled?'checked':''}>精算済み（お金が戻った）</label>
+  <div class="fld"><span>カテゴリ</span></div><div class="catg" id="cg" style="margin-top:-8px">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}</button>`).join('')}</div>
+  <label class="chk"><input type="checkbox" id="rl" checked>「${esc(t.content)}」は次からもこの区分・カテゴリにする</label>
+  <div class="fld"><label for="sa">自分たちの負担額（割り勘のとき）</label><input id="sa" type="number" inputmode="numeric" value="${+t.amount}"></div>
   <div class="two"><button class="btn" id="sv">保存</button><button class="btn g" id="dl">削除</button></div>`);
-  let cat=t.category;$('#cg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;[...$('#cg').children].forEach(x=>x.classList.toggle('on',x===b))};
-  $('#sv').onclick=async()=>{const amt=Math.round(+$('#sa').value||0),upd={category:cat,reviewed:true};if(amt!==+t.amount){upd.amount=amt;if(t.gross==null)upd.gross=+t.amount}
-    if($('#rl').checked&&cat!==t.category){SET.rules={...(SET.rules||{}),[norm(t.content)]:cat};saveSet();let n=0;for(const x of [...TX.values()])if(norm(x.content)===norm(t.content)&&x.id!==id&&x.category!==cat){await put(x.id,{...x,category:cat});n++}if(n)toast(`同じお店の${n}件も変更しました`)}
+  $('#tk2').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;[...$('#tk2').children].forEach(x=>x.classList.toggle('on',x===b));$('#stl').hidden=kind!=='立替'};
+  $('#cg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;[...$('#cg').children].forEach(x=>x.classList.toggle('on',x===b))};
+  $('#sv').onclick=async()=>{const amt=Math.round(+$('#sa').value||0),upd={category:cat,kind,reviewed:true,settled:kind==='立替'?$('#st').checked:false};if(amt!==+t.amount){upd.amount=amt;if(t.gross==null)upd.gross=+t.amount}
+    if($('#rl').checked){const k=norm(t.content);if(cat!==t.category)SET.rules={...(SET.rules||{}),[k]:cat};if(kind!==kindOf(t))SET.kindRules={...(SET.kindRules||{}),[k]:kind};if(cat!==t.category||kind!==kindOf(t)){saveSet();if(cat!==t.category){let n=0;for(const x of [...TX.values()])if(norm(x.content)===k&&x.id!==id&&x.category!==cat){await put(x.id,{...x,category:cat});n++}if(n)toast(`同じお店の${n}件も変更しました`)}}}
     await put(id,{...t,...upd});close();refresh()};
   let arm=false;$('#dl').onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}await del(id);close();refresh();toast('削除しました')}}
-$('#fab').addEventListener('click',()=>{const me=localStorage.getItem('fk.me')||'a';sheet(`<div class="sh"><h2>手入力で記録</h2>${X}</div>
-  <div class="tog" id="nw" style="margin-bottom:12px"><button data-w="a" class="${me==='a'?'on':''}">${esc(nm('a'))}</button><button data-w="b" class="${me==='b'?'on':''}">${esc(nm('b'))}</button></div>
-  <div class="fld"><label for="na">金額</label><input id="na" type="number" inputmode="numeric" placeholder="0" style="font:800 28px var(--num);height:60px"></div>
-  <div class="fld"><label for="nc">内容・お店</label><input id="nc" type="text" maxlength="40" placeholder="例：八百屋"></div>
+$('#fab').onclick=()=>{let me='a';try{me=localStorage.getItem('fk.me')||'a'}catch(e){}let who=me,kind='日常';
+  sheet(`<div class="shd"><h2>手入力で記録</h2>${X}</div>
+  <div class="seg" id="nw">${['a','b'].map(w=>`<button data-w="${w}" class="${w===me?'on':''}">${esc(nm(w))}</button>`).join('')}</div>
+  <div class="fld"><label for="na">金額</label><input id="na" type="number" inputmode="numeric" placeholder="0" style="font:700 28px var(--num);height:60px"></div>
+  <div class="fld"><label for="nc">内容・お店</label><input id="nc" maxlength="40" placeholder="例：八百屋"></div>
+  <div class="seg" id="nkd">${KINDS.map(k=>`<button data-k="${k}" class="${k===kind?'on':''}">${k}</button>`).join('')}</div>
   <div class="two"><div class="fld"><label for="nmt">支払い方法</label><select id="nmt">${['現金','PayPay','SMBC','家族','SBIデビット','ETC','その他'].map(m=>`<option>${m}</option>`).join('')}</select></div><div class="fld"><label for="nd">日付</label><input id="nd" type="date" value="${TODAY}"></div></div>
   <div class="fld"><label for="nk">カテゴリ</label><select id="nk">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
-  <button class="btn full" id="ns">記録する</button>`);
-  let who=me;$('#nw').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;localStorage.setItem('fk.me',who);[...$('#nw').children].forEach(x=>x.classList.toggle('on',x===b))};
+  <button class="btn" id="ns">記録する</button>`);
+  $('#nw').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;try{localStorage.setItem('fk.me',who)}catch(er){}[...$('#nw').children].forEach(x=>x.classList.toggle('on',x===b))};
+  $('#nkd').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;[...$('#nkd').children].forEach(x=>x.classList.toggle('on',x===b))};
   $('#nc').addEventListener('change',e=>{$('#nk').value=guessCat(e.target.value)});
   $('#ns').onclick=async()=>{const a=Math.round(+$('#na').value);if(!(a>0)){toast('金額を入れてください');return}const d=$('#nd').value||TODAY,c=$('#nc').value.trim()||$('#nk').value,now=new Date();
-    await put('m-'+Date.now().toString(36),{date:`${d}T${pad(now.getHours())}:${pad(now.getMinutes())}:00+09:00`,amount:a,content:c,category:$('#nk').value,method:$('#nmt').value,manual:true,source:'manual',by:who,reviewed:true});close();refresh();toast(`${c} ${Y(a)} を記録しました`)};
-  setTimeout(()=>$('#na').focus(),80)});
+    await put('m-'+Date.now().toString(36),{date:`${d}T${pad(now.getHours())}:${pad(now.getMinutes())}:00+09:00`,amount:a,content:c,category:$('#nk').value,kind,method:$('#nmt').value,manual:true,source:'manual',by:who,reviewed:true});close();refresh();toast(`${c} ${Y(a)} を記録しました`)};
+  setTimeout(()=>$('#na').focus(),80)};
 
-/* ================= Gmail sync (in the page, for whoever has Gmail connected) ================= */
+/* ================= Gmail sync ================= */
 const PARSE=[
   {from:'statement@vpass.ne.jp',test:s=>/ご利用のお知らせ/.test(s)&&!/明細/.test(s),parse(m){const b=m.plaintextBody||m.body||'';const out=[];const re=/◇利用日：(\d{4})\/(\d{2})\/(\d{2})(?:\s+(\d{2}):(\d{2}))?\s*\n◇利用先：([^\n]+)\n◇利用取引：([^\n]+)\n◇利用金額：([\d,，]+)円/g;let x;const fam=/会員/.test(b.trim().split('\n')[0]||'');
     while((x=re.exec(b))){let amt=+x[8].replace(/[,，]/g,'');if(/取消/.test(x[7]))amt=-amt;out.push({date:`${x[1]}-${x[2]}-${x[3]}T${x[4]||'12'}:${x[5]||'00'}:00+09:00`,amount:amt,content:x[6].trim(),method:fam?'家族':'SMBC'})}return out}},
@@ -673,57 +633,55 @@ async function sync(manual){if(syncing)return;if(!MCP){if(manual)toast(`自動�
       for(const m of (r&&r.messages)||[]){if(TX.has(m.id)||TX.has(m.id+'-0'))continue;const P=PARSE.find(p=>String(m.sender||m.from||'').includes(p.from)&&p.test(m.subject||''));if(!P)continue;const items=P.parse(m);
         for(let i=0;i<items.length;i++){const id=items.length>1?m.id+'-'+i:m.id;if(TX.has(id))continue;await put(id,{...items[i],category:guessCat(items[i].content),manual:false,source:'gmail',reviewed:false});added++}}}
     const newest=all().filter(t=>!t.manual).map(t=>t.date).sort().pop();SYNC={...SYNC,at:new Date().toISOString(),newest,added,by:'page'};await saveDoc('meta','sync',SYNC);
-    if(manual||added)toast(added?`${added}件の新しい明細`:'新しい明細はありません');banner('')}
-  catch(e){const c=e&&e.code;if(manual)banner(c==='server_not_connected'?'Gmailがつながっていません。claude.ai の設定 → コネクタ で Gmail を接続してください（取り込みは定期実行でも行われます）。':c==='needs_reauth'?'Gmailの再接続が必要です。claude.ai の設定 → コネクタ から再接続してください。':c==='approval_required'||c==='not_in_manifest'?'Gmailの読み取りが許可されていません。もう一度押して許可してください。':'Gmailから取り込めませんでした。少し待ってもう一度押してください。')}
+    if(manual||added)toast(added?`${added}件の新しい明細`:'新しい明細はありません');err('')}
+  catch(e){const c=e&&e.code;if(manual)err(c==='server_not_connected'?'Gmailがつながっていません。claude.ai の設定 → コネクタ で Gmail を接続してください（定期の自動取り込みも行われます）。':c==='needs_reauth'?'Gmailの再接続が必要です。claude.ai の設定 → コネクタ から再接続してください。':c==='approval_required'||c==='not_in_manifest'?'Gmailの読み取りが許可されていません。もう一度押して許可してください。':'Gmailから取り込めませんでした。少し待ってもう一度押してください。')}
   syncing=false;$('#sync').classList.remove('busy');updSync();refresh()}
 function agoText(){const a=SYNC.at?Date.parse(SYNC.at):0;if(!a)return'未取込';const m=(Date.now()-a)/6e4;return m<60?Math.max(1,Math.round(m))+'分前':m<1440?Math.round(m/60)+'時間前':Math.round(m/1440)+'日前'}
 function updSync(){const a=SYNC.at?Date.parse(SYNC.at):0;$('#sync').classList.toggle('stale',Date.now()-a>6*36e5);$('#syncl').textContent=agoText()}
-$('#sync').addEventListener('click',()=>sync(true));
-setInterval(()=>{updSync();const t=jstToday();if(t!==TODAY)refresh()},60000);
+$('#sync').onclick=()=>sync(true);
+setInterval(()=>{updSync();if(jstToday()!==TODAY)refresh()},60000);
 
 /* ================= storage ================= */
-const invalidate=()=>{planCache=null;bpCache.clear();subsCache=null};
 async function put(id,doc){const d={...doc};delete d.id;TX.set(id,{...d,id});invalidate();if(DB){try{await DB.collection('tx').doc(id).set(d)}catch(e){toast('保存できませんでした（書き込み権限を確認してください）')}}else saveLocal()}
 async function del(id){TX.delete(id);invalidate();if(DB){try{await DB.collection('tx').doc(id).delete()}catch(e){}}else saveLocal()}
-async function putC(col,id,doc,map){const d={...doc};delete d.id;map.set(id,{...d,id});if(DB){try{await DB.collection(col).doc(id).set(d)}catch(e){toast('保存できませんでした')}}else saveLocal()}
-async function delC(col,id,map){map.delete(id);if(DB){try{await DB.collection(col).doc(id).delete()}catch(e){}}else saveLocal()}
+async function putC(col,id,doc,map){const d={...doc};delete d.id;map.set(id,{...d,id});invalidate();if(DB){try{await DB.collection(col).doc(id).set(d)}catch(e){toast('保存できませんでした')}}else saveLocal()}
+async function delC(col,id,map){map.delete(id);invalidate();if(DB){try{await DB.collection(col).doc(id).delete()}catch(e){}}else saveLocal()}
 async function saveDoc(col,id,d){if(DB){try{await DB.collection(col).doc(id).set(d)}catch(e){}}}
 async function saveSet(){invalidate();if(DB){try{await DB.collection('meta').doc('settings').set(SET)}catch(e){toast('設定を保存できませんでした')}}else saveLocal()}
 function saveLocal(){try{localStorage.setItem('fk.local',JSON.stringify({tx:[...TX.values()],goals:[...GOALS.values()],events:[...EVENTS.values()],meets:[...MEETS.entries()],set:SET}))}catch(e){}}
-$('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="sh"><h2>設定</h2>${X}</div>
+$('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2>設定</h2>${X}</div>
   <div class="two"><div class="fld"><label for="n1">呼び名（本人カード）</label><input id="n1" maxlength="6" value="${esc(n.a)}"></div><div class="fld"><label for="n2">呼び名（家族カード）</label><input id="n2" maxlength="6" value="${esc(n.b)}"></div></div>
   <div class="two"><div class="fld"><label for="f1">手取り（月）</label><input id="f1" type="number" inputmode="numeric" value="${esc(SET.income)}"></div><div class="fld"><label for="f2">固定費（月）</label><input id="f2" type="number" inputmode="numeric" value="${esc(SET.fixed)}"></div></div>
   <div class="two"><div class="fld"><label for="f3">NISA（月）</label><input id="f3" type="number" inputmode="numeric" value="${esc(SET.nisa)}"></div><div class="fld"><label for="f4">お小遣い（月）</label><input id="f4" type="number" inputmode="numeric" value="${esc(SET.pocket)}"></div></div>
-  <p class="lead" style="margin:0 0 12px">使えるお金 ＝ 手取り − 固定費 − NISA − お小遣い − 年1回の出費の積立（月${esc(Y(annualMonthly()))}） ＝ <b class="n">${esc(Y(available()))}</b>。毎月${SET.cycleStart}日〜翌月${SET.cycleStart-1}日の利用分が1区切りです。</p>
-  <button class="btn full" id="fsv">保存</button>
-  <p class="lead" style="margin:14px 0 0">自動取り込み：毎日 7・11・15・19・23時ごろ ・ 最終 ${esc(agoText())}</p>`);
+  <p class="lead" style="margin:0 0 14px">使えるお金 ＝ 手取り − 固定費 − NISA − お小遣い ＝ <b class="n">${Y(AVAIL())}</b>。毎月11日〜翌月10日の利用分が1区切り。日常の予算は ${Y(budget())}${rough()?'（目安）':''}、ふたり会議で決め直します。</p>
+  <button class="btn" id="fsv">保存</button><p class="lead" style="margin:14px 0 0">自動取り込み：毎日 7・11・15・19・23時ごろ ・ 最終 ${esc(agoText())}</p>`);
   $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};['income','fixed','nisa','pocket'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});saveSet();close();refresh();toast('保存しました')}};
 
 /* ================= router ================= */
-let cv='';const VIEWS=['home','goals','meet','ledger'];
-function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.setAttribute('aria-current',a.dataset.v===v?'page':'false')});$('#fab').hidden=v!=='ledger';if(v!=='home')NET.zoomOut();render();if(ch)scrollTo({top:0});if(v==='home')NET.kick()}
-function render(){if(!ready)return;$('#whoA').textContent=nm('a').charAt(0);$('#whoB').textContent=nm('b').charAt(0);ST=state();if(cv==='home')renderHome();if(cv==='goals')renderGoals();if(cv==='meet')renderMeet();if(cv==='ledger')renderLedger();$('#meetBadge').hidden=!pendingMeeting()}
+let cv='';const VIEWS=['home','wallet','look','ledger'];
+function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='ledger';render();if(ch)scrollTo({top:0})}
+function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look')renderLook();if(cv==='ledger')renderLedger();$('#lookBd').hidden=!pendingMeeting()}
 let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render()},40)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ================= boot ================= */
-try{const Lc=JSON.parse(localStorage.getItem('fk.local')||'null');if(Lc){(Lc.tx||[]).forEach(t=>TX.set(t.id,t));(Lc.goals||[]).forEach(g=>GOALS.set(g.id,g));(Lc.events||[]).forEach(e=>EVENTS.set(e.id,e));(Lc.meets||[]).forEach(([k,v])=>MEETS.set(k,v));Object.assign(SET,Lc.set||{})}}catch(e){}
+try{const L=JSON.parse(localStorage.getItem('fk.local')||'null');if(L){(L.tx||[]).forEach(t=>TX.set(t.id,t));(L.goals||[]).forEach(g=>GOALS.set(g.id,g));(L.events||[]).forEach(e=>EVENTS.set(e.id,e));(L.meets||[]).forEach(([k,v])=>MEETS.set(k,v));Object.assign(SET,L.set||{})}}catch(e){}
 learn();ready=true;show(location.hash.slice(1)||'home');updSync();
 let autoDone=false;const C=window.claude;
 if(C&&typeof C.use==='function'){
-  C.use('db').then(db=>{if(!db)return;DB=db;const lt=setTimeout(()=>banner('データの読み込みに時間がかかっています…'),10000);
+  C.use('db').then(db=>{if(!db)return;DB=db;const lt=setTimeout(()=>err('データの読み込みに時間がかかっています…'),10000);
     const mapSnap=(s,map)=>{map.clear();for(const d of s.docs)map.set(d.id,{...d.data(),id:d.id})};
-    db.collection('tx').onSnapshot(s=>{clearTimeout(lt);banner('');mapSnap(s,TX);refresh();
-      if(!autoDone){autoDone=true;setTimeout(()=>{const a=SYNC.at?Date.parse(SYNC.at):0;if(Date.now()-a>60*6e4)sync(false)},2500)}},()=>{clearTimeout(lt);banner('データを読み込めませんでした。共有の権限を確認してください。')});
+    db.collection('tx').onSnapshot(s=>{clearTimeout(lt);err('');mapSnap(s,TX);refresh();
+      if(!autoDone){autoDone=true;setTimeout(()=>{const a=SYNC.at?Date.parse(SYNC.at):0;if(Date.now()-a>60*6e4)sync(false)},2500)}},()=>{clearTimeout(lt);err('データを読み込めませんでした。共有の権限を確認してください。')});
     db.collection('goals').onSnapshot(s=>{mapSnap(s,GOALS);refresh()},()=>{});
     db.collection('events').onSnapshot(s=>{mapSnap(s,EVENTS);refresh()},()=>{});
     db.collection('meetings').onSnapshot(s=>{mapSnap(s,MEETS);refresh()},()=>{});
     db.collection('meta').doc('settings').onSnapshot(s=>{if(s.exists){SET=Object.assign(clone(DEF),s.data());refresh()}},()=>{});
     db.collection('meta').doc('sync').onSnapshot(s=>{if(s.exists){SYNC={...s.data()};updSync()}},()=>{});
-    db.collection('meta').doc('murmurs').onSnapshot(s=>{if(s.exists){MUR={...s.data()};if(cv==='home'&&ST)buildMurmurs()}},()=>{});
+    db.collection('meta').doc('murmurs').onSnapshot(s=>{if(s.exists){MUR={...s.data()};if(cv==='look')renderLook()}},()=>{});
   }).catch(()=>{});
   C.use('mcp').then(m=>{MCP=m}).catch(()=>{});
-  C.use('sample').then(s=>{SAMPLE=s}).catch(()=>{});
+  C.use('sample').then(s=>{SAMPLE=s;if(cv==='look')renderLook()}).catch(()=>{});
 }
 }
 </script>
