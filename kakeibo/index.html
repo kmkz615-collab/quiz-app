@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>家計速報</title>
-<meta name="claude:search" content="家計速報は、Gmailのカード利用通知を取り込み、毎月11日から翌10日までの利用分をメーターで見せるスマホ向け家計アプリです。先月の自分やベストの月の自分と支出ペースをレースで競い、実況が抜いた・抜かれたを伝えます。時間帯の支出指紋、店ごとの物価上昇、明日の支出予報、労働時間換算、AIへの質問もあります。">
+<meta name="claude:search" content="家計速報は、Gmailのカード利用通知を取り込み、毎月11日から翌10日までの利用分をメーターで見せるスマホ向け家計アプリです。カテゴリ予算を曜日の使い方と固定費の支払日に合わせて日割りした予算ペースメーカーとレースし、実況が抜いた・抜かれたを伝えます。時間帯の支出指紋、店ごとの物価上昇、明日の支出予報、労働時間換算、AIへの質問もあります。">
 <meta name="theme-color" content="#0b0b0d">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
 <style>
 /* VOICE play: a money app you open because it's fun — a race against yourself, a meter that fills toward the 10th
-   IDEA you vs. the ghost of last month: every yen is position in a race; the 10th is the finish line
+   IDEA you vs. a planned budget pacemaker: every yen is position in a race; the 10th is the finish line
    PICTURE the ring meter filling toward 1/10, and the race track with runner dots and live commentary
    COLOUR near-black #0b0b0d, card #151518, lime #d4ff3a for "you", ghost white, blue #5b8cff for best-month ghost, coral #ff5a4e for over
    TYPE Inter Tight 800 for every figure + Noto Sans JP for words
@@ -191,6 +191,18 @@ button{cursor:pointer}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .banner{border-radius:16px;background:color-mix(in srgb,var(--coral) 14%,var(--card));padding:12px 14px;font-size:13px;margin-top:8px}
 .empty{color:var(--mute);padding:28px 0;text-align:center;font-size:14px;list-style:none}
+.cr{padding:10px 0;border-bottom:1px solid var(--line)}.cr:last-child{border-bottom:0}
+.crh{display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.crh b{font:800 14px var(--num)}.crh b.ok{color:var(--limeTxt)}.crh b.ng{color:var(--coral)}
+.trk{position:relative;height:10px;border-radius:99px;background:var(--card2);margin:7px 0 5px}
+.trk i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--lime)}.trk i.ng{background:var(--coral)}
+.trk u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
+.crf{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.planl{display:grid;gap:8px}
+.pl{display:grid;grid-template-columns:minmax(0,1fr) 9em;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.pl small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.pl input{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font:700 16px var(--num);text-align:right;width:100%}
+.pl.tot{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.pl.tot b{text-align:right;font-size:20px}
 @media(min-width:1000px){.app{max-width:1000px}.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -235,11 +247,13 @@ button{cursor:pointer}
         <div class="card" style="padding:14px 12px 16px">
           <div class="race"><svg id="raceSvg"></svg></div>
           <div class="lanes" id="lanes"></div>
-          <div style="display:flex;gap:8px;margin-top:14px"><button class="replay" id="replay">▶ リプレイ</button></div>
+          <div style="display:flex;gap:8px;margin-top:14px"><button class="replay" id="replay">▶ リプレイ</button><button class="replay" id="planB">予算の計画を編集</button></div>
         </div>
       </div>
       <div>
         <div class="ai"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:14px">AI実況</b><span class="lbl">Claudeがこのレースを解説</span></div><p id="aiTxt">ボタンを押すと、今回のレース展開をClaudeが実況します。</p><button class="btn" style="margin-top:12px;height:40px" id="aiGo">実況する</button></div>
+        <div class="sec"><h2>カテゴリ別レース</h2></div>
+        <div class="card"><p class="sub" style="margin:0 0 4px">バー＝使った額、縦線＝今日時点の計画ペース。線より手前ならリード。</p><div id="catRace"></div></div>
         <div class="sec"><h2>実況ログ</h2></div>
         <div class="card"><ol class="cmt" id="cmt"></ol></div>
       </div>
@@ -403,19 +417,36 @@ $('#cPrev').onclick=()=>{const cs=cycles(),i=cs.findIndex(c=>c.start===viewCyc);
 $('#cNext').onclick=()=>{const cs=cycles(),i=cs.findIndex(c=>c.start===viewCyc);if(i<cs.length-1){viewCyc=cs[i+1].start;renderHome()}};
 {let x0=null;const w=$('#ringw');w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});w.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50)(dx>0?$('#cPrev'):$('#cNext')).click();x0=null})}
 
+const PLAN_DEF=[{k:'食費',cats:['食費','外食','コンビニ'],b:95000},{k:'日用品',cats:['日用品'],b:34000},{k:'自動車',cats:['自動車'],b:32000},{k:'趣味・娯楽',cats:['趣味・娯楽'],b:19000},{k:'衣服・美容',cats:['衣服・美容'],b:17000},{k:'交通費',cats:['交通費'],b:17000},{k:'健康・医療',cats:['健康・医療'],b:5000},{k:'教養・教育',cats:['教養・教育'],b:1000},{k:'その他・未分類',cats:['その他・未分類'],b:74000}];
+const planItems=()=>PLAN_DEF.map(p=>({...p,b:SET.plan&&SET.plan[p.k]!=null?+SET.plan[p.k]:p.b}));
+const planOf=cat=>planItems().find(p=>p.cats.includes(cat));
+/* the pacemaker: each category budget spread over the days the way YOU actually spend in it (weekday pattern), with fixed payments placed on their day */
+function buildPlan(c){
+  const pf=pastFull().slice(-3),items=planItems(),subs=detectSubs(),daily=new Array(c.days).fill(0),byItem={};
+  for(const it of items){
+    const w=[0,0,0,0,0,0,0],cnt=[0,0,0,0,0,0,0];
+    for(const p of pf)for(let i=0;i<p.days;i++)cnt[fromKey(addD(p.start,i)).getDay()]++;
+    for(const t of all())if(it.cats.includes(t.category)&&t.amount>0&&pf.some(p=>inR(t,p.start,p.end)))w[fromKey(dOf(t)).getDay()]+=+t.amount;
+    const tot=w.reduce((a,b)=>a+b,0),base=[1.6,1,1,1,1,1,1.6];
+    const wt=w.map((v,d)=>{const h=cnt[d]&&tot?v/cnt[d]/(tot/cnt.reduce((a,b)=>a+b,0)):base[d];return .6*h+.4*base[d]});
+    const fixed=subs.filter(s=>it.cats.includes(s.cat));let rest=it.b-fixed.reduce((a,s)=>a+s.avg,0);if(rest<0)rest=0;
+    const arr=new Array(c.days).fill(0);
+    for(const s of fixed){let idx=0;for(let i=0;i<c.days;i++)if(fromKey(addD(c.start,i)).getDate()===s.dom){idx=i;break}arr[idx]+=s.avg}
+    const ws=[];for(let i=0;i<c.days;i++)ws.push(wt[fromKey(addD(c.start,i)).getDay()]);const S=ws.reduce((a,b)=>a+b,0)||1;
+    for(let i=0;i<c.days;i++){arr[i]+=rest*ws[i]/S;daily[i]+=arr[i]}
+    byItem[it.k]=arr}
+  const cum=[];let a=0;for(const v of daily){a+=v;cum.push(a)}
+  return{cum,byItem,total:items.reduce((s,x)=>s+x.b,0),items}}
 function raceData(){
-  const c=cycleOf(TODAY),el=dnum(TODAY)-dnum(c.start)+1,pf=pastFull();
-  const me=cumulative(c,el,living),last=pf[pf.length-1],ghost=last?cumulative(last,last.days,living):null;
-  let best=null;for(const p of pf){const v=cumulative(p,p.days,living);if(!best||v[v.length-1]<best.pts[best.pts.length-1])best={p,pts:v}}
-  return{c,el,me,last,ghost,best}}
+  const c=cycleOf(TODAY),el=dnum(TODAY)-dnum(c.start)+1,me=cumulative(c,el,living),plan=buildPlan(c);
+  const a=me[el-1]||0,p=plan.cum[el-1]||0,restPlan=plan.total-p,ratio=p>0?Math.min(1.6,Math.max(.6,a/p)):1,land=a+restPlan*(el<4?1:ratio);
+  return{c,el,me,plan,a,p,lead:p-a,land}}
 function renderGhost(){
-  const g=$('#ghost'),{el,me,ghost}=raceData();
-  if(!ghost){g.hidden=true;return}g.hidden=false;
-  const a=me[el-1]||0,b=ghost[Math.min(el,ghost.length)-1]||0,lead=b-a;
+  const g=$('#ghost'),{el,me,plan,a,p,lead,land}=raceData();g.hidden=false;
   g.classList.toggle('behind',lead<0);
-  const span=Math.max(el+4,10),gp=ghost.slice(0,span),mx=Math.max(1,...me,...gp),n=span-1;
+  const span=Math.max(el+4,10),gp=plan.cum.slice(0,span),mx=Math.max(1,...me,...gp),n=span-1;
   const P=arr=>arr.map((v,i)=>(i?'L':'M')+(i/n*200).toFixed(1)+','+(96-v/mx*88).toFixed(1)).join('');
-  g.innerHTML=`<span class="go">レースを見る →</span><span class="lbl">${lead>=0?'先月の自分にリード中':'先月の自分に負けている'}</span><div class="gap n">${lead>=0?'+':'−'}¥${Math.abs(Math.round(lead)).toLocaleString('ja-JP')}</div><p>${el}日目の生活費 ${Y(a)}<br>先月の同じ日は ${Y(b)}</p><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="${P(gp)}" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${P(me)}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+  g.innerHTML=`<span class="go">レースを見る →</span><span class="lbl">${lead>=0?'予算ペースにリード中':'予算ペースより使いすぎ'}</span><div class="gap n">${lead>=0?'+':'−'}¥${Math.abs(Math.round(lead)).toLocaleString('ja-JP')}</div><p>計画 ${Y(p)} ／ 実際 ${Y(a)}<br>着地見込み ${Y(land)}</p><svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="${P(gp)}" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/><path d="${P(me)}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
   g.onclick=()=>location.hash='race'}
 function rowHTML(t,unit){const g=grpOf(t.category),d=fromKey(dOf(t)),amt=unit==='time'?toTime(+t.amount):Y(t.amount);
   return`<button class="row" data-id="${esc(t.id)}"><span class="av" style="--c:${g.c}">${esc(initial(t.content))}</span><span><div class="nm">${esc(t.content)}</div><div class="ds">${esc(t.category)} ・ ${esc(t.method)} ・ ${d.getMonth()+1}/${d.getDate()} ${esc(String(t.date).slice(11,16))}</div></span><span class="am n${t.amount<0?' neg':''}">${esc(amt)}<small>${esc(unit==='time'?Y(t.amount):toTime(+t.amount))}</small></span></button>`}
@@ -424,43 +455,54 @@ function renderFeed(){const l=all().sort((a,b)=>a.date<b.date?1:-1).slice(0,6);$
 /* ============ RACE ============ */
 let raceAnim=null;
 function renderRace(animate){
-  const {c,el,me,last,ghost,best}=raceData(),svg=$('#raceSvg'),W=svg.clientWidth||340,H=svg.clientHeight||330,a=me[el-1]||0;
+  const {c,el,me,plan,a,p,lead,land}=raceData(),svg=$('#raceSvg'),W=svg.clientWidth||340,H=svg.clientHeight||330;
   $('#raceK').textContent=`${ms(c.end)} 締め分のレース ・ ${el}日目 / ${c.days}日`;
-  if(!ghost){$('#raceH').textContent='対戦相手はまだいません';$('#raceS').textContent='1区切り分の明細がたまると、先月の自分とのレースが始まります。';svg.innerHTML='';$('#lanes').innerHTML='';$('#cmt').innerHTML='';return}
-  const b=ghost[Math.min(el,ghost.length)-1]||0,lead=b-a;
-  $('#raceH').textContent=lead>=0?`先月の自分を ${Y(lead)} リード`:`先月の自分に ${Y(-lead)} 差をつけられている`;
-  $('#raceS').textContent='生活費の累計で勝負（旅行・税などの特別費は除く）。少ないほうが前。';
-  const runners=[{n:'今の自分',c:'var(--lime)',pts:me,w:4},{n:`先月の自分（${ms(last.end)}締め）`,c:'var(--ghost)',pts:ghost,w:2,dash:'5 5'}];
-  if(best&&best.p.start!==last.start)runners.push({n:`ベストの自分（${ms(best.p.end)}締め）`,c:'var(--blue)',pts:best.pts,w:2,dash:'2 4'});
-  const mx=Math.max(1e5,...runners.map(r=>r.pts[Math.min(r.pts.length,c.days)-1]||0))*1.08;
+  $('#raceH').textContent=lead>=0?`予算ペースを ${Y(lead)} リード`:`予算ペースより ${Y(-lead)} 使いすぎ`;
+  $('#raceS').textContent=`このままなら着地 ${Y(land)}（計画 ${Y(plan.total)}、${land<=plan.total?Y(plan.total-land)+' 残せる':Y(land-plan.total)+' オーバー'}）。生活費で勝負、旅行・税などの特別費は除く。`;
+  const proj=[];if(el<c.days){const r=land-a,pr=plan.total-p;for(let i=el-1;i<c.days;i++){const f=pr>0?(plan.cum[i]-p)/pr:0;proj.push([i,a+r*f])}}
+  const mx=Math.max(plan.total,land,...me)*1.08;
   const ml=6,mr=8,mt=28,mb=22,Xp=i=>ml+i/(c.days-1)*(W-ml-mr),Yp=v=>mt+(1-v/mx)*(H-mt-mb);
   const draw=prog=>{const upto=Math.max(1,Math.round(prog*c.days));let s='';
     for(let v=5e4;v<mx;v+=5e4)s+=`<line x1="${ml}" x2="${W-mr}" y1="${Yp(v)}" y2="${Yp(v)}" stroke="var(--line)" stroke-dasharray="2 6"/><text x="${ml}" y="${Yp(v)-5}">${MAN(v)}</text>`;
     s+=`<line x1="${Xp(c.days-1)}" x2="${Xp(c.days-1)}" y1="${mt-10}" y2="${H-mb}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="3 3"/><text x="${Xp(c.days-1)}" y="${mt-16}" text-anchor="end" style="fill:var(--ink);font-weight:800">GOAL ${ms(c.end)}</text>`;
     s+=`<line x1="${Xp(el-1)}" x2="${Xp(el-1)}" y1="${mt}" y2="${H-mb}" stroke="var(--lime)" stroke-opacity=".4"/><text x="${Math.max(ml+14,Xp(el-1))}" y="${H-6}" text-anchor="middle" style="fill:var(--limeTxt);font-weight:800">今日</text><text x="${W-mr}" y="${H-6}" text-anchor="end">${ms(c.end)}</text>`;
-    for(const r of runners.slice().reverse()){const n=Math.min(upto,r.pts.length);if(!n)continue;const d=r.pts.slice(0,n).map((v,i)=>(i?'L':'M')+Xp(i).toFixed(1)+','+Yp(v).toFixed(1)).join('');
-      s+=`<path d="${d}" fill="none" stroke="${r.c}" stroke-width="${r.w}" ${r.dash?`stroke-dasharray="${r.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/><circle cx="${Xp(n-1)}" cy="${Yp(r.pts[n-1])}" r="${r.w>2?8:6}" fill="${r.c}" stroke="var(--card)" stroke-width="3"/>`}
+    const pn=Math.min(upto,c.days),pd=plan.cum.slice(0,pn).map((v,i)=>(i?'L':'M')+Xp(i).toFixed(1)+','+Yp(v).toFixed(1)).join('');
+    s+=`<path d="${pd}" fill="none" stroke="var(--ghost)" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round"/><circle cx="${Xp(pn-1)}" cy="${Yp(plan.cum[pn-1])}" r="6" fill="var(--ghost)" stroke="var(--card)" stroke-width="3"/>`;
+    if(prog>=1&&proj.length>1)s+=`<path d="${proj.map(([i,v],j)=>(j?'L':'M')+Xp(i).toFixed(1)+','+Yp(v).toFixed(1)).join('')}" fill="none" stroke="var(--lime)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/><text x="${Xp(c.days-1)-6}" y="${Yp(land)+(land>plan.total?-8:16)}" text-anchor="end" style="fill:var(--limeTxt);font-weight:800">着地 ${MAN(land)}</text>`;
+    const n=Math.min(upto,me.length);if(n){s+=`<path d="${me.slice(0,n).map((v,i)=>(i?'L':'M')+Xp(i).toFixed(1)+','+Yp(v).toFixed(1)).join('')}" fill="none" stroke="var(--lime)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${Xp(n-1)}" cy="${Yp(me[n-1])}" r="8" fill="var(--lime)" stroke="var(--card)" stroke-width="3"/>`}
     svg.innerHTML=s};
   cancelAnimationFrame(raceAnim);
-  if(animate&&!reduce){const t0=performance.now(),D=2200;const st=t=>{const p=Math.min(1,(t-t0)/D);draw(1-Math.pow(1-p,2));if(p<1)raceAnim=requestAnimationFrame(st)};raceAnim=requestAnimationFrame(st)}else draw(1);
-  $('#lanes').innerHTML=runners.map(r=>{const v=r.pts[Math.min(el,r.pts.length)-1]||0,fin=r.pts[r.pts.length-1];return`<div class="lane"><i style="background:${r.c}"></i><span>${esc(r.n)}</span><span><b class="n">${Y(v)}</b><em class="n">${r.pts.length>el?'最終 '+Y(fin):el+'日目'}</em></span></div>`}).join('');
+  if(animate&&!reduce){const t0=performance.now(),D=2000;const st=t=>{const q=Math.min(1,(t-t0)/D);draw(1-Math.pow(1-q,2));if(q<1)raceAnim=requestAnimationFrame(st)};raceAnim=requestAnimationFrame(st)}else draw(1);
+  $('#lanes').innerHTML=`<div class="lane"><i style="background:var(--lime)"></i><span>あなた</span><span><b class="n">${Y(a)}</b><em class="n">着地 ${Y(land)}</em></span></div><div class="lane"><i style="background:var(--ghost)"></i><span>予算ペースメーカー</span><span><b class="n">${Y(p)}</b><em class="n">計画 ${Y(plan.total)}</em></span></div>`;
+  // category mini races
+  const act={};for(const t of all())if(inR(t,c.start,TODAY)){const it=planOf(t.category);if(it)act[it.k]=(act[it.k]||0)+(+t.amount)}
+  $('#catRace').innerHTML=plan.items.filter(it=>it.b>0||act[it.k]).map(it=>{const pv=plan.byItem[it.k].slice(0,el).reduce((x,y)=>x+y,0),av=act[it.k]||0,d=pv-av,full=Math.max(it.b,av,1);
+    return`<div class="cr"><div class="crh"><span>${esc(it.k)}</span><b class="n ${d>=0?'ok':'ng'}">${d>=0?'+':'−'}${Y(Math.abs(d)).replace('−','')}</b></div><div class="trk"><i class="me ${av>pv?'ng':''}" style="width:${Math.min(100,av/full*100)}%"></i><u style="left:${Math.min(100,pv/full*100)}%"></u></div><div class="crf n"><span>${Y(av)} / 予算 ${Y(it.b)}</span><span>計画ペース ${Y(pv)}</span></div></div>`}).join('');
+  // commentary vs plan
   const ev=[],daily={};for(const t of all())if(inR(t,c.start,TODAY)&&living(t)){const k=dOf(t);(daily[k]=daily[k]||[]).push(t)}
-  let prevLead=null,zero=0;
-  for(let i=0;i<el;i++){const k=addD(c.start,i),gv=ghost[Math.min(i,ghost.length-1)],L=gv-me[i],dl=(daily[k]||[]).slice().sort((x,y)=>y.amount-x.amount),top=dl[0];
-    zero=dl.length?0:zero+1;
-    if(i===0)ev.push({d:k,c:'var(--mute)',b:'スタート！ 先月の自分と並んで出走',s:top?`最初の一歩は ${top.content} ${Y(top.amount)}`:'初日はゼロ円の好スタート'});
-    else if(prevLead!==null&&L!==0&&Math.sign(L)!==Math.sign(prevLead||1))ev.push({d:k,c:L>0?'var(--lime)':'var(--coral)',b:L>0?`先月の自分を抜き返した！ ${Y(L)} リード`:`先月の自分に抜かれた… ${Y(-L)} 差`,s:top?`この日の決め手：${top.content} ${Y(top.amount)}`:'ゼロ円の日で逆転'});
+  let prev=null,zero=0;const crossed=new Set(),ca={},cp={};
+  for(let i=0;i<el;i++){const k=addD(c.start,i),L=plan.cum[i]-me[i],dl=(daily[k]||[]).slice().sort((x,y)=>y.amount-x.amount),top=dl[0];zero=dl.length?0:zero+1;
+    if(i===0)ev.push({d:k,c:'var(--mute)',b:'スタート！ 予算ペースメーカーと並んで出走',s:`今回の計画は生活費 ${Y(plan.total)}`});
+    else if(prev!==null&&L!==0&&Math.sign(L)!==Math.sign(prev||1))ev.push({d:k,c:L>0?'var(--lime)':'var(--coral)',b:L>0?`予算ペースを抜き返した！ ${Y(L)} リード`:`予算ペースに抜かれた… ${Y(-L)} 使いすぎ`,s:top?`この日の決め手：${top.content} ${Y(top.amount)}`:'ゼロ円の日で逆転'});
     else if(top&&top.amount>=12000)ev.push({d:k,c:'var(--amber)',b:`大きく前へ… ${top.content}で ${Y(top.amount)}`,s:`この日の合計 ${Y(sum(dl))}`});
     else if(zero===2)ev.push({d:k,c:'var(--lime)',b:'2日連続ゼロ円！',s:'ノースペンドで差を広げる'});
-    prevLead=L}
-  if(best&&best.p.start!==last.start){const bv=best.pts[Math.min(el,best.pts.length)-1];ev.push({d:TODAY,c:'var(--blue)',b:bv>=a?`ベストの自分よりも ${Y(bv-a)} 前にいる`:`ベストの自分には ${Y(a-bv)} 届いていない`,s:`ベストは ${ms(best.p.end)}締めの生活費 ${Y(best.pts[best.pts.length-1])}`})}
+    for(const t of dl){const it=planOf(t.category);if(it)ca[it.k]=(ca[it.k]||0)+(+t.amount)}
+    for(const it of plan.items){cp[it.k]=(cp[it.k]||0)+plan.byItem[it.k][i];if(!crossed.has(it.k)&&it.b>0&&(ca[it.k]||0)>it.b){crossed.add(it.k);ev.push({d:k,c:'var(--coral)',b:`${it.k}が予算 ${Y(it.b)} を使い切った`,s:`ここまで ${Y(ca[it.k])}`})}}
+    prev=L}
   $('#cmt').innerHTML=ev.reverse().slice(0,14).map(e=>`<li><span class="d">${ms(e.d)}</span><span class="p" style="--c:${e.c}"></span><span><b>${esc(e.b)}</b><span>${esc(e.s)}</span></span></li>`).join('');
 }
+function openPlan(){const items=planItems();sheet(`<div class="sh"><h2>予算の計画</h2>${X}</div><p class="sub" style="margin-top:-4px">カテゴリごとの月の予算。ペースメーカーは、これをあなたの曜日ごとの使い方と固定費の支払日に合わせて日割りして走ります。</p>
+  <div class="planl" style="margin-top:14px">${items.map(it=>`<label class="pl"><span>${esc(it.k)}<small>${esc(it.cats.join('・'))}</small></span><input type="number" inputmode="numeric" data-k="${esc(it.k)}" value="${it.b}"></label>`).join('')}</div>
+  <div class="pl tot"><span>合計</span><b class="n" id="ptot">${Y(items.reduce((s,x)=>s+x.b,0))}</b></div>
+  <button class="btn full" id="psv" style="margin-top:12px">この計画で走る</button>`);
+  const upd=()=>{let t=0;document.querySelectorAll('.planl input').forEach(i=>t+=+i.value||0);$('#ptot').textContent=Y(t)};$('#sb').addEventListener('input',upd);
+  $('#psv').onclick=()=>{SET.plan={};document.querySelectorAll('.planl input').forEach(i=>SET.plan[i.dataset.k]=Math.max(0,Math.round(+i.value||0)));saveSet();close();refresh();toast('計画を更新しました')}}
+$('#planB').onclick=openPlan;
 $('#replay').onclick=()=>renderRace(true);
-$('#aiGo').onclick=async()=>{if(!SAMPLE){toast('この画面ではAIが使えません');return}const {c,el,me,ghost,best}=raceData();if(!ghost)return;$('#aiTxt').textContent='実況を準備中…';$('#aiGo').disabled=true;
-  const days=me.map((v,i)=>`${i+1}日目 自分${v}/先月${ghost[Math.min(i,ghost.length-1)]}`).join(' ');
+$('#aiGo').onclick=async()=>{if(!SAMPLE){toast('この画面ではAIが使えません');return}const {c,el,me,plan,land}=raceData();$('#aiTxt').textContent='実況を準備中…';$('#aiGo').disabled=true;
+  const days=me.map((v,i)=>`${i+1}日目 自分${v}/計画${Math.round(plan.cum[i])}`).join(' ');
   const recent=all().filter(t=>inR(t,c.start,TODAY)).map(t=>`${dOf(t).slice(5)} ${t.content} ${t.amount}円 ${t.category}`).join('\n');
-  try{const r=await SAMPLE(`あなたはスポーツ実況アナウンサー。家計の「今月の自分 vs 先月の自分」の支出レース（生活費の累計が少ないほうが前）を、日本語で熱く、でも数字は正確に実況する。200字以内、見出しなし。最後にこの先の勝ち筋を1つ。\n区切り:${c.start}〜${c.end}（全${c.days}日、いま${el}日目）\n累計:${days}\n${best?'ベストの月の最終:'+best.pts[best.pts.length-1]:''}\n明細:\n${recent}`,{modelTier:'default'});$('#aiTxt').textContent=(r&&r.text||'').trim()||'実況できませんでした。'}
+  try{const r=await SAMPLE(`あなたはスポーツ実況アナウンサー。家計の「自分 vs 予算ペースメーカー」の支出レース（生活費の累計が計画より少なければリード）を、日本語で熱く、でも数字は正確に実況する。200字以内、見出しなし。最後に予算内でゴールするための勝ち筋を1つ。\n区切り:${c.start}〜${c.end}（全${c.days}日、いま${el}日目）\nカテゴリ予算:${plan.items.map(x=>x.k+x.b).join(' ')} 合計${plan.total}\n着地見込み:${Math.round(land)}\n累計:${days}\n明細:\n${recent}`,{modelTier:'default'});$('#aiTxt').textContent=(r&&r.text||'').trim()||'実況できませんでした。'}
   catch(e){$('#aiTxt').textContent='AIに問い合わせできませんでした。'}$('#aiGo').disabled=false};
 
 /* ============ DISCOVER ============ */
@@ -494,7 +536,7 @@ function renderFind(){
   $('#subs').innerHTML=subs.map(x=>`<div class="inf"><span class="nm">${esc(x.name)}<small>${x.n}か月連続</small></span><span class="v n">${Y(x.avg)}/月</span><span class="chg n up">${Y(x.avg*12)}/年</span></div>`).join('');
 }
 function detectSubs(){const by={};for(const t of all()){if(!t.content)continue;(by[norm(t.content)]=by[norm(t.content)]||[]).push(t)}const out=[];
-  for(const k in by){const l=by[k],months=new Set(l.map(t=>dOf(t).slice(0,7)));if(months.size<2||l.length!==months.size)continue;const am=l.map(t=>+t.amount),mx=Math.max(...am),mn=Math.min(...am);if(mx-mn>Math.max(30,mn*.05))continue;if(['外食','食費','コンビニ','日用品'].includes(l[0].category))continue;const dom=l.map(t=>+dOf(t).slice(8,10));if(Math.max(...dom)-Math.min(...dom)>6)continue;out.push({name:l[0].content,avg:Math.round(sum(l)/months.size),n:months.size})}
+  for(const k in by){const l=by[k],months=new Set(l.map(t=>dOf(t).slice(0,7)));if(months.size<2||l.length!==months.size)continue;const am=l.map(t=>+t.amount),mx=Math.max(...am),mn=Math.min(...am);if(mx-mn>Math.max(30,mn*.05))continue;if(['外食','食費','コンビニ','日用品'].includes(l[0].category))continue;const dom=l.map(t=>+dOf(t).slice(8,10));if(Math.max(...dom)-Math.min(...dom)>6)continue;out.push({name:l[0].content,avg:Math.round(sum(l)/months.size),n:months.size,cat:l[0].category,dom:Math.round(dom.reduce((x,y)=>x+y,0)/dom.length)})}
   return out.sort((a,b)=>b.avg-a.avg)}
 const QS=['月1万円浮かせるならどこを削る？','先月と比べて増えたものは？','つい使ってしまうパターンは？','10日まであといくら使っていい？'];
 $('#qs').innerHTML=QS.map(q=>`<button class="chip" data-q="${esc(q)}">${esc(q)}</button>`).join('');
