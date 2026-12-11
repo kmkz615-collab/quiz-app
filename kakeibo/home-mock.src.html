@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ふたりの家計 ホームの見本</title>
+<meta name="claude:search" content="夫婦の家計アプリのホーム画面の見本を2つの見た目で比べるページです。今日・今週・今月あといくら使えるかを横スワイプのカードで見て、「これやっていい？」に旅行や買い物を入れると判定が返り、新着の明細を日常・特別・税に仕分けられます。夜の雰囲気とApple風の清潔な見た目を切り替えられます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE practical and calm: a household wallet two people glance at many times a day
+   IDEA a wallet's front pocket: the one number you need, the next card one swipe away
+   PICTURE the big swipe card (today → week → month) with its "if this continues" line, then the ask box and the inbox card
+   COLOUR A = night scan (#05070a, lime #d4ff3a, coral #ff5a4e, frameless glow); B = clean daylight (#f2f2f7 / white cards, ink #111, green #1f9d55, red #e5484d; dark at night)
+   TYPE Inter Tight for figures, Noto Sans JP for words
+   LAYOUT phone first, one column ≤460px centred; style switch at the top; 4-tab bar at the bottom */
+:root{--num:"Inter Tight","Noto Sans JP",system-ui,sans-serif;--jp:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
+.A{--bg:#05070a;--ink:#eef3f6;--mute:#808b96;--line:rgba(255,255,255,.08);--card:transparent;--card2:rgba(255,255,255,.04);--good:#d4ff3a;--warn:#ffc53d;--bad:#ff5a4e;--ai:#7ee0ff;--btn:#d4ff3a;--btnInk:#05070a;--tab:rgba(17,20,26,.82);--shadow:none;--r:0px;color-scheme:dark}
+.B{--bg:#f2f2f7;--ink:#111114;--mute:#6e6e76;--line:rgba(0,0,0,.07);--card:#fff;--card2:#fff;--good:#1f9d55;--warn:#d48806;--bad:#e5484d;--ai:#2f6fed;--btn:#111114;--btnInk:#fff;--tab:rgba(255,255,255,.86);--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);--r:26px;color-scheme:light}
+@media(prefers-color-scheme:dark){.B{--bg:#000;--ink:#f5f5f7;--mute:#98989f;--line:rgba(255,255,255,.08);--card:#1c1c1e;--card2:#1c1c1e;--good:#30d158;--warn:#ffd60a;--bad:#ff453a;--ai:#64a8ff;--btn:#f5f5f7;--btnInk:#000;--tab:rgba(28,28,30,.86);--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--jp);overflow-x:clip;transition:background .3s}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ai);outline-offset:2px}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.app{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+.sw{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--card2);border:1px solid var(--line);margin:0 auto 14px;width:max-content}
+.sw button{height:36px;padding:0 16px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:800;color:var(--mute)}
+.sw button.on{background:var(--btn);color:var(--btnInk)}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.top h1{font:900 17px var(--jp);margin:0}
+.top .sync{margin-left:auto;font-size:12px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.top .sync i{width:7px;height:7px;border-radius:50%;background:var(--good)}
+.A .top .sync i{box-shadow:0 0 8px var(--good)}
+/* swipe cards */
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:4px 16px 6px;gap:12px}
+.deck::-webkit-scrollbar{display:none}
+.pc{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 20px 20px;position:relative}
+.A .pc{padding:18px 4px 14px}
+.pc .k{font-size:13px;color:var(--mute);font-weight:700;display:flex;justify-content:space-between}
+.pc .big{font:300 clamp(52px,16vw,72px)/1 var(--num);letter-spacing:-.05em;margin:8px 0 4px;color:var(--good)}
+.B .pc .big{font-weight:700;letter-spacing:-.045em;color:var(--ink)}
+.A .pc .big{text-shadow:0 0 34px color-mix(in srgb,var(--good) 30%,transparent)}
+.pc .big.bad{color:var(--bad)}
+.pc .of{font-size:13px;color:var(--mute)}
+.pc .of b{color:var(--ink);font:600 13px var(--num)}
+.meter{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 12px;position:relative}
+.A .meter{height:3px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--good)}
+.meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.5}
+.if{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.6;padding-top:12px;border-top:1px solid var(--line)}
+.if .dot{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.if b{font-weight:700}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.dots button{width:30px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:6px;height:6px;border-radius:9px;background:var(--line);transition:width .2s}
+.A .dots button::after{background:rgba(255,255,255,.18)}
+.dots button.on::after{width:20px;background:var(--ink)}
+.dots-l{display:flex;justify-content:center;gap:16px;font-size:11px;color:var(--mute);margin-top:-2px}
+/* ask */
+.sec{margin-top:22px}
+.sec h2{font:900 16px var(--jp);margin:0 4px 8px;display:flex;align-items:baseline;gap:8px}
+.sec h2 small{font-size:12px;color:var(--mute);font-weight:500}
+.ask{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:6px}
+.A .ask{border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.askf{display:flex;gap:6px}
+.askf input{flex:1;height:50px;border:0;background:transparent;padding:0 14px;font-size:16px;outline:none}
+.askf button{height:50px;padding:0 18px;border:0;border-radius:calc(var(--r) - 4px);background:var(--btn);color:var(--btnInk);font-weight:900;font-size:14px}
+.A .askf button{border-radius:14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:4px 8px 8px}
+.chips button{height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:none;font-size:12px;color:var(--mute);font-weight:700}
+.ans{padding:6px 14px 14px;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.sig{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.sig .lamp{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:900 13px var(--jp);color:#fff;flex:none}
+.A .sig .lamp{color:#05070a}
+.sig b{font:900 18px/1.3 var(--jp);display:block}
+.sig span{font-size:12px;color:var(--mute)}
+.flow{display:grid;gap:0;margin:0 0 12px}
+.flow div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.flow div:last-child{border-bottom:0}
+.flow b{font:700 14px var(--num);text-align:right;white-space:normal}
+.tip{font-size:13.5px;line-height:1.65;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--ai) 10%,transparent);margin-bottom:12px}
+.tip b{color:var(--ai)}
+.btn{width:100%;height:48px;border:0;border-radius:99px;background:var(--btn);color:var(--btnInk);font-weight:900;font-size:14px}
+.btn.g{background:var(--line);color:var(--ink)}
+/* inbox */
+.inbox{position:relative;height:150px}
+.ic{position:absolute;inset:0;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;touch-action:pan-y;transition:transform .25s,opacity .25s}
+.A .ic{border:1px solid var(--line);border-radius:18px;background:#0b0e13}
+.ic.under{transform:scale(.95) translateY(10px);opacity:.5}
+.ic .m{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ic .m b{font:800 17px var(--jp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic .m span{font:700 20px var(--num)}
+.ic .meta{font-size:12px;color:var(--mute)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.three button{height:42px;border-radius:14px;border:1px solid var(--line);background:none;font-weight:800;font-size:13px}
+.three button.ai{background:var(--btn);color:var(--btnInk);border-color:var(--btn)}
+.three button.ai::after{content:" ✓";font-size:11px}
+.done{text-align:center;color:var(--mute);font-size:13px;padding:40px 0}
+.alert{margin-top:12px;display:flex;gap:10px;align-items:center;font-size:13px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.alert b{color:var(--bad)}
+/* tabs */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:5px;border-radius:99px;background:var(--tab);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:9}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:74px;height:52px;border:0;border-radius:99px;background:none;color:var(--mute);font-size:10.5px;font-weight:800}
+.tabs svg{width:21px;height:21px}
+.tabs button.on{color:var(--ink);background:var(--line)}
+.A .tabs button.on{color:var(--good);background:rgba(212,255,58,.08)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:13px;font-weight:800;opacity:0;transition:.25s;pointer-events:none;z-index:10;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{font-size:11px;color:var(--mute);text-align:center;margin-top:22px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="A">
+<div class="app">
+  <div class="sw" role="group" aria-label="見た目の切り替え"><button data-s="A" class="on">A 夜の雰囲気</button><button data-s="B">B Apple風</button></div>
+  <header class="top"><h1>ふたりの家計</h1><span class="sync"><i></i>12分前に取り込み</span></header>
+
+  <div class="deck" id="deck" aria-label="使える額。横にスワイプで今日・今週・今月"></div>
+  <div class="dots" id="dots"><button aria-label="今日"></button><button aria-label="今週"></button><button aria-label="今月"></button></div>
+
+  <div class="alert" id="alert" hidden></div>
+
+  <section class="sec">
+    <h2>これやっていい？<small>旅行・買い物を一言で</small></h2>
+    <div class="ask">
+      <form class="askf" id="askF"><input id="askI" placeholder="例：3月に沖縄 15万" maxlength="60" aria-label="やりたいこと"><button type="submit">判定</button></form>
+      <div class="chips" id="chips"><button>週末に焼肉 1万</button><button>ルンバ 8万</button><button>3月に沖縄 15万</button><button>年末に帰省 6万</button></div>
+      <div id="ans"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h2>新着の仕分け<small id="inN"></small></h2>
+    <div class="inbox" id="inbox"></div>
+  </section>
+  <p class="note">見本：ホームだけ動きます。数字はこれまでの明細から計算、判定は見本用の計算です（本番はAI）。</p>
+</div>
+<nav class="tabs" aria-label="画面">
+  <button class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>ホーム</button>
+  <button data-soon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>お財布</button>
+  <button data-soon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>振り返り</button>
+  <button data-soon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/></svg>明細</button>
+</nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const RAW=/*DATA*/[];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const Y=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n||0)).toLocaleString('ja-JP');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const dnum=k=>{const[a,b,c]=k.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
+const addD=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const TODAY=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
+try{const s=localStorage.getItem('hm.style');if(s==='B')setStyle('B')}catch(e){}
+function setStyle(s){document.body.className=s;document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));try{localStorage.setItem('hm.style',s)}catch(e){}}
+$('.sw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setStyle(b.dataset.s)});
+document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast('見本ではホームだけです'));
+
+/* ---------- money model: 日常 / 特別 / 税 ---------- */
+const KIND=c=>/旅行|特別費/.test(c)?'特別':/税|立替|還元/.test(c)?'税':'日常';
+const TX=RAW.map(r=>({date:r[0],day:r[0].slice(0,10),amount:r[1],content:r[2],category:r[3],method:r[4]})).map(t=>({...t,kind:KIND(t.category)}));
+function cycleOf(k){const d=fromKey(k);let st=new Date(d.getFullYear(),d.getMonth(),11);if(d.getDate()<11)st=new Date(d.getFullYear(),d.getMonth()-1,11);const en=new Date(st.getFullYear(),st.getMonth()+1,10);return{start:keyOf(st),end:keyOf(en),days:dnum(keyOf(en))-dnum(keyOf(st))+1,m:en.getMonth()+1}}
+const CUR=cycleOf(TODAY);
+const CYC=(()=>{const m=new Map();for(const t of TX){const c=cycleOf(t.day);if(c.end<CUR.start)m.set(c.start,c)}return[...m.values()].sort((a,b)=>a.start<b.start?-1:1)})();
+const inC=(t,c)=>t.day>=c.start&&t.day<=c.end;
+const sum=a=>a.reduce((s,t)=>s+t.amount,0);
+const AVAIL=553291-198630-30000-15000;
+const recent=CYC.slice(-3);
+const dailyAvg=recent.length?recent.reduce((s,c)=>s+sum(TX.filter(t=>t.kind==='日常'&&inC(t,c))),0)/recent.length:250000;
+const BUDGET=Math.round(dailyAvg*.95/1000)*1000;                 /* 日常の予算: 実績平均の約5%減 */
+const SPECIAL_RES=20000;                                           /* 特別費の積立（月） */
+const savedOf=c=>AVAIL-sum(TX.filter(t=>inC(t,c)&&t.kind!=='税'));
+const POOL=Math.max(0,CYC.slice(-6).reduce((s,c)=>s+savedOf(c),0)); /* これまでの貯金のプラス */
+const AVGSAVE=Math.max(10000,AVAIL-BUDGET-SPECIAL_RES*0);
+const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
+const cur=TX.filter(t=>inC(t,CUR)),daily=cur.filter(t=>t.kind==='日常'),spent=sum(daily),spentT=sum(daily.filter(t=>t.day===TODAY));
+const el=dnum(TODAY)-dnum(CUR.start)+1,left=CUR.days-el;
+let ws=0,ww=0;const dow=fromKey(TODAY).getDay(),toSun=dow===0?0:7-dow;for(let k=TODAY;k<=CUR.end;k=addD(k,1)){ws+=dayW(k);if(dnum(k)-dnum(TODAY)<=toSun)ww+=dayW(k)}
+const unit=Math.max(0,BUDGET-(spent-spentT))/ws;
+const wkStart=(()=>{let k=addD(TODAY,-(dow===0?6:dow-1));return k<CUR.start?CUR.start:k})();
+const weekSpent=sum(daily.filter(t=>t.day>=wkStart&&t.day<=TODAY));
+const todayBudget=unit*dayW(TODAY),todayLeft=todayBudget-spentT;
+const weekBudget=unit*ww+(weekSpent-spentT),weekLeft=weekBudget-weekSpent;
+const pace=spent/Math.max(1,BUDGET*el/CUR.days);
+const land=spent+(BUDGET-BUDGET*el/CUR.days)*(el<5?1:Math.min(1.6,Math.max(.6,pace)));
+const monthLeft=BUDGET-spent,saveProj=AVAIL-land-sum(cur.filter(t=>t.kind==='特別'));
+
+/* ---------- swipe cards ---------- */
+const C=[
+ {k:'今日',sub:`${fromKey(TODAY).getMonth()+1}/${fromKey(TODAY).getDate()}（${'日月火水木金土'[dow]}）`,v:todayLeft,of:`今日の目安 <b>${Y(todayBudget)}</b> ・ 使った <b>${Y(spentT)}</b>`,pct:spentT/Math.max(1,todayBudget),
+  ifs:todayLeft>=0?['good',`このまま使わなければ、<b>明日の目安が ${Y(todayLeft/Math.max(1,ws-dayW(TODAY))*dayW(addD(TODAY,1))|0)} 増えます</b>。`]:['bad',`今日は <b>${Y(-todayLeft)} 超え</b>。明日からの目安が少し下がります。`]},
+ {k:'今週',sub:`日曜まで あと${toSun+1}日`,v:weekLeft,of:`今週の目安 <b>${Y(weekBudget)}</b> ・ 使った <b>${Y(weekSpent)}</b>`,pct:weekSpent/Math.max(1,weekBudget),
+  ifs:dow>=4||dow===0?['warn',`週末は平日の <b>1.6倍</b> の前提です。土日は1日 <b>${Y(unit*1.6)}</b> までが目安。`]:['good',`平日は1日 <b>${Y(unit)}</b> まで。週末用に残しておく計算です。`]},
+ {k:'今月',sub:`${CUR.m}/10締め ・ あと${left}日`,v:monthLeft,of:`日常の予算 <b>${Y(BUDGET)}</b> ・ 使った <b>${Y(spent)}</b>`,pct:spent/Math.max(1,BUDGET),mark:el/CUR.days,
+  ifs:saveProj>=0?['good',`このままなら今月は <b>${Y(saveProj)} 貯金</b> できそう。`]:['bad',`このままだと今月は <b>${Y(-saveProj)} 足りません</b>。`]}];
+const col=k=>`var(--${k})`;
+$('#deck').innerHTML=C.map((c,i)=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,c.pct*100).toFixed(1)}%;background:${c.pct>1?col('bad'):c.pct>.85?col('warn'):col('good')}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%" title="今日の位置"></u>`:''}</div><div class="if"><span class="dot" style="background:${col(c.ifs[0])}"></span><span>${c.ifs[1]}</span></div></article>`).join('');
+const deck=$('#deck'),dots=[...document.querySelectorAll('#dots button')];
+const on=()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);dots.forEach((d,j)=>d.classList.toggle('on',j===i))};deck.addEventListener('scroll',on,{passive:true});on();
+dots.forEach((d,i)=>d.onclick=()=>deck.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}));
+addEventListener('keydown',e=>{if(document.activeElement.tagName==='INPUT')return;const i=Math.round(deck.scrollLeft/deck.clientWidth);if(e.key==='ArrowRight'&&i<2)dots[i+1].click();if(e.key==='ArrowLeft'&&i>0)dots[i-1].click()});
+
+/* alert: biggest category over pace */
+{const cats={};for(const t of daily)cats[t.category]=(cats[t.category]||0)+t.amount;const avg={};for(const c of recent)for(const t of TX.filter(t=>t.kind==='日常'&&inC(t,c)))avg[t.category]=(avg[t.category]||0)+t.amount/recent.length;
+ const over=Object.keys(cats).map(k=>[k,cats[k]-(avg[k]||0)*el/CUR.days]).sort((a,b)=>b[1]-a[1])[0];
+ if(over&&over[1]>3000){$('#alert').hidden=false;$('#alert').innerHTML=`<span>⚠︎</span><span><b>${esc(over[0])}</b> がいつものペースより ${Y(over[1])} 多め</span>`}}
+
+/* ---------- これやっていい？ (sample logic; the real app asks AI) ---------- */
+function parse(s0){let amt=0;let when=0;const mm=s0.match(/(\d{1,2})月/);if(mm){const tm=+mm[1];when=(tm-CUR.m+12)%12}else if(/来月/.test(s0))when=1;const s=s0.replace(/(\d{1,2})月に?/,' ');const m=s.match(/(\d[\d,\.]*)\s*(万|千|円)?/);if(m){amt=+m[1].replace(/,/g,'');if(m[2]==='万')amt*=1e4;else if(m[2]==='千')amt*=1e3}
+  const what=s.replace(/(\d[\d,\.]*)\s*(万|千|円)?/,'').replace(/^(来月|今月|週末に?)/,'').trim()||'これ';return{amt,when,what,trip:/旅行|沖縄|北海道|京都|帰省|温泉|ホテル|海外|旅/.test(s0)}}
+function judge(q){const{amt,when,what,trip}=q,kind=trip||amt>=50000?'特別':'日常';const RECOVER=15000;
+  const room=Math.max(0,saveProj)+SPECIAL_RES*when;                /* 今月の余り見込み＋その月までの特別費の積立 */
+  const short=Math.max(0,amt-room),fromPool=Math.min(short,POOL),ahead=short-fromPool,months=ahead>0?Math.ceil(ahead/RECOVER):0;
+  let lv,why;
+  if(kind==='日常'&&short===0){lv=amt<=unit*2?'good':'warn';why=lv==='good'?'今月の日常の予算の中でおさまります':`OK。ただし今週の1日の目安が約${Y(amt/Math.max(1,ws)*1.6)}下がります`}
+  else if(short===0){lv='good';why=`${when?when+'か月後までの':'今月の'}余り見込みと特別費の積立でまかなえます`}
+  else if(ahead===0){lv='warn';why=`貯金のプラスから ${Y(fromPool)} 埋めればOK`}
+  else if(months<=3){lv='warn';why=`先に使っても、約${months}か月で取り戻せます`}
+  else{lv='bad';why=`取り戻すのに約${months}か月かかります`}
+  const flow=[['分類',kind==='特別'?'特別費（毎日の使える額は減らない）':'日常（今月の使える額から）'],
+    [when?`${when}か月後までの余り＋積立`:'今月の貯金見込み',`${Y(when?room:saveProj)} → ${Y((when?room:saveProj)-amt)}`],
+    ['貯金のプラスから',fromPool?`${Y(fromPool)}（残り ${Y(POOL-fromPool)}）`:(POOL?`使わない（${Y(POOL)} のまま）`:'プラスはまだありません')]];
+  if(ahead)flow.push(['先取りになる分',`${Y(ahead)} → 月${Y(RECOVER)}おさえて約${months}か月`]);
+  const tip=lv==='good'?'予定に入れておくと、その分を先に取り分けて毎日の目安に反映します。':
+    kind==='特別'?`<b>${when+Math.max(1,Math.ceil(short/SPECIAL_RES))}か月後</b>にすると特別費の積立でまかなえます。予定どおり行くなら、<b>外食を月${Y(Math.ceil(short/3/1000)*1000)}</b>おさえる3か月で取り戻せます。`:
+    `今週は<b>コンビニと外食を合わせて${Y(Math.ceil(amt/2/1000)*1000)}</b>おさえると、目安どおりに戻せます。`;
+  return{lv,why,flow,tip,what,amt,when}}
+function showAns(s){const q=parse(s);if(!q.amt){toast('金額も入れてください（例：ルンバ 8万）');return}const j=judge(q);
+  const map={good:'OK',warn:'注意',bad:'待った'};
+  $('#ans').innerHTML=`<div class="ans"><div class="sig"><span class="lamp" style="background:var(--${j.lv})">${map[j.lv]}</span><div><b>${esc(j.what)} ${Y(j.amt)}</b><span>${esc(j.why)}</span></div></div>
+   <div class="flow">${j.flow.map(f=>`<div><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`).join('')}</div>
+   <div class="tip">${j.tip}</div><button class="btn" id="plan">予定に入れる（${j.when?j.when+'か月後':'今月'}・${Y(j.amt)}を取り分け）</button></div>`;
+  $('#plan').onclick=()=>toast(`「${j.what}」を予定に入れました（見本）`)}
+$('#askF').addEventListener('submit',e=>{e.preventDefault();showAns($('#askI').value.trim())});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('#askI').value=b.textContent;showAns(b.textContent)});
+
+/* ---------- 新着の仕分け ---------- */
+const inbox=TX.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,5);let ii=0;
+function drawInbox(){const box=$('#inbox');$('#inN').textContent=ii<inbox.length?`${inbox.length-ii}件 ・ 右スワイプでAIの仕分けのまま確定`:'';
+  if(ii>=inbox.length){box.innerHTML='<div class="done">すべて確認しました</div>';return}
+  box.innerHTML=inbox.slice(ii,ii+2).reverse().map((t,k,arr)=>{const top=k===arr.length-1;const d=fromKey(t.day);return`<article class="ic${top?'':' under'}"${top?' id="top"':''}><div><div class="m"><b>${esc(t.content)}</b><span class="n">${Y(t.amount)}</span></div><div class="meta">${d.getMonth()+1}/${d.getDate()} ${esc(t.date.slice(11,16))} ・ ${t.method==='家族'?'妻':'夫'} ・ ${esc(t.category)}</div></div><div class="three">${['日常','特別','税'].map(x=>`<button class="${x===t.kind?'ai':''}" data-k="${x}">${x}</button>`).join('')}</div></article>`}).join('');
+  const c=$('#top');let x0=null;c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});c.addEventListener('touchmove',e=>{if(x0==null)return;const dx=e.touches[0].clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/24}deg)`},{passive:true});
+  c.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(dx>80)next(inbox[ii].kind);else c.style.transform=''});
+  c.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>next(b.dataset.k))}
+function next(k){const c=$('#top');c.style.transform='translateX(110%) rotate(12deg)';c.style.opacity=0;const t=inbox[ii];setTimeout(()=>{ii++;drawInbox();if(k!==t.kind)toast(`「${t.content}」を${k}にしました。次から覚えます`)},220)}
+drawInbox();
+}
+</script>
+</body>
+</html>
