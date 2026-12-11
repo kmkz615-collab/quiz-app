@@ -407,6 +407,22 @@ td:first-child{font-family:var(--jp);font-weight:700}
 @keyframes spin{to{transform:rotate(360deg)}}
 .toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:7px 7px 7px 18px}
 .tact{border:0;background:var(--ai);color:#fff;height:32px;padding:0 14px;border-radius:99px;font-weight:800;font-size:13px;flex:none}
+
+.kbig.sm button{min-height:58px;font-size:16px;border-radius:16px}
+.kbig button.on{background:var(--btn);color:var(--btnInk)}
+.kbig button.on small{color:var(--btnInk);opacity:.7}
+.sh5{font-size:12px;color:var(--mute);font-weight:800;margin:14px 2px 8px}
+.more{margin-top:14px;border-radius:16px;background:var(--card);padding:0 14px}
+.more summary{list-style:none;cursor:pointer;height:46px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--mute)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"▾";margin-left:auto}
+.more[open]{padding-bottom:14px}
+.why{margin-top:12px;font-size:13px;font-weight:700;color:var(--ai);background:color-mix(in srgb,var(--ai) 10%,transparent);border-radius:12px;padding:9px 12px;text-align:left}
+.aitag{display:inline-block;font:800 9.5px var(--num);color:var(--ai);border:1px solid color-mix(in srgb,var(--ai) 45%,transparent);border-radius:5px;padding:0 4px;margin-left:6px;vertical-align:1px}
+.autol{display:block;font-size:13px;color:var(--mute);line-height:1.6}
+.sortgo .autol b{display:inline;font:800 13px var(--jp);color:var(--ink)}
+.autol b{color:var(--ink)}
+.sortgo.ok{background:none;box-shadow:none;padding:4px 2px}
 /* 仕分けの入口 */
 .sortgo{width:100%;display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px;border:0;border-radius:22px;background:var(--card);box-shadow:var(--shadow);text-align:left;color:var(--ink)}
 .sortgo .nb{min-width:46px;height:46px;border-radius:15px;background:var(--ai);color:#fff;display:grid;place-items:center;font:800 19px var(--num);flex:none}
@@ -635,27 +651,59 @@ $('#alert').onclick=()=>location.hash='look';
 $('#meetB').onclick=$('#meetB2').onclick=()=>openMeeting();
 const recoup=x=>Math.max(1,Math.ceil(x/Math.max(10000,AVAIL()-budget())));
 
-/* ---------- 仕分け ---------- */
+/* ---------- 仕分け：AIが自動で決めて、迷ったものだけ聞く ---------- */
 const KHINT={日常:'ふだんの買い物',特別:'旅行・大きな買い物',税:'税金・役所',立替:'あとで戻るお金'};
+const AIQ=new Map(),BUSY=new Set();let aiRun=false;
+function judgeKind(t){const key=norm(t.content),k=autoKind(t),a=+t.amount||0,c=t.category||'';
+  if((SET.kindRules||{})[key])return{kind:k,sure:true};
+  const h=all().filter(x=>x.id!==t.id&&x.reviewed!==false&&norm(x.content)===key);
+  if(h.length){const ks=[...new Set(h.map(kindOf))];if(ks.length===1)return{kind:ks[0],sure:true};return{kind:k,sure:false,why:`このお店は ${ks.join('・')} に分かれています`}}
+  if(a<=0)return{kind:k,sure:true};
+  if(/税/.test(c)&&k!=='税')return{kind:k,sure:false,why:'税金なのか特別な出費なのか分かりません'};
+  if(c==='外食'&&a>=10000)return{kind:k,sure:false,why:'外食にしては大きめ。割り勘の立替かも？'};
+  if(a>=30000&&k==='日常')return{kind:k,sure:false,why:'大きな金額。ふだんの買い物ですか？'};
+  if(c==='その他・未分類'&&a>=3000)return{kind:k,sure:false,why:'初めてのお店で、何の支払いか分かりません'};
+  return{kind:k,sure:true}}
 const unsorted=()=>all().filter(t=>t.reviewed===false).sort((a,b)=>a.date<b.date?-1:1);
-function drawInbox(){const q=unsorted();$('#inSec').hidden=!q.length;
-  if(q.length){const tot=sum(q);$('#sortGo').innerHTML=`<span class="nb">${q.length}</span><span><b>仕分けしていない明細</b><small>${q.length}件 ・ ${Y(tot)} ・ 1件ずつタップで終わります</small></span><span class="go">仕分ける</span>`}
-  const r=all().filter(t=>t.reviewed!==false).sort((a,b)=>a.date<b.date?1:-1).slice(0,5);$('#recSec').hidden=!r.length;$('#rec').innerHTML=r.map(rowHTML).join('')}
-$('#sortGo').onclick=()=>openSort();
+const whyOf=t=>{const q=AIQ.get(t.id);return q&&q.why||judgeKind(t).why||''};
+let autoT;function autoSort(){clearTimeout(autoT);autoT=setTimeout(runAuto,300)}
+async function runAuto(){if(!ready||(window.claude&&!SNAP))return;const q=unsorted().filter(t=>!BUSY.has(t.id));const unsure=[];let n=0;
+  for(const t of q){const j=judgeKind(t);if(j.sure){BUSY.add(t.id);n++;put(t.id,{...t,reviewed:true,kind:j.kind,auto:true}).finally(()=>BUSY.delete(t.id))}else unsure.push(t)}
+  const ask=unsure.filter(t=>!AIQ.has(t.id));
+  if(SAMPLE&&ask.length&&!aiRun){aiRun=true;ask.forEach(t=>AIQ.set(t.id,null));
+    try{const past=all().filter(x=>x.reviewed!==false&&x.kind).slice(-60).map(x=>`${x.content}|${x.category}|${x.amount}円→${x.kind}`).join('\n');
+      const r=await SAMPLE(`夫婦の家計簿の支出を4つの区分に分ける。日常=食費や日用品などふだんの生活費、特別=旅行・家電・冠婚葬祭など予算外の大きな出費、税=税金・公的な支払い、立替=あとで誰かから返ってくるお金（割り勘の代表払いなど）。
+自信があるときだけ sure:true。迷うなら sure:false にして、本人に聞く理由を why に25字以内で書く。JSON配列だけを返す: [{"id":"…","kind":"日常|特別|税|立替","sure":true,"why":"…"}]
+参考（この家の過去の仕分け）:
+${past}
+分けたい明細:
+${ask.map(t=>`${t.id}|${t.content}|${t.category}|${t.amount}円|${dOf(t)} ${tOf(t)}|${t.method}`).join('\n')}`,{modelTier:'default'});
+      const m=String((r&&r.text)||'').match(/\[[\s\S]*\]/);const L=m?JSON.parse(m[0]):[];
+      for(const o of L){if(!o||!KINDS.includes(o.kind))continue;const t=TX.get(o.id);if(!t||t.reviewed!==false)continue;
+        if(o.sure===true){n++;BUSY.add(t.id);put(t.id,{...t,reviewed:true,kind:o.kind,auto:true}).finally(()=>BUSY.delete(t.id))}else AIQ.set(t.id,{kind:o.kind,why:String(o.why||'').slice(0,40)})}}
+    catch(e){}for(const t of ask)if(AIQ.get(t.id)===null)AIQ.set(t.id,{});aiRun=false}
+  if(n){AUTO.n+=n;AUTO.at=Date.now();refresh()}}
+const AUTO={n:0,at:0};
+function drawInbox(){const q=unsorted(),wait=q.filter(t=>BUSY.has(t.id)||(SAMPLE&&AIQ.get(t.id)===null)),ask=q.filter(t=>!wait.includes(t));
+  $('#inSec').hidden=!q.length&&!AUTO.n;
+  if(ask.length)$('#sortGo').className='sortgo',$('#sortGo').innerHTML=`<span class="nb">${ask.length}</span><span><b>AIが迷った明細</b><small>${esc(whyOf(ask[0]))}${ask.length>1?` ほか${ask.length-1}件`:''}</small></span><span class="go">答える</span>`;
+  else $('#sortGo').className='sortgo ok',$('#sortGo').innerHTML=`<span class="autol">✓ ${wait.length?'AIが仕分け中…':`AIが <b>${AUTO.n}件</b> を自動で仕分けました。違っていたら下の明細をタップ`}</span>`;
+  const r=all().filter(t=>t.reviewed!==false).sort((a,b)=>a.date<b.date?1:-1).slice(0,6);$('#recSec').hidden=!r.length;$('#rec').innerHTML=r.map(rowHTML).join('');
+  autoSort()}
+$('#sortGo').onclick=()=>{if($('#sortGo').classList.contains('ok'))return;openSort()};
 $('#recAll').onclick=()=>{location.hash='ledger';setTimeout(()=>{const l=$('#lsH');if(l)l.scrollIntoView({block:'start'})},80)};
 let SO=null;
-function openSort(){const q=unsorted();if(!q.length){toast('仕分けする明細はありません');return}SO={ids:q.map(t=>t.id),i:0,hist:[],cats:false};$('#sortm').hidden=false;document.body.style.overflow='hidden';drawSort()}
-function closeSort(){$('#sortm').hidden=true;$('#sortm').innerHTML='';document.body.style.overflow='';const n=SO?SO.hist.length:0;SO=null;refresh();if(n)toast(`${n}件を仕分けました`)}
+function openSort(){const q=unsorted().filter(t=>!BUSY.has(t.id));if(!q.length){toast('迷っている明細はありません');return}SO={ids:q.map(t=>t.id),i:0,hist:[],cats:false};$('#sortm').hidden=false;document.body.style.overflow='hidden';drawSort()}
+function closeSort(){$('#sortm').hidden=true;$('#sortm').innerHTML='';document.body.style.overflow='';SO=null;refresh()}
 function drawSort(anim){const el=$('#sortm'),n=SO.ids.length,i=SO.i;
-  const hd=`<div class="hd"><b>仕分け</b><span>${Math.min(i+1,n)} / ${n}</span><button class="ib" data-so="x" aria-label="閉じる">✕</button></div><div class="pg"><i style="width:${(i/n*100).toFixed(1)}%"></i></div>`;
-  if(i>=n){const L=SO.hist.map(h=>TX.get(h.id)).filter(Boolean);
-    el.innerHTML=hd+`<div class="bd"><div class="sdone"><div class="em">🎉</div><h2>全部おわり！</h2><p>${L.length}件を仕分けました。まちがえたものはタップで直せます。</p></div><div class="rows">${L.map(rowHTML).join('')}</div></div><div class="sft"><button data-so="undo"${SO.hist.length?'':' disabled'}>↶ 1つ戻す</button><button data-so="x" style="background:var(--btn);color:var(--btnInk)">閉じる</button></div>`;return}
+  if(i>=n){closeSort();toast('ありがとう！ 仕分けおわり');return}
   const t=TX.get(SO.ids[i]);if(!t){SO.ids.splice(i,1);drawSort();return}
-  const sug=kindOf(t),cat=SO.cat&&SO.cat.id===t.id?SO.cat.v:t.category;
-  el.innerHTML=hd+`<div class="bd"><article class="scard${anim?' in':''}" id="scard"><div class="shop">${esc(t.content)}</div><div class="amt n">${Y(t.amount)}</div><div class="meta">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</div>
+  const q=AIQ.get(t.id),sug=(q&&q.kind)||kindOf(t),cat=SO.cat&&SO.cat.id===t.id?SO.cat.v:t.category,why=whyOf(t);
+  el.innerHTML=`<div class="hd"><b>AIが迷った明細</b><span>${i+1} / ${n}</span><button class="ib" data-so="x" aria-label="閉じる">✕</button></div><div class="pg"><i style="width:${(i/n*100).toFixed(1)}%"></i></div>
+    <div class="bd"><article class="scard${anim?' in':''}" id="scard"><div class="shop">${esc(t.content)}</div><div class="amt n">${Y(t.amount)}</div><div class="meta">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</div>
+    ${why?`<div class="why">💡 ${esc(why)}</div>`:''}
     <button class="catb" data-so="cat" aria-expanded="${SO.cats}">${esc(cat)}</button>${SO.cats?`<div class="scats">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}</button>`).join('')}</div>`:''}</article>
-    <p class="shint">青い枠がおすすめ ・ 右スワイプでそのまま決定</p>
-    <div class="kbig">${KINDS.map(k=>`<button data-k="${k}" class="${k===sug?'ai':''}"><span><i style="background:${KCOL[k]}"></i>${k}</span><small>${k===sug?'おすすめ':KHINT[k]}</small></button>`).join('')}</div></div>
+    <div class="kbig">${KINDS.map(k=>`<button data-k="${k}" class="${k===sug?'ai':''}"><span><i style="background:${KCOL[k]}"></i>${k}</span><small>${k===sug?'AIの予想':KHINT[k]}</small></button>`).join('')}</div></div>
     <div class="sft"><button data-so="undo"${SO.hist.length?'':' disabled'}>↶ 1つ戻す</button><button data-so="skip">あとで</button></div>`;
   const c=$('#scard');let x0=null;
   c.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
@@ -665,18 +713,19 @@ $('#sortm').addEventListener('click',e=>{if(!SO)return;const k=e.target.closest(
   if(k){sortPick(k.dataset.k);return}
   if(cb){const t=TX.get(SO.ids[SO.i]);SO.cat={id:t.id,v:cb.dataset.c};SO.cats=false;drawSort();return}
   if(!so)return;const a=so.dataset.so;
-  if(a==='x')closeSort();else if(a==='cat'){SO.cats=!SO.cats;drawSort()}else if(a==='skip'){SO.ids.push(SO.ids.splice(SO.i,1)[0]);SO.cats=false;drawSort(true)}else if(a==='undo')sortUndo()});
-async function sortPick(k){const t=TX.get(SO.ids[SO.i]);if(!t)return;const c=$('#scard');if(c)c.classList.add('out');
-  const cat=SO.cat&&SO.cat.id===t.id?SO.cat.v:t.category,key=norm(t.content);
-  const h={id:t.id,prev:{...t},rules:clone(SET.rules||{}),kindRules:clone(SET.kindRules||{})};SO.hist.push(h);
-  const nt={...t,reviewed:true,kind:k,category:cat};let setCh=false;
-  if(k!==autoKind(t)){SET.kindRules={...(SET.kindRules||{}),[key]:k};setCh=true}
-  if(cat!==t.category){SET.rules={...(SET.rules||{}),[key]:cat};setCh=true}
-  if(setCh)saveSet();SO.i++;SO.cat=null;SO.cats=false;
-  setTimeout(()=>{if(SO)drawSort(true)},180);await put(t.id,nt);
-  if(setCh&&SO)toast(`「${t.content}」は次から ${k}${cat!==t.category?'・'+cat:''} にします`)}
-async function sortUndo(){const h=SO.hist.pop();if(!h)return;SET.rules=h.rules;SET.kindRules=h.kindRules;saveSet();const p={...h.prev};delete p.id;await put(h.id,p);
-  const j=SO.ids.indexOf(h.id);if(j>-1){SO.ids.splice(j,1);if(j<SO.i)SO.i--}SO.ids.splice(SO.i,0,h.id);SO.cats=false;drawSort(true);toast(`${h.prev.content} を戻しました`)}
+  if(a==='x')closeSort();else if(a==='cat'){SO.cats=!SO.cats;drawSort()}else if(a==='skip'){SO.i++;SO.cats=false;drawSort(true)}else if(a==='undo')sortUndo()});
+function sortPick(k){const t=TX.get(SO.ids[SO.i]);if(!t)return;const cat=SO.cat&&SO.cat.id===t.id?SO.cat.v:t.category;
+  SO.hist.push(fixTx(t,{kind:k,category:cat}));SO.i++;SO.cat=null;SO.cats=false;drawSort(true)}
+function sortUndo(){const u=SO.hist.pop();if(!u)return;u();SO.i=Math.max(0,SO.i-1);SO.cats=false;drawSort(true)}
+/* 1タップで直す：区分・カテゴリを変えて、同じお店は次から同じにする。戻す関数を返す */
+function fixTx(t,upd){const key=norm(t.content),prev={...t},pr=clone(SET.rules||{}),pk=clone(SET.kindRules||{}),others=[];
+  const nt={...t,...upd,reviewed:true};delete nt.auto;if(upd.kind&&upd.kind!=='立替')nt.settled=false;
+  if(upd.kind&&upd.kind!==autoKind(t))SET.kindRules={...(SET.kindRules||{}),[key]:upd.kind};
+  if(upd.category&&upd.category!==t.category){SET.rules={...(SET.rules||{}),[key]:upd.category};
+    for(const x of [...TX.values()])if(x.id!==t.id&&norm(x.content)===key&&x.category!==upd.category){others.push({...x});put(x.id,{...x,category:upd.category})}}
+  if(JSON.stringify(pr)!==JSON.stringify(SET.rules)||JSON.stringify(pk)!==JSON.stringify(SET.kindRules))saveSet();
+  put(t.id,nt);refresh();
+  return()=>{SET.rules=pr;SET.kindRules=pk;saveSet();const d={...prev};delete d.id;put(t.id,d);for(const o of others){const x={...o};delete x.id;put(o.id,x)}refresh()}}
 
 /* ---------- これやっていい？ ---------- */
 function parseAsk(s0){let when=0,date='';const mm=s0.match(/(\d{1,2})月(?:(\d{1,2})日)?/);const cur=cycleOf(TODAY);
@@ -982,7 +1031,7 @@ function renderList(){const{now}=anCys(),q=AN.q.trim().toUpperCase();let l=all()
   const dayT={};for(const t of l)dayT[dOf(t)]=(dayT[dOf(t)]||0)+(+t.amount||0);let h='',cd=null,open=false;for(const t of l.slice(0,AN.lim)){const k=dOf(t);if(k!==cd){if(open)h+='</div>';cd=k;h+=`<div class="dh"><span>${md(k)}</span><span class="n">${Y(dayT[k])}</span></div><div class="rows">`;open=true}h+=rowHTML(t)}if(open)h+='</div>';
   $('#list').innerHTML=h||'<p class="empty">該当する明細はありません</p>';$('#anMore').hidden=l.length<=AN.lim;$('#anMore').textContent=`もっと見る（あと${Math.max(0,l.length-AN.lim)}件）`}
 function rowHTML(t){const w=whoOf(t),k=kindOf(t);const c=w==='b'?'var(--wife)':'var(--ai)';
-  return`<button class="row" data-id="${esc(t.id)}"><span class="av" style="--c:${k==='日常'?c:KCOL[k]}">${esc(String(t.content||'?').trim().charAt(0).toUpperCase())}</span><span><div class="nm">${t.reviewed===false?'<span class="newdot"></span>':''}${esc(t.content)}</div><div class="ds">${esc(t.category)} ・ ${esc(nm(w))} ・ ${esc(t.method)} ・ ${esc(tOf(t))}</div></span><span class="am n">${Y(t.amount)}${k!=='日常'?`<small>${k}${k==='立替'?(t.settled?' 済':' 未'):''}</small>`:''}</span></button>`}
+  return`<button class="row" data-id="${esc(t.id)}"><span class="av" style="--c:${k==='日常'?c:KCOL[k]}">${esc(String(t.content||'?').trim().charAt(0).toUpperCase())}</span><span><div class="nm">${t.reviewed===false?'<span class="newdot"></span>':''}${esc(t.content)}${t.auto?'<span class="aitag">AI</span>':''}</div><div class="ds">${esc(t.category)} ・ ${esc(nm(w))} ・ ${esc(t.method)} ・ ${esc(tOf(t))}</div></span><span class="am n">${Y(t.amount)}${k!=='日常'?`<small>${k}${k==='立替'?(t.settled?' 済':' 未'):''}</small>`:''}</span></button>`}
 /* 詳しく見る */
 function sliceOf(dim,val){const cy=dim==='big'||dim==='cycle'?cycles().find(c=>c.start===val):null;
   const fn=dim==='cat'?t=>grp(t)===val:dim==='shop'?t=>shopOf(t)===val:dim==='wdhr'?t=>wdOf(t)+'|'+hrBin(t)===val:dim==='we'?t=>isWE(t)===(val==='週末'):dim==='who'?t=>whoOf(t)===val:dim==='big'?t=>inC(t,cy)&&+t.amount>=10000:t=>inC(t,cy);
@@ -1014,21 +1063,19 @@ async function anAI(){if(!SAMPLE)return;const el=$('#anAIt');el.hidden=false;el.
 時間帯:${HR.map(x=>x[0]+sum(N.filter(t=>hrBin(t)===x[0]))).join(' ')}
 自動で見つけた気づき:${I.map(x=>x.h).join(' / ')||'なし'}`,{modelTier:'default'});el.textContent=((r&&r.text)||'').trim()||'—'}catch(e){el.textContent='AIに問い合わせできませんでした。'}}
 document.addEventListener('click',e=>{const b=e.target.closest('.row[data-id]');if(b)openTx(b.dataset.id)});
-function openTx(id){const t=TX.get(id);if(!t)return;let kind=kindOf(t),cat=t.category;
-  sheet(`<div class="shd"><h2>${esc(t.content)}</h2>${X}</div><div class="n" style="font:700 36px var(--num)">${Y(t.amount)}</div><p class="lead" style="margin:2px 0 14px">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}</p>
-  <div class="fld"><span>区分</span></div><div class="seg" id="tk2" style="margin-top:-8px">${KINDS.map(k=>`<button class="${k===kind?'on':''}" data-k="${k}">${k}</button>`).join('')}</div>
-  <label class="chk" id="stl" ${kind==='立替'?'':'hidden'}><input type="checkbox" id="st" ${t.settled?'checked':''}>精算済み（お金が戻った）</label>
-  <div class="fld"><span>カテゴリ</span></div><div class="catg" id="cg" style="margin-top:-8px">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===cat?'on':''}">${esc(c)}</button>`).join('')}</div>
-  <label class="chk"><input type="checkbox" id="rl" checked>「${esc(t.content)}」は次からもこの区分・カテゴリにする</label>
-  <div class="fld"><label for="sa">自分たちの負担額（割り勘のとき）</label><input id="sa" type="number" inputmode="numeric" value="${+t.amount}"></div>
-  <div class="two"><button class="btn" id="sv">保存</button><button class="btn g" id="dl">削除</button></div>`);
-  $('#tk2').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;kind=b.dataset.k;[...$('#tk2').children].forEach(x=>x.classList.toggle('on',x===b));$('#stl').hidden=kind!=='立替'};
-  $('#cg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;[...$('#cg').children].forEach(x=>x.classList.toggle('on',x===b))};
-  $('#sv').onclick=async()=>{const prev={...t},pr=clone(SET.rules||{}),pk=clone(SET.kindRules||{});const amt=Math.round(+$('#sa').value||0),upd={category:cat,kind,reviewed:true,settled:kind==='立替'?$('#st').checked:false};if(amt!==+t.amount){upd.amount=amt;if(t.gross==null)upd.gross=+t.amount}
-    if($('#rl').checked){const k=norm(t.content);if(cat!==t.category)SET.rules={...(SET.rules||{}),[k]:cat};if(kind!==kindOf(t))SET.kindRules={...(SET.kindRules||{}),[k]:kind};if(cat!==t.category||kind!==kindOf(t)){saveSet();if(cat!==t.category){let n=0;for(const x of [...TX.values()])if(norm(x.content)===k&&x.id!==id&&x.category!==cat){await put(x.id,{...x,category:cat});n++}if(n)toast(`同じお店の${n}件も変更しました`)}}}
-    await put(id,{...t,...upd});close();refresh();
-    toast('直しました',{label:'取り消す',fn:async()=>{const d={...prev};delete d.id;SET.rules=pr;SET.kindRules=pk;saveSet();await put(id,d);refresh();toast('元に戻しました')}})};
-  let arm=false;$('#dl').onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}await del(id);close();refresh();toast('削除しました')}}
+function openTx(id){const t=TX.get(id);if(!t)return;const kind=kindOf(t);
+  sheet(`<div class="shd"><h2>${esc(t.content)}</h2>${X}</div><div class="n" style="font:700 34px var(--num)">${Y(t.amount)}</div><p class="lead" style="margin:2px 0 4px">${esc(md(dOf(t)))} ${esc(tOf(t))} ・ ${esc(nm(whoOf(t)))} ・ ${esc(t.method)}${t.auto?' ・ AIが仕分け':''}</p>
+  <div class="sh5">区分 ・ タップで決まります</div><div class="kbig sm" id="tk2">${KINDS.map(k=>`<button data-k="${k}" class="${k===kind?'on':''}"><span><i style="background:${KCOL[k]}"></i>${k}</span></button>`).join('')}</div>
+  ${kind==='立替'?`<label class="chk" style="margin-top:12px"><input type="checkbox" id="st" ${t.settled?'checked':''}>精算済み（お金が戻った）</label>`:''}
+  <div class="sh5">カテゴリ ・ タップで決まります</div><div class="catg" id="cg">${CATS.map(c=>`<button data-c="${esc(c)}" class="${c===t.category?'on':''}">${esc(c)}</button>`).join('')}</div>
+  <details class="more"><summary>金額を変える・削除</summary><div class="fld"><label for="sa">自分たちの負担額（割り勘のとき）</label><input id="sa" type="number" inputmode="numeric" value="${+t.amount}"></div><div class="two"><button class="btn" id="sv">金額を保存</button><button class="btn g" id="dl" style="background:var(--card2)">削除</button></div></details>`);
+  const done=(u,msg)=>{close();toast(msg,{label:'取り消す',fn:()=>{u();toast('元に戻しました')}})};
+  $('#tk2').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(k===kind&&t.reviewed!==false){close();return}done(fixTx(t,{kind:k}),`${k} にしました`)};
+  $('#cg').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c===t.category){close();return}done(fixTx(t,{category:c}),`${c} にしました`)};
+  if($('#st'))$('#st').onchange=e=>{put(id,{...t,settled:e.target.checked,reviewed:true});refresh();toast(e.target.checked?'精算済みにしました':'未精算に戻しました')};
+  $('#sv').onclick=async()=>{const amt=Math.round(+$('#sa').value||0);if(amt===+t.amount){close();return}const prev={...t};await put(id,{...t,amount:amt,gross:t.gross==null?+t.amount:t.gross,reviewed:true});refresh();
+    done(()=>{const d={...prev};delete d.id;put(id,d);refresh()},`負担額を ${Y(amt)} にしました`)};
+  let arm=false;$('#dl').onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}const prev={...t};await del(id);refresh();done(()=>{const d={...prev};delete d.id;put(id,d);refresh()},'削除しました')}}
 $('#fab').onclick=()=>{let me='a';try{me=localStorage.getItem('fk.me')||'a'}catch(e){}let who=me,kind='日常';
   sheet(`<div class="shd"><h2>手入力で記録</h2>${X}</div>
   <div class="seg" id="nw">${['a','b'].map(w=>`<button data-w="${w}" class="${w===me?'on':''}">${esc(nm(w))}</button>`).join('')}</div>
@@ -1088,18 +1135,18 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
 function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='ledger';render();if(ch)scrollTo({top:0})}
-function render(){if(!ready)return;if(SO&&SO.i>=SO.ids.length&&!$('#sortm').hidden)drawSort();if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look')renderLook();if(cv==='ledger')renderLedger();$('#lookBd').hidden=!pendingMeeting()}
-let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render()},40)}
+function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look')renderLook();if(cv==='ledger')renderLedger();$('#lookBd').hidden=!pendingMeeting()}
+let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render();autoSort()},40)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ================= boot ================= */
 try{const L=JSON.parse(localStorage.getItem('fk.local')||'null');if(L){(L.tx||[]).forEach(t=>TX.set(t.id,t));(L.goals||[]).forEach(g=>GOALS.set(g.id,g));(L.events||[]).forEach(e=>EVENTS.set(e.id,e));(L.meets||[]).forEach(([k,v])=>MEETS.set(k,v));Object.assign(SET,L.set||{})}}catch(e){}
 learn();ready=true;show(location.hash.slice(1)||'home');updSync();
-let autoDone=false;const C=window.claude;
+let autoDone=false,SNAP=false;const C=window.claude;
 if(C&&typeof C.use==='function'){
   C.use('db').then(db=>{if(!db)return;DB=db;const lt=setTimeout(()=>err('データの読み込みに時間がかかっています…'),10000);
     const mapSnap=(s,map)=>{map.clear();for(const d of s.docs)map.set(d.id,{...d.data(),id:d.id})};
-    db.collection('tx').onSnapshot(s=>{clearTimeout(lt);err('');mapSnap(s,TX);refresh();
+    db.collection('tx').onSnapshot(s=>{clearTimeout(lt);err('');mapSnap(s,TX);SNAP=true;refresh();
       if(!autoDone){autoDone=true;setTimeout(()=>{const a=SYNC.at?Date.parse(SYNC.at):0;if(Date.now()-a>60*6e4)sync(false)},2500)}},()=>{clearTimeout(lt);err('データを読み込めませんでした。共有の権限を確認してください。')});
     db.collection('goals').onSnapshot(s=>{mapSnap(s,GOALS);refresh()},()=>{});
     db.collection('events').onSnapshot(s=>{mapSnap(s,EVENTS);refresh()},()=>{});
@@ -1109,7 +1156,7 @@ if(C&&typeof C.use==='function'){
     db.collection('meta').doc('murmurs').onSnapshot(s=>{if(s.exists){MUR={...s.data()};if(cv==='look')renderLook()}},()=>{});
   }).catch(()=>{});
   C.use('mcp').then(m=>{MCP=m}).catch(()=>{});
-  C.use('sample').then(s=>{SAMPLE=s;if(cv==='look')renderLook()}).catch(()=>{});
+  C.use('sample').then(s=>{SAMPLE=s;autoSort();if(cv==='look')renderLook()}).catch(()=>{});
 }
 }
 </script>
