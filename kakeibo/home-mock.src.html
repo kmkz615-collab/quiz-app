@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ふたりの家計 ホームの見本</title>
-<meta name="claude:search" content="夫婦の家計アプリのホーム画面の見本を2つの見た目で比べるページです。今日・今週・今月あといくら使えるかを横スワイプのカードで見て、「これやっていい？」に旅行や買い物を入れると判定が返り、新着の明細を日常・特別・税に仕分けられます。夜の雰囲気とApple風の清潔な見た目を切り替えられます。">
+<meta name="claude:search" content="夫婦の家計アプリのホーム画面の見本です。今日・今週・今月あといくら使えるかを横スワイプのカードで見て、「これやっていい？」に旅行や買い物を入れると判定が返り、新着の明細を日常・特別・税に仕分けられます。Apple風の清潔な見た目です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
@@ -21,13 +21,13 @@
 @media(prefers-color-scheme:dark){.B{--bg:#000;--ink:#f5f5f7;--mute:#98989f;--line:rgba(255,255,255,.08);--card:#1c1c1e;--card2:#1c1c1e;--good:#30d158;--warn:#ffd60a;--bad:#ff453a;--ai:#64a8ff;--btn:#f5f5f7;--btnInk:#000;--tab:rgba(28,28,30,.86);--shadow:none;color-scheme:dark}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0}
+html,body{margin:0;overflow-x:hidden;overscroll-behavior:none;width:100%}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--jp);overflow-x:clip;transition:background .3s}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--ai);outline-offset:2px}
 .n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
-.app{max-width:460px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+.app{max-width:460px;margin:0 auto;overflow-x:clip;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(110px + env(safe-area-inset-bottom,0px))}
 .sw{display:flex;gap:4px;padding:4px;border-radius:99px;background:var(--card2);border:1px solid var(--line);margin:0 auto 14px;width:max-content}
 .sw button{height:36px;padding:0 16px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:800;color:var(--mute)}
 .sw button.on{background:var(--btn);color:var(--btnInk)}
@@ -37,9 +37,9 @@ button{cursor:pointer}
 .top .sync i{width:7px;height:7px;border-radius:50%;background:var(--good)}
 .A .top .sync i{box-shadow:0 0 8px var(--good)}
 /* swipe cards */
-.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:4px 16px 6px;gap:12px}
+.deck{display:flex;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:4px 16px 6px;gap:12px}
 .deck::-webkit-scrollbar{display:none}
-.pc{flex:0 0 100%;scroll-snap-align:center;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 20px 20px;position:relative}
+.pc{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 20px 20px;position:relative}
 .A .pc{padding:18px 4px 14px}
 .pc .k{font-size:13px;color:var(--mute);font-weight:700;display:flex;justify-content:space-between}
 .pc .big{font:300 clamp(52px,16vw,72px)/1 var(--num);letter-spacing:-.05em;margin:8px 0 4px;color:var(--good)}
@@ -105,7 +105,7 @@ button{cursor:pointer}
 .alert{margin-top:12px;display:flex;gap:10px;align-items:center;font-size:13px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--bad) 10%,transparent)}
 .alert b{color:var(--bad)}
 /* tabs */
-.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:5px;border-radius:99px;background:var(--tab);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:9}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;padding:5px;border-radius:99px;background:var(--tab);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:9;will-change:transform}
 .tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:74px;height:52px;border:0;border-radius:99px;background:none;color:var(--mute);font-size:10.5px;font-weight:800}
 .tabs svg{width:21px;height:21px}
 .tabs button.on{color:var(--ink);background:var(--line)}
@@ -116,9 +116,8 @@ button{cursor:pointer}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body class="A">
+<body class="B">
 <div class="app">
-  <div class="sw" role="group" aria-label="見た目の切り替え"><button data-s="A" class="on">A 夜の雰囲気</button><button data-s="B">B Apple風</button></div>
   <header class="top"><h1>ふたりの家計</h1><span class="sync"><i></i>12分前に取り込み</span></header>
 
   <div class="deck" id="deck" aria-label="使える額。横にスワイプで今日・今週・今月"></div>
@@ -163,9 +162,7 @@ const dnum=k=>{const[a,b,c]=k.split('-').map(Number);return Math.round(Date.UTC(
 const addD=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
 const TODAY=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 let tt;const toast=s=>{const t=$('#toast');t.textContent=s;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)};
-try{const s=localStorage.getItem('hm.style');if(s==='B')setStyle('B')}catch(e){}
 function setStyle(s){document.body.className=s;document.querySelectorAll('.sw button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));try{localStorage.setItem('hm.style',s)}catch(e){}}
-$('.sw').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setStyle(b.dataset.s)});
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast('見本ではホームだけです'));
 
 /* ---------- money model: 日常 / 特別 / 税 ---------- */
