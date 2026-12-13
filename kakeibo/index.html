@@ -196,6 +196,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .btn{height:50px;padding:0 18px;border-radius:99px;border:0;background:var(--btn);color:var(--btnInk);font-weight:900;font-size:15px;width:100%}
 .btn.g{background:var(--card);color:var(--ink)}
 .btn:disabled{opacity:.45}
+.ocr{display:grid;gap:8px;margin-bottom:12px}.ocr .row{background:var(--card);border-radius:14px;padding:10px;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center}.ocr .row input[type=checkbox]{width:22px;height:22px;accent-color:var(--good)}.ocr .row .f{display:grid;grid-template-columns:1fr 1fr;gap:6px}.ocr .row input:not([type=checkbox]),.ocr .row select{font-size:16px;height:40px;padding:0 10px;border-radius:10px;border:0;background:var(--card2);color:var(--ink);width:100%;min-width:0}.ocr .row .w{grid-column:1/-1}.ocr .dup{grid-column:2;font-size:12px;color:var(--bad);font-weight:700}
 .chk{display:flex;gap:10px;align-items:center;font-size:13.5px;margin:4px 0 14px}
 .chk input{width:22px;height:22px;accent-color:var(--good);flex:none}
 .sig{display:flex;align-items:center;gap:12px;margin:4px 0 12px}
@@ -1385,6 +1386,7 @@ function openTx(id){const t=TX.get(id);if(!t)return;const kind=kindOf(t);
   let arm=false;$('#dl').onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}const prev={...t};await del(id);refresh();done(()=>{const d={...prev};delete d.id;put(id,d);refresh()},'削除しました')}}
 $('#fab').onclick=()=>{let me='a';try{me=localStorage.getItem('fk.me')||'a'}catch(e){}let who=me,kind='日常';
   sheet(`<div class="shd"><h2>手入力で記録</h2>${X}</div>
+  ${SAMPLE&&IMG_OK?`<button class="btn g" id="ocrB" style="margin-bottom:14px">📷 レシート・ENEOSのスクショから読み取る</button><input type="file" id="ocrF" accept="image/*" multiple hidden>`:''}
   <div class="seg" id="nw">${['a','b'].map(w=>`<button data-w="${w}" class="${w===me?'on':''}">${esc(nm(w))}</button>`).join('')}</div>
   <div class="fld"><label for="na">金額</label><input id="na" type="number" inputmode="numeric" placeholder="0" style="font:700 28px var(--num);height:60px"></div>
   <div class="fld"><label for="nc">内容・お店</label><input id="nc" maxlength="40" placeholder="例：八百屋"></div>
@@ -1397,7 +1399,27 @@ $('#fab').onclick=()=>{let me='a';try{me=localStorage.getItem('fk.me')||'a'}catc
   $('#nc').addEventListener('change',e=>{$('#nk').value=guessCat(e.target.value)});
   $('#ns').onclick=async()=>{const a=Math.round(+$('#na').value);if(!(a>0)){toast('金額を入れてください');return}const d=$('#nd').value||TODAY,c=$('#nc').value.trim()||$('#nk').value,now=new Date();
     await put('m-'+Date.now().toString(36),{date:`${d}T${pad(now.getHours())}:${pad(now.getMinutes())}:00+09:00`,amount:a,content:c,category:$('#nk').value,kind,method:$('#nmt').value,manual:true,source:'manual',by:who,reviewed:true});close();refresh();toast(`${c} ${Y(a)} を記録しました`)};
+  if($('#ocrB')){$('#ocrB').onclick=()=>$('#ocrF').click();$('#ocrF').onchange=e=>{const fs=[...e.target.files].slice(0,6);if(fs.length)ocrRun(fs,who)}}
   setTimeout(()=>$('#na').focus(),80)};
+
+/* ================= receipt / screenshot OCR ================= */
+let IMG_OK=false;
+function shrink(f){return new Promise((ok,ng)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):ng(new Error('img')),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);ng(new Error('img'))};im.src=u})}
+async function ocrRun(files,who){sheet(`<div class="shd"><h2>読み取り中…</h2>${X}</div><p class="lead">${files.length}枚の画像をAIが読んでいます。10〜20秒ほどかかります。</p>`);
+  let items;try{const imgs=await Promise.all(files.map(shrink));
+    const r=await SAMPLE.json(`夫婦の家計簿。画像は日本のレシート、またはENEOSアプリなどの給油・支払い履歴のスクリーンショット。支払い1回ごとに1件として、JSONだけを返す: {"items":[{"date":"YYYY-MM-DD","store":"店名","amount":税込の支払合計(整数円),"liters":給油量(数値。給油でなければnull),"category":"次のどれか: ${CATS.join('/')}"}]}
+ルール: レシートは1枚=1件で、品目ではなく合計(お釣りや預り金ではなく支払額)。スクショに複数の支払いがあれば全部。年が書かれていなければ${TODAY.slice(0,4)}年(未来の日付になるなら前年)。給油・ガソリンは自動車。読めない値はnull。推測で数字を作らない。`,{images:imgs,modelTier:'default'});
+    items=(r&&r.items||[]).filter(x=>x&&+x.amount>0)}catch(e){sheet(`<div class="shd"><h2>読み取れませんでした</h2>${X}</div><p class="lead">${e&&e.code==='rate_limited'?'混み合っています。少し待ってからもう一度お試しください。':'画像を変えるか、手入力してください。'}</p>`);return}
+  if(!items.length){sheet(`<div class="shd"><h2>支払いが見つかりませんでした</h2>${X}</div><p class="lead">金額が写っている画像か確認してください。</p>`);return}
+  const dupOf=x=>all().some(t=>Math.abs(+t.amount)===Math.round(+x.amount)&&String(t.date).slice(0,10)===x.date);
+  items=items.map(x=>({date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:TODAY,content:(String(x.store||'').trim()||'レシート').slice(0,30)+(x.liters>0?`（${(+x.liters).toFixed(2)}L）`:''),amount:Math.round(+x.amount),category:CATS.includes(x.category)?x.category:guessCat(x.store||''),gas:x.liters>0}));
+  const M=['SMBC','家族','現金','PayPay','SBIデビット','その他'];
+  sheet(`<div class="shd"><h2>読み取り結果</h2>${X}</div><p class="lead" style="margin:-4px 0 12px">内容を確かめて、違うところは直してから記録してください。</p>
+  <div class="ocr">${items.map((x,i)=>{const d=dupOf(x);return`<div class="row"><input type="checkbox" id="oc${i}" ${d?'':'checked'} aria-label="${esc(x.content)}を記録する"><input class="w" id="on${i}" value="${esc(x.content)}" maxlength="40" aria-label="内容" style="grid-column:2"><span></span><div class="f"><input id="oa${i}" type="number" inputmode="numeric" value="${x.amount}" aria-label="金額"><input id="od${i}" type="date" value="${x.date}" aria-label="日付"><select id="ok${i}" aria-label="カテゴリ">${CATS.map(c=>`<option${c===x.category?' selected':''}>${c}</option>`).join('')}</select><select id="om${i}" aria-label="支払い方法">${M.map(m=>`<option>${m}</option>`).join('')}</select></div>${d?'<span></span><div class="dup">同じ日・同じ金額の明細がもうあります</div>':''}</div>`}).join('')}</div>
+  <button class="btn" id="oS">チェックしたものを記録</button>`);
+  $('#oS').onclick=async()=>{let n=0,tot=0;const base=Date.now();for(let i=0;i<items.length;i++){if(!$('#oc'+i).checked)continue;const a=Math.round(+$('#oa'+i).value);if(!(a>0))continue;
+      await put('m-'+(base+i).toString(36),{date:`${$('#od'+i).value||TODAY}T12:00:00+09:00`,amount:a,content:$('#on'+i).value.trim()||'レシート',category:$('#ok'+i).value,method:$('#om'+i).value,manual:true,source:items[i].gas?'gas':'ocr',by:who,reviewed:true});n++;tot+=a}
+    close();refresh();toast(n?`${n}件 ${Y(tot)} を記録しました`:'記録するものがありませんでした')}}
 
 /* ================= Gmail sync ================= */
 const PARSE=[
@@ -1463,7 +1485,7 @@ if(C&&typeof C.use==='function'){
     db.collection('meta').doc('murmurs').onSnapshot(s=>{if(s.exists){MUR={...s.data()};if(cv==='look')renderLook()}},()=>{});
   }).catch(()=>{});
   C.use('mcp').then(m=>{MCP=m}).catch(()=>{});
-  C.use('sample').then(s=>{SAMPLE=s;autoSort();if(cv==='look')renderLook()}).catch(()=>{});
+  C.use('sample').then(async s=>{SAMPLE=s;try{IMG_OK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){}autoSort();if(cv==='look')renderLook()}).catch(()=>{});
 }
 }
 </script>
