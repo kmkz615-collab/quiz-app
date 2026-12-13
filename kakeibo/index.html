@@ -63,6 +63,8 @@ button:active:not(:disabled){scale:.97}
 .pc .big.bad{color:var(--bad)}
 .pc .of{font-size:13px;color:var(--mute)}
 .pc .of b{color:var(--ink);font:600 13px var(--num)}
+.wks{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;width:100%;border:0;background:none;padding:0;color:inherit}.wks span{display:grid;gap:3px;justify-items:center;font-size:11px;color:var(--mute);font-weight:700}.wks i{width:100%;height:22px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff}.wks i.ok{background:var(--good)}.wks i.ov{background:var(--bad)}.wks i.fut{background:none;border:1.5px dashed var(--line,rgba(127,127,127,.35));color:var(--mute)}.wks em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--ai);font-weight:800;text-align:right}
+.wkr{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card2);font-size:14px}.wkr small{display:block;color:var(--mute);font-size:12px}.wkr b{font:700 15px var(--num)}.wkr .ok{color:var(--good)}.wkr .ov{color:var(--bad)}.wkr .fu{color:var(--mute)}
 .meter{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 12px;position:relative;overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
 .meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.45}
@@ -794,6 +796,8 @@ const pastFull=()=>{const c=cycleOf(TODAY);return cycles().filter(x=>x.end<c.sta
 const rtaxOn=k=>!!(SET.rtaxFrom&&(k||TODAY)>=cycleOf(SET.rtaxFrom).start&&+SET.rtax>0);
 const AVAIL=k=>(+SET.income)-(rtaxOn(k)?+SET.rtax:0)-(+SET.fixed)-(+SET.nisa)-(+SET.pocket);
 const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
+/* fixed daily target: the cycle budget spread over its days, weekends 1.6x (sums to the budget) */
+const dayBase=(c,B)=>{let W=0;for(let i=0;i<c.days;i++)W+=dayW(addD(c.start,i));return B/(W||1)},dayLim=(c,B,k)=>dayBase(c,B)*dayW(k);
 let cache={};const memo=(k,f)=>k in cache?cache[k]:(cache[k]=f());
 const invalidate=()=>{cache={}};
 /* daily budget: history average trimmed ~5%; food group split by the latest cycle (older records lumped 外食 into 食費) */
@@ -808,7 +812,7 @@ const plan=()=>memo('plan',()=>{const p=SET.plan&&Object.keys(SET.plan).length?S
 const budget=()=>Object.values(plan()).reduce((a,b)=>a+b,0);
 function cstat(c){return memo('cs'+c.start,()=>{const tx=all().filter(t=>inC(t,c)),by={日常:0,特別:0,税:0,立替:0};for(const t of tx)by[kindOf(t)]+=+t.amount||0;
   const daily=tx.filter(t=>kindOf(t)==='日常'),cat={};for(const t of daily){const k=itemOf(t.category).k;cat[k]=(cat[k]||0)+(+t.amount)}
-  return{c,tx,daily,by,cat,saved:AVAIL(c.start)-by.日常-by.特別-by.税}})}
+  return{c,tx,daily,by,cat,saved:AVAIL(c.start)-by.日常-by.特別-(taxEx()?0:by.税),savedAll:AVAIL(c.start)-by.日常-by.特別-by.税}})}
 const taxEx=()=>{try{return localStorage.getItem('fk.poolx')!=='0'}catch(e){return true}};
 const evUsed=e=>sum(all().filter(t=>t.ev===e.id)),evLeft=e=>Math.max(0,(+e.amount||0)-evUsed(e));
 function pool(){return memo('pool',()=>pastFull().slice(-12).reduce((s,c)=>s+cstat(c).saved,0))}
@@ -818,9 +822,9 @@ function state(){return memo('state',()=>{const c=cycleOf(TODAY),cs=cstat(c),B=b
   let ws=0,ww=0;const dow=fromKey(TODAY).getDay(),toSun=dow===0?0:7-dow;for(let k=TODAY;k<=c.end;k=addD(k,1)){ws+=dayW(k);if(dnum(k)-dnum(TODAY)<=toSun)ww+=dayW(k)}
   const unit=Math.max(0,B-(spent-spentT)-evD)/(ws||1);
   let wk=addD(TODAY,-(dow===0?6:dow-1));if(wk<c.start)wk=c.start;const weekSpent=sum(cs.daily.filter(t=>inR(t,wk,TODAY)));
-  const todayB=unit*dayW(TODAY),weekB=unit*ww+(weekSpent-spentT);
+  let weekB=0;for(let k=wk;k<=c.end&&dnum(k)-dnum(TODAY)<=toSun;k=addD(k,1))weekB+=dayLim(c,B,k);const todayB=unit*dayW(TODAY);
   const paceB=B*el/c.days,ratio=el>4?Math.min(1.6,Math.max(.6,spent/Math.max(1,paceB))):1,land=spent+Math.max((B-paceB)*ratio,evD);
-  const save=AVAIL()-land-cs.by.特別-cs.by.税-evS;
+  const save=AVAIL()-land-cs.by.特別-(taxEx()?0:cs.by.税)-evS;
   const pl=plan(),cats=ITEMS.map(it=>{const pv=pl[it.k]*el/c.days,av=cs.cat[it.k]||0;return{k:it.k,b:pl[it.k],pv,av,over:av-pv>Math.max(3000,pv*.2)}});
   return{c,cs,B,el,left:c.days-el,spent,spentT,unit,ws,dow,toSun,todayB,todayLeft:todayB-spentT,weekB,weekSpent,weekLeft:weekB-weekSpent,monthLeft:B-spent-evD,land,save,cats,evD,evS,card:sum(cs.tx.filter(t=>CARD.has(t.method)))}})}
 function detectSubs(){return memo('subs',()=>{const by={};for(const t of all()){if(!t.content||t.amount<=0)continue;(by[norm(t.content)]=by[norm(t.content)]||[]).push(t)}const out=[];
@@ -835,15 +839,26 @@ function renderHome(){const s=state();
   const tomorrow=s.todayLeft>0&&s.ws>dayW(TODAY)?s.todayLeft/(s.ws-dayW(TODAY))*dayW(addD(TODAY,1)):0;
   const C=[{k:'今日',sub:`${ms(TODAY)}（${WD[s.dow]}）`,v:s.todayLeft,of:`今日の目安 <b>${Y(s.todayB)}</b> ・ 使った <b>${Y(s.spentT)}</b>`,pct:s.spentT/Math.max(1,s.todayB),
       ifs:s.todayLeft>=0?['good',`このまま使わなければ、明日の目安が <b>${Y(tomorrow)}</b> 増えます。`]:['bad',`今日は <b>${Y(-s.todayLeft)} 超え</b>。明日からの目安が少し下がります。`]},
-    {k:'今週',sub:`日曜まで あと${s.toSun+1}日`,v:s.weekLeft,of:`今週の目安 <b>${Y(s.weekB)}</b> ・ 使った <b>${Y(s.weekSpent)}</b>`,pct:s.weekSpent/Math.max(1,s.weekB),
-      ifs:s.weekLeft<0?['bad',`今週は <b>${Y(-s.weekLeft)} 超え</b>。来週の目安で調整されます。`]:(s.dow>=4||s.dow===0)?['warn',`週末は平日の1.6倍の前提です。土日は1日 <b>${Y(s.unit*1.6)}</b> までが目安。`]:['good',`平日は1日 <b>${Y(s.unit)}</b> まで。週末の分を残しておく計算です。`]},
+    {k:'今週',wk:1,sub:`日曜まで あと${s.toSun+1}日`,v:s.weekLeft,of:`今週の目安 <b>${Y(s.weekB)}</b> ・ 使った <b>${Y(s.weekSpent)}</b>`,pct:s.weekSpent/Math.max(1,s.weekB),
+      ifs:s.weekLeft<0?['bad',`今週は <b>${Y(-s.weekLeft)} 超え</b>。残りの日をおさえるほど今月が楽になります。`]:(s.dow>=4||s.dow===0)?['warn',`週末は平日の1.6倍の前提です。土日は1日 <b>${Y(dayBase(s.c,s.B)*1.6)}</b> が目安。`]:['good',`平日は1日 <b>${Y(dayBase(s.c,s.B))}</b> が目安。週末の分を残しておく計算です。`]},
     {k:'今月',sub:`${s.c.m}/10締め ・ あと${s.left}日`,v:s.monthLeft,of:`日常の予算${rough()?'（目安）':''} <b>${Y(s.B)}</b> ・ 使った <b>${Y(s.spent)}</b>`,pct:s.spent/Math.max(1,s.B),mark:s.el/s.c.days,
       ifs:s.save>=0?['good',`このままなら今月は <b>${Y(s.save)} 貯金</b> できそう。`]:['bad',`このままだと今月は <b>${Y(-s.save)} 足りません</b>（約${recoup(-s.save)}か月で取り戻せます）。`]}];
   const col=p=>p>1?'var(--bad)':p>.85?'var(--warn)':'var(--good)';
-  $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div><div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
+  $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div>${c.wk?wkStrip():''}<div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
   onDeck();
   const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];$('#alert').hidden=!ov;if(ov)$('#alert').innerHTML=`<span>⚠︎</span><span><b>${esc(ov.k)}</b> が予算のペースより ${Y(ov.av-ov.pv)} 多め</span>`;
   drawInbox()}
+function weekDays(){const s=state(),c=s.c,dow=fromKey(TODAY).getDay(),mon=addD(TODAY,-(dow===0?6:dow-1)),out=[];
+  for(let i=0;i<7;i++){const k=addD(mon,i),inCy=k>=c.start&&k<=c.end,fut=k>TODAY,v=sum(s.cs.daily.filter(t=>dOf(t)===k)),lim=dayLim(c,s.B,k);out.push({k,inCy,fut,v,lim,ov:!fut&&v>lim})}return out}
+function wkStrip(){const w=weekDays();return`<button class="wks" data-wk>${w.map(d=>`<span aria-hidden="true">${WD[fromKey(d.k).getDay()]}<i class="${!d.inCy?'':d.fut?'fut':d.ov?'ov':'ok'}">${!d.inCy?'':d.fut?'':d.ov?'×':'○'}</i></span>`).join('')}<span class="sr">${w.filter(d=>d.inCy&&!d.fut).map(d=>WD[fromKey(d.k).getDay()]+(d.ov?'オーバー':'目安内')).join('、')}</span><em>日ごとに見る →</em></button>`}
+function openWeek(){const s=state(),w=weekDays().filter(d=>d.inCy),past=w.filter(d=>!d.fut),fut=w.filter(d=>d.fut),ok=past.filter(d=>!d.ov).length,ov=past.length-ok,diff=past.reduce((a,d)=>a+d.lim-d.v,0);
+  sheet(`<div class="shd"><h2>今週の日ごとのまとめ</h2>${X}</div>
+  <p class="lead" style="margin:-4px 0 10px">目安内 <b>${ok}日</b> ・ オーバー <b>${ov}日</b> ・ ここまでの合計は目安より <b class="n" style="color:${diff>=0?'var(--good)':'var(--bad)'}">${diff>=0?Y(diff)+' 少ない':Y(-diff)+' 多い'}</b></p>
+  ${w.map(d=>`<${d.fut?'div':'button'} class="wkr" ${d.fut?'':`data-day="${d.k}"`} style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;color:inherit"><span>${esc(md(d.k))}${d.k===TODAY?'<small>今日</small>':''}</span><span>${d.fut?`<small>使っていい目安</small>`:`<b>${Y(d.v)}</b><small>目安 ${Y(d.lim)}</small>`}</span>${d.fut?`<b class="fu">${Y(d.lim)}</b>`:`<b class="${d.ov?'ov':'ok'}">${d.ov?'+'+Y(d.v-d.lim):'−'+Y(d.lim-d.v)}</b>`}</${d.fut?'div':'button'}>`).join('')}
+  <div class="card" style="margin-top:14px"><div class="li" style="border:0"><span>今週 あと使える<small>目安 ${Y(s.weekB)} ・ 使った ${Y(s.weekSpent)}</small></span><b class="n" style="font:700 24px var(--num);color:${s.weekLeft>=0?'var(--ink)':'var(--bad)'}">${Y(s.weekLeft)}</b></div>
+  <p class="lead" style="margin:6px 0 0">${(()=>{const fw=fut.reduce((a,d)=>a+dayW(d.k),0),u=fw?s.weekLeft/fw:0;return fut.length?(s.weekLeft>0?`ここまで目安より ${diff>=0?Y(diff)+'少ない':Y(-diff)+'多い'} ＋ 残り${fut.length}日の目安 ${Y(fut.reduce((a,d)=>a+d.lim,0))} ＝ あと <b>${Y(s.weekLeft)}</b>。残りの日は平日1日 <b>${Y(u)}</b>・土日1日 <b>${Y(u*1.6)}</b> まで使えます。`:`今週はもう目安を ${Y(-s.weekLeft)} 超えています。残り${fut.length}日をおさえるほど、今月の残りが楽になります。`):(s.weekLeft>=0?`今週は目安より ${Y(s.weekLeft)} 少なく終われそうです。`:`今週は目安を ${Y(-s.weekLeft)} 超えました。`)})()}</p></div>`);
+  $('#sb').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>openDay(b.dataset.day))}
+$('#deck').addEventListener('click',e=>{if(e.target.closest('[data-wk]'))openWeek()});
 const deck=$('#deck'),dotB=[...document.querySelectorAll('#dots button')];
 function onDeck(){const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));dotB.forEach((d,j)=>d.classList.toggle('on',j===i))}
 deck.addEventListener('scroll',onDeck,{passive:true});
@@ -1016,9 +1031,9 @@ function renderWallet(){const s=state(),cs=s.cs,P=pool();
   const unpaid=all().filter(t=>kindOf(t)==='立替'&&!t.settled);
   $('#kinds').innerHTML=[['日常',cs.by.日常,`予算 ${Y(s.B)}`,cs.by.日常/Math.max(1,s.B)],['特別',cs.by.特別,s.evS?`予定 ${Y(s.evS)}`:'旅行・家電など',null],['税',cs.by.税,'住民税など',null],['立替',sum(unpaid),`未精算 ${unpaid.length}件`,null]].map(([k,v,sub,p])=>`<div class="card"><span style="color:${KCOL[k]};font-weight:800">${k}</span><b class="n">${Y(v)}</b><span>${esc(sub)}</span>${p!=null?`<div class="bar"><i style="width:${Math.min(100,p*100)}%;background:${p>1?'var(--bad)':'var(--good)'}"></i></div>`:''}</div>`).join('');
   const ex=taxEx();
-  const p12=pastFull().slice(-12),taxP=p12.reduce((a,c)=>a+cstat(c).by.税,0),taxM=p12.filter(c=>cstat(c).by.税>0),sv=c=>cstat(c).saved+(ex?cstat(c).by.税:0),PV=ex?P+taxP:P;
+  const p12=pastFull().slice(-12),taxP=p12.reduce((a,c)=>a+cstat(c).by.税,0),taxM=p12.filter(c=>cstat(c).by.税>0),sv=c=>cstat(c).saved,PV=P;
   const pf=pastFull().slice(-6),mx=Math.max(1,...pf.map(c=>Math.abs(sv(c))));
-  $('#pool').innerHTML=`${taxP?`<div class="seg" id="poolx" style="margin-bottom:12px"><button class="${ex?'':'on'}" data-px="0">そのまま</button><button class="${ex?'on':''}" data-px="1">住民税などを除く</button></div>`:''}<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px"><b class="n" style="font:700 30px var(--num);color:${PV>=0?'var(--good)':'var(--bad)'}">${Y(PV)}</b><span class="lead">今月の見込み ${SY(s.save+(ex?cs.by.税:0))}</span></div>
+  $('#pool').innerHTML=`${taxP?`<div class="seg" id="poolx" style="margin-bottom:12px"><button class="${ex?'':'on'}" data-px="0">そのまま</button><button class="${ex?'on':''}" data-px="1">住民税などを除く</button></div>`:''}<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px"><b class="n" style="font:700 30px var(--num);color:${PV>=0?'var(--good)':'var(--bad)'}">${Y(PV)}</b><span class="lead">今月の見込み ${SY(s.save)}</span></div>
     ${taxP?`<p class="lead" style="margin:4px 0 0">${ex?`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）を足し戻した数字です。先払いの住民税など、毎月は出ていかないお金を除いた実力です。`:`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）を払った後の数字です。`}</p>`:''}
     <p class="lead" style="margin:4px 0 0">${PV>=0?'旅行などの特別費は、まずここから埋められます。':`マイナスです。今のペース（月${Y(Math.max(10000,AVAIL()-budget()))}の貯金）で約${recoup(-PV)}か月で取り戻せます。`}</p>
     <div class="cols">${pf.map(c=>{const v=sv(c),h=Math.abs(v)/mx*100;return`<div title="${esc(Y(v))}"><small class="n">${Math.round(v/1000)}k</small><i style="height:${Math.max(3,h*.7)}%;background:${v>=0?'var(--good)':'var(--bad)'};opacity:${v>=0?1:.75}"></i><small>${c.m}月</small></div>`}).join('')||'<p class="empty" style="width:100%">締めた月がまだありません</p>'}</div>`;
@@ -1028,7 +1043,7 @@ function renderWallet(){const s=state(),cs=s.cs,P=pool();
   $('#evs').innerHTML=ev.length?ev.map(e=>{const u=evUsed(e),A=+e.amount||0,n=all().filter(t=>t.ev===e.id).length,p=Math.min(1,u/Math.max(1,A));return`<div class="li evi" data-evo="${esc(e.id)}" role="button" tabindex="0"><span>${esc(e.title)}<span class="tag">${esc(e.kind||'日常')}</span><small>${esc(md(e.date))}${n?` ・ 明細${n}件`:''}</small>${u?`<div class="bar"><i style="width:${p*100}%;background:${u>A?'var(--bad)':'var(--ai)'}"></i></div><small>使った ${Y(u)} ・ ${u>A?`<b style="color:var(--bad)">${Y(u-A)} オーバー</b>`:`残り ${Y(A-u)}`}</small>`:''}</span><span style="display:flex;align-items:center"><b>${Y(A)}</b><button class="x" data-ev="${esc(e.id)}" aria-label="${esc(e.title)}を削除">×</button></span></div>`}).join(''):'<p class="empty">ホームの「これやっていい？」から予定を入れると、ここに出ます。</p>';
   const gs=[...GOALS.values()].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
   $('#goals').innerHTML=gs.length?gs.map(g=>{const p=Math.min(1,(+g.saved||0)/Math.max(1,+g.target)),mo=Math.max(0,(+g.target-(+g.saved||0)))/monthsTo(g.date);return`<button class="card li" style="display:block;border:0;margin-bottom:10px;background:var(--card);padding:16px 18px" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font:800 16px var(--jp)">${esc(g.name)}</b><span class="tag" style="flex:none;align-self:flex-start">${g.done?'達成':g.date?esc(ms(g.date))+'まで':'期限なし'}</span></div><div class="n" style="font:700 24px var(--num);margin-top:4px">${Y(+g.saved||0)} <span style="font-size:13px;color:var(--mute)">/ ${Y(+g.target)}</span></div><div class="bar"><i style="width:${p*100}%"></i></div><small style="margin-top:6px">${g.done?'おめでとう！':`毎月 ${Y(mo)} 余らせれば間に合う`}</small></button>`}).join(''):'<div class="card"><p class="empty">旅行や欲しいものを目標にすると、会議のときに余りを振り分けられます。</p></div>'}
-$('#pool').addEventListener('click',e=>{const b=e.target.closest("[data-px]");if(!b)return;try{localStorage.setItem("fk.poolx",b.dataset.px)}catch(er){}renderWallet()});
+$('#pool').addEventListener('click',e=>{const b=e.target.closest("[data-px]");if(!b)return;try{localStorage.setItem("fk.poolx",b.dataset.px)}catch(er){}invalidate();render()});
 $('#tk').addEventListener('click',async e=>{const b=e.target.closest('[data-settle]');if(!b)return;const t=TX.get(b.dataset.settle);if(!t)return;await put(t.id,{...t,settled:true,settledAt:TODAY,reviewed:true});refresh();toast(`${t.content} を精算済みにしました`)});
 $('#evs').addEventListener('click',async e=>{const b=e.target.closest('[data-ev]');if(b){e.stopPropagation();for(const t of all().filter(t=>t.ev===b.dataset.ev)){const d={...t};delete d.ev;delete d.id;put(t.id,d)}await delC('events',b.dataset.ev,EVENTS);refresh();return}const o=e.target.closest('[data-evo]');if(o)openEv(o.dataset.evo)});
 function monthsTo(date){if(!date)return 12;const c=cycleOf(TODAY);let n=0,k=c.end;while(k<date&&n<240){n++;k=cycleOf(addD(k,1)).end}return Math.max(1,n)}
@@ -1053,22 +1068,22 @@ function renderLook(){const cys=cycles().slice(-7);if(!LC||!cys.find(c=>c.start=
   const pm=pendingMeeting();$('#meetB2').hidden=!pm;if(pm)$('#meetB2').innerHTML=`${ms(pm.end)}締めのふたり会議をはじめる<span>→</span>`;
   const c=cys.find(x=>x.start===LC),cs=cstat(c),live=c.end>=TODAY,el=live?dnum(TODAY)-dnum(c.start)+1:c.days,pl=plan(),B=budget(),f=el/c.days;
   const prevs=cycles().filter(x=>x.end<c.start),prev=prevs[prevs.length-1],avgC=prevs.slice(-3);
-  const tx_=taxEx()&&cs.by.税>0,saved=(live?state().save:cs.saved)+(tx_?cs.by.税:0);
-  $('#lsum').innerHTML=`<div class="card"><span>日常${live?'（ここまで）':''}</span><b class="n" style="color:${cs.by.日常>B*f*1.05?'var(--bad)':'var(--ink)'}">${Y(cs.by.日常)}</b><span>予算${live?'ペース':''} ${Y(B*f)}</span></div><div class="card"><span>${live?'貯金の見込み':'貯金'}${tx_?'（税は別）':''}</span><b class="n" style="color:${saved>=0?'var(--good)':'var(--bad)'}">${Y(saved)}</b><span>特別 ${Y(cs.by.特別)} ・ 税 ${Y(cs.by.税)}</span></div>`;
+  const tx_=taxEx()&&cs.by.税>0,saved=live?state().save:cs.saved;
+  $('#lsum').innerHTML=`<div class="card"><span>日常${live?'（ここまで）':''}</span><b class="n" style="color:${cs.by.日常>B*f*1.05?'var(--bad)':'var(--ink)'}">${Y(cs.by.日常)}</b><span>予算${live?'ペース':''} ${Y(B*f)}</span></div><div class="card"><span>${live?'貯金の見込み':'貯金'}${tx_?'（税は別）':''}</span><b class="n" style="color:${saved>=0?'var(--good)':'var(--bad)'}">${Y(saved)}</b><span>特別 ${Y(cs.by.特別)} ・ 税 ${Y(cs.by.税)}</span></div>${cs.by.税>0?`<p class="lead" style="grid-column:1/-1;margin:2px 2px 0">${tx_?`住民税など ${Y(cs.by.税)} は、毎月の貯金の計算から外しています（含めると ${SY(saved-cs.by.税)}）。`:`住民税など ${Y(cs.by.税)} も含めた貯金です（除くと ${SY(saved+cs.by.税)}）。`}切り替えは「お金」タブの「貯金のプラス」で。</p>`:''}`;
   /* causes */
   const causes=ITEMS.map(it=>{const av=cs.cat[it.k]||0,pv=pl[it.k]*f,list=cs.daily.filter(t=>itemOf(t.category).k===it.k);const by={};for(const t of list)(by[t.content]=by[t.content]||{n:t.content,v:0,c:0}).v+=+t.amount,by[t.content].c++;const top=Object.values(by).sort((a,b)=>b.v-a.v)[0];
     return{k:it.k,d:av-pv,av,pv,top,list}}).filter(x=>x.d>1000).sort((a,b)=>b.d-a.d).slice(0,3);
   const big=cs.tx.filter(t=>kindOf(t)==='特別').sort((a,b)=>b.amount-a.amount)[0];
   $('#causes').innerHTML=causes.length||big?causes.map((x,i)=>`<button class="cause" data-cause="${esc(x.k)}"><span class="no">${i+1}</span><span><b>${esc(x.k)}</b><small>${x.top?`${esc(x.top.n)} ${x.top.c}回 ${Y(x.top.v)} が中心`:''}</small></span><span class="v">${SY(x.d)}</span></button>`).join('')+(big?`<button class="cause" data-tx="${esc(big.id)}"><span class="no" style="background:color-mix(in srgb,var(--ai) 14%,transparent);color:var(--ai)">特</span><span><b>特別費 ${esc(big.content)}</b><small>${esc(md(dOf(big)))} ・ 日常とは別に計算</small></span><span class="v" style="color:var(--ai)">${Y(big.amount)}</span></button>`:''):'<p class="empty">予算をこえたカテゴリはありません</p>';
   /* calendar */
-  const daily={};for(const t of cs.daily)daily[dOf(t)]=(daily[dOf(t)]||0)+(+t.amount);const dB=B/c.days;const first=fromKey(c.start).getDay();const off=(first+6)%7;
+  const daily={};for(const t of cs.daily)daily[dOf(t)]=(daily[dOf(t)]||0)+(+t.amount);const dB=dayBase(c,B);const first=fromKey(c.start).getDay();const off=(first+6)%7;
   let cal='月火水木金土日'.split('').map(d=>`<span class="h">${d}</span>`).join('')+'<span></span>'.repeat(off);
   let zero=0,over=0;
   for(let i=0;i<c.days;i++){const k=addD(c.start,i),v=daily[k]||0,lim=dB*dayW(k),fut=k>TODAY,r=v/Math.max(1,lim);
     const cls=fut?'fut':!v?'z':r<=1?'ok':'ov';if(cls==='z')zero++;if(cls==='ov')over++;
     const st=cls==='ov'?` style="--o:${Math.round(22+Math.min(1,(r-1)/1.5)*48)}%"`:'';
     cal+=`<button class="${cls}${k===TODAY?' today':''}"${st} data-day="${k}"><span aria-hidden="true">${fromKey(k).getDate()}</span>${fut?'':`<small aria-hidden="true">${v?kY(v):'0'}</small>`}<span class="sr">${esc(md(k))} ${esc(Y(v))}${cls==='ov'?' 目安オーバー':''}</span></button>`}
-  $('#calk').innerHTML=`1日の目安 <b>${Y(dB)}</b> ・ 使わなかった日 <b>${zero}日</b> ・ オーバー <b>${over}日</b>`;
+  $('#calk').innerHTML=`1日の目安 平日 <b>${Y(dB)}</b>・土日 <b>${Y(dB*1.6)}</b> ・ 使わなかった日 <b>${zero}日</b> ・ オーバー <b>${over}日</b>`;
   $('#cal').innerHTML=cal;
   /* compare */
   const val=(cy,k)=>sum(all().filter(t=>inC(t,cy)&&kindOf(t)==='日常'&&itemOf(t.category).k===k));
@@ -1115,7 +1130,7 @@ function openMeeting(cy){const c=cy||pendingMeeting();if(!c)return;const cs=csta
   const ov=ITEMS.map(it=>({k:it.k,b:pl[it.k],av:cs.cat[it.k]||0})).map(x=>({...x,d:x.av-x.b}));
   const over=ov.filter(x=>x.d>0).sort((a,b)=>b.d-a.d),good=ov.filter(x=>x.d<0&&x.b>0&&x.k!=='その他').sort((a,b)=>a.d-b.d);
   const shopTop=k=>{const by={};for(const t of cs.daily)if(itemOf(t.category).k===k){const o=by[t.content]||(by[t.content]={n:t.content,v:0,c:0});o.v+=+t.amount;o.c++}return Object.values(by).sort((a,b)=>b.v-a.v)[0]};
-  const tx_=taxEx(),svOf=x=>{const q=x===c?cs:cstat(x);return q.saved+(tx_?q.by.税:0)},sv=svOf(c),A=AVAIL(c.start),dly=cs.by.日常,spc=cs.by.特別,tax=cs.by.税;
+  const tx_=taxEx(),svOf=x=>(x===c?cs:cstat(x)).saved,sv=svOf(c),A=AVAIL(c.start),dly=cs.by.日常,spc=cs.by.特別,tax=cs.by.税;
   const local=`今期は${sv>=0?Y(sv)+'の黒字':Y(-sv)+'の赤字'}でした。${over[0]?`いちばんの原因は${over[0].k}（予算より${Y(over[0].d)}多い）。`:''}${spc?`特別費が${Y(spc)}あり、日常とは別に計算しています。`:''}${good[0]?`${good[0].k}はよく抑えられました。`:''}\n来期は${over[0]?over[0].k:'このペース'}を意識していきましょう。`;
   SHOW={th:THEMES[c.m%3][0],sv,c,cs,pending:!!(pm&&pm.end===c.end&&!MEETS.has(c.end)),i:0,ai:null,local,mode:'slides',slides:[]};
   const S=SHOW.slides,d=n=>`style="--d:${n}s"`,chs=(t,o)=>[...t].map((x,j)=>`<span class="ch" style="--i:${j+o}">${x}</span>`).join(''),yr=fromKey(c.end).getFullYear();
@@ -1300,7 +1315,7 @@ function wxSVG(k){const sun=`<g class="sun"><circle cx="24" cy="24" r="8" fill="
   cl=(c,x,y)=>`<g class="cl"><path d="M${x+8} ${y+16}h20a7 7 0 0 0 0-14 10 10 0 0 0-19-2 7 7 0 0 0-1 16z" fill="${c}"/></g>`,dr=`<g>${[14,22,30].map(x=>`<line class="dr" x1="${x}" y1="38" x2="${x-2}" y2="43" stroke="#4aa3ff" stroke-width="2.5" stroke-linecap="round"/>`).join('')}</g>`;
   const b={sun,psun:`<g transform="translate(-5 -5) scale(.85)">${sun}</g>`+cl('#c9d1dc',10,16),cloud:cl('#aab4c2',4,10),rain:cl('#8792a3',4,8)+dr,storm:cl('#6b7585',4,8)+dr+'<path class="bolt" d="M26 30l-5 8h4l-3 7 8-10h-4l3-5z" fill="#ffd60a"/>'}[k];return`<svg class="wx" viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`}
 function renderFc(){const s=state(),c=s.c,B=Math.max(1,s.B),r=s.land/B,lv=r<=.92?'sun':r<=1?'psun':r<=1.1?'cloud':r<=1.25?'rain':'storm',lb={sun:'快晴',psun:'晴れ時々くもり',cloud:'くもり',rain:'雨',storm:'雷雨'}[lv];
-  const pr=Math.min(100,Math.max(0,Math.round(100/(1+Math.exp(-(r-1)*12))/10)*10)),ex=taxEx(),sv=s.save+(ex?s.cs.by.税:0);
+  const pr=Math.min(100,Math.max(0,Math.round(100/(1+Math.exp(-(r-1)*12))/10)*10)),sv=s.save;
   const msg=lv==='sun'?`このままなら予算内で着地。${Y(B-s.land)} 余りそう`:lv==='psun'?'ほぼ予算どおり。週末だけ気をつければ晴れのまま':lv==='cloud'?`少しオーバー気味。+${Y(s.land-B)} の見込み`:`予算を ${Y(s.land-B)} 超える見込み`;
   $('#fcS').textContent=`${md(c.end)}の締めまで あと${s.left+1}日`;
   const base=pastFull().slice(-3),bl=all().filter(t=>kindOf(t)==='日常'&&base.some(x=>inC(t,x))),wdA=[0,1,2,3,4,5,6].map(w=>{let d=0;for(const x of base)for(let i=0;i<x.days;i++)if(fromKey(addD(x.start,i)).getDay()===w)d++;return d?sum(bl.filter(t=>wdOf(t)===w))/d:0});
@@ -1308,7 +1323,7 @@ function renderFc(){const s=state(),c=s.c,B=Math.max(1,s.B),r=s.land/B,lv=r<=.92
   const worst=days.slice().sort((a,b)=>b.q-a.q)[0];
   const note=worst&&worst.ic==='rain'?`${worst.k===TODAY?'今日':md(worst.k)}は${worst.ev.length?'「'+esc(worst.ev[0].title)+'」があって':'いつも使いがちな曜日で'}、${Y(worst.e)}ほどの予報。1日の目安は${Y(s.unit*dayW(worst.k))}です。`:'この先1週間はおだやかな予報です。';
   $('#anF').innerHTML=`<div class="fct">${wxSVG(lv)}<div><b>${lb}</b><span>${msg}</span></div></div>
-   <div class="fcp"><div>オーバー確率<b>${pr}%</b></div><div>着地の見込み<b>${Y(s.land)}</b></div><div>予算<b>${Y(B)}</b></div><div>貯金の見込み${ex&&s.cs.by.税?'（税は別）':''}<b style="color:${sv>=0?'var(--good)':'var(--bad)'}">${Y(sv)}</b></div></div>
+   <div class="fcp"><div>オーバー確率<b>${pr}%</b></div><div>着地の見込み<b>${Y(s.land)}</b></div><div>予算<b>${Y(B)}</b></div><div>貯金の見込み${taxEx()&&s.cs.by.税?'（税は別）':''}<b style="color:${sv>=0?'var(--good)':'var(--bad)'}">${Y(sv)}</b></div></div>
    <div class="fcw">${days.map((d,i)=>`<div class="${d.w===0||d.w===6?'we':''}"><span>${i===0?'今日':WD[d.w]}</span>${wxSVG(d.ic)}<em class="n">${kY(d.e)}</em>${d.ev.length?`<small>${esc(d.ev[0].title)}</small>`:''}<span class="sr">${md(d.k)} 予報 ${{sun:'晴れ',cloud:'くもり',rain:'雨'}[d.ic]} ${Y(d.e)}</span></div>`).join('')}</div>
    <p class="fcn">${note}</p>`}
 /* ちょこちょこ出費探偵 */
@@ -1326,7 +1341,7 @@ function wCands(){const cs=L3(),n=cs.length,days=cs.reduce((a,c)=>a+Math.min(c.d
   const add=(lab,l)=>{if(l.length<3)return;const wk=l.length/(days/7),u=wk>=3?'週':'月',fq=u==='週'?wk:l.length/n;out.push({lab,avg:sum(l)/l.length,u,fq,max:Math.max(1,Math.min(10,Math.floor(fq)))})};
   for(const k of ['外食','コンビニ','趣味・娯楽'])add(k,X.filter(t=>grp(t)===k));
   Object.entries(byK(X,shopOf)).filter(e=>e[1].n>=4).sort((a,b)=>b[1].n-a[1].n).slice(0,2).forEach(([k])=>{if(!out.some(o=>o.lab===k))add(k,X.filter(t=>shopOf(t)===k))});return out}
-function wRes(o){const mo=AN.wn*o.avg*(o.u==='週'?30.4/7:1),ex=taxEx(),ps=pastFull().slice(-3),m0=ps.length?ps.reduce((a,c)=>{const q=cstat(c);return a+q.saved+(ex?q.by.税:0)},0)/ps.length:state().save;
+function wRes(o){const mo=AN.wn*o.avg*(o.u==='週'?30.4/7:1),ex=taxEx(),ps=pastFull().slice(-3),m0=ps.length?ps.reduce((a,c)=>a+cstat(c).saved,0)/ps.length:state().save;
   const g=[...GOALS.values()].filter(x=>!x.done&&+x.target>(+x.saved||0)).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];let gl='';
   if(g){const rem=g.target-(+g.saved||0);if(m0>0){const a=Math.ceil(rem/m0),b=Math.ceil(rem/(m0+mo));gl=a-b>0?`「${esc(g.name)}」が <b>${a-b}か月早く</b> 貯まります（${a}か月 → ${b}か月）`:`「${esc(g.name)}」はあと${a}か月。この分で少し近づきます`}else{const b=Math.ceil(rem/mo);gl=`いまは貯金がマイナス気味（月 ${Y(m0)}）。この分だけで「${esc(g.name)}」に ${b}か月で届きます`}}
   return`<div class="wres"><div><span>1か月で</span><b class="n">+${Y(mo)}</b></div><div><span>1年で</span><b class="n">+${Y(mo*12)}</b></div></div>${gl?`<p class="wgo">${gl}</p>`:''}`}
