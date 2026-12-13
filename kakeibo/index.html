@@ -688,6 +688,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <div class="sec"><h3 class="sh3">貯金のプラス<small>締めた月の合計</small></h3><div class="card" id="pool"></div></div>
     <div class="sec"><h3 class="sh3">立替・精算待ち<small id="tkN"></small></h3><div class="card" id="tk"></div></div>
     <div class="sec"><h3 class="sh3">これからの予定<small>取り分け済み</small></h3><div class="card" id="evs"></div></div>
+    <div class="sec"><h3 class="sh3">臨時収入<button class="r" id="incAdd">＋ 追加</button></h3><div class="card" id="inc"></div></div>
     <div class="sec"><h3 class="sh3">ふたりの目標<button class="r" id="gAdd">＋ 追加</button></h3><div id="goals"></div></div>
   </section>
 
@@ -772,7 +773,7 @@ const CARD=new Set(['SMBC','家族','ETC']);
 const KW=[[/セブン|ローソン|LAWSON|ファミリーマート|FAMILYMART|ミニストップ|NEWDAYS|デイリーヤマザキ/i,'コンビニ'],[/ライフ|イオン|東急ストア|TOKYUSTORE|成城石井|OKストア|西友|まいばすけっと|サミット|業務スーパー/i,'食費'],[/マクドナルド|スターバックス|STARBUCKS|スシロー|SUSHIRO|ガスト|サイゼ|吉野家|すき家|松屋|ドトール|タリーズ|コメダ|珈琲|COFFEE|CAFE|カフェ|ラーメン|RAMEN|食堂|酒場|居酒屋|UBER|焼肉|YAKINIKU|BRONCO/i,'外食'],[/WELCIA|ウエルシア|マツモトキヨシ|ココカラ|サンドラッグ|ツルハ|MUJI|無印|ダイソー|DAISO|ニトリ|AMAZON/i,'日用品'],[/ENEOS|出光|コスモ|オートバックス|タイムズ|TIMES|PARKING|駐車|ETC|NEXCO/i,'自動車'],[/PASMO|SUICA|JR|鉄道|バス|タクシー/i,'交通費'],[/APPLE\.COM|楽天マガジン|NETFLIX|SPOTIFY|YOUTUBE|シネマ|NINTENDO|PLAYSTATION/i,'趣味・娯楽'],[/クリニック|医院|病院|薬局|歯科/i,'健康・医療'],[/楽天トラベル|じゃらん|ホテル|HOTEL|旅館|JAL|ANA|航空|新幹線/i,'旅行・特別費'],[/ユニクロ|UNIQLO|ZARA|美容|HAIR/i,'衣服・美容'],[/税|納税|市役所|区役所|県税|TAX AGENCY/i,'税・特別']];
 const DEF={income:553291,rtax:26275,rtaxFrom:'2027-01-11',fixed:198630,nisa:30000,pocket:15000,names:{a:'夫',b:'妻'},rules:{},kindRules:{},plan:null};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let TX=new Map(),GOALS=new Map(),EVENTS=new Map(),MEETS=new Map(),SET=clone(DEF),SYNC={},MUR={items:[]},DB=null,MCP=null,SAMPLE=null,ready=false;
+let TX=new Map(),GOALS=new Map(),EVENTS=new Map(),INCOME=new Map(),MEETS=new Map(),SET=clone(DEF),SYNC={},MUR={items:[]},DB=null,MCP=null,SAMPLE=null,ready=false;
 const norm=s=>String(s||'').toUpperCase().replace(/[\s　]+/g,'').replace(/[／/](NFC|AP|ＮＦＣ|ＡＰ)$/,'');
 let RULES={};
 function learn(){const cnt={};for(const t of TX.values()){if(!t.content||t.category==='その他・未分類')continue;const k=norm(t.content);(cnt[k]=cnt[k]||{})[t.category]=(cnt[k][t.category]||0)+1}RULES={};for(const k in cnt)RULES[k]=Object.entries(cnt[k]).sort((a,b)=>b[1]-a[1])[0][0];Object.assign(RULES,SET.rules||{})}
@@ -810,13 +811,15 @@ function proposal(){return propose(null,'')}
 const rough=()=>pastFull().length<4;
 const plan=()=>memo('plan',()=>{const p=SET.plan&&Object.keys(SET.plan).length?SET.plan:proposal(),o={};for(const it of ITEMS)o[it.k]=+p[it.k]||0;return o});
 const budget=()=>Object.values(plan()).reduce((a,b)=>a+b,0);
+/* 臨時収入: to='life' はその月の日常の予算に足す、それ以外は貯金に回す */
+const incOf=(c,to)=>[...INCOME.values()].filter(i=>i.date>=c.start&&i.date<=c.end&&(!to||(to==='life')===(i.to==='life'))).reduce((a,i)=>a+(+i.amount||0),0),Bc=c=>budget()+incOf(c,'life');
 function cstat(c){return memo('cs'+c.start,()=>{const tx=all().filter(t=>inC(t,c)),by={日常:0,特別:0,税:0,立替:0};for(const t of tx)by[kindOf(t)]+=+t.amount||0;
   const daily=tx.filter(t=>kindOf(t)==='日常'),cat={};for(const t of daily){const k=itemOf(t.category).k;cat[k]=(cat[k]||0)+(+t.amount)}
-  return{c,tx,daily,by,cat,saved:AVAIL(c.start)-by.日常-by.特別-(taxEx()?0:by.税),savedAll:AVAIL(c.start)-by.日常-by.特別-by.税}})}
+  return{c,tx,daily,by,cat,saved:AVAIL(c.start)+incOf(c)-by.日常-by.特別-(taxEx()?0:by.税),savedAll:AVAIL(c.start)+incOf(c)-by.日常-by.特別-by.税}})}
 const taxEx=()=>{try{return localStorage.getItem('fk.poolx')!=='0'}catch(e){return true}};
 const evUsed=e=>sum(all().filter(t=>t.ev===e.id)),evLeft=e=>Math.max(0,(+e.amount||0)-evUsed(e));
 function pool(){return memo('pool',()=>pastFull().slice(-12).reduce((s,c)=>s+cstat(c).saved,0))}
-function state(){return memo('state',()=>{const c=cycleOf(TODAY),cs=cstat(c),B=budget(),el=dnum(TODAY)-dnum(c.start)+1;
+function state(){return memo('state',()=>{const c=cycleOf(TODAY),cs=cstat(c),B=Bc(c),el=dnum(TODAY)-dnum(c.start)+1;
   const spent=cs.by.日常,spentT=sum(cs.daily.filter(t=>dOf(t)===TODAY));
   const evs=[...EVENTS.values()].filter(e=>e.date>=TODAY&&e.date<=c.end),evD=evs.filter(e=>e.kind!=='特別').reduce((s,e)=>s+evLeft(e),0),evS=evs.filter(e=>e.kind==='特別').reduce((s,e)=>s+evLeft(e),0);
   let ws=0,ww=0;const dow=fromKey(TODAY).getDay(),toSun=dow===0?0:7-dow;for(let k=TODAY;k<=c.end;k=addD(k,1)){ws+=dayW(k);if(dnum(k)-dnum(TODAY)<=toSun)ww+=dayW(k)}
@@ -824,7 +827,7 @@ function state(){return memo('state',()=>{const c=cycleOf(TODAY),cs=cstat(c),B=b
   let wk=addD(TODAY,-(dow===0?6:dow-1));if(wk<c.start)wk=c.start;const weekSpent=sum(cs.daily.filter(t=>inR(t,wk,TODAY)));
   let weekB=0;for(let k=wk;k<=c.end&&dnum(k)-dnum(TODAY)<=toSun;k=addD(k,1))weekB+=dayLim(c,B,k);const todayB=unit*dayW(TODAY);
   const paceB=B*el/c.days,ratio=el>4?Math.min(1.6,Math.max(.6,spent/Math.max(1,paceB))):1,land=spent+Math.max((B-paceB)*ratio,evD);
-  const save=AVAIL()-land-cs.by.特別-(taxEx()?0:cs.by.税)-evS;
+  const save=AVAIL()+incOf(c)-land-cs.by.特別-(taxEx()?0:cs.by.税)-evS;
   const pl=plan(),cats=ITEMS.map(it=>{const pv=pl[it.k]*el/c.days,av=cs.cat[it.k]||0;return{k:it.k,b:pl[it.k],pv,av,over:av-pv>Math.max(3000,pv*.2)}});
   return{c,cs,B,el,left:c.days-el,spent,spentT,unit,ws,dow,toSun,todayB,todayLeft:todayB-spentT,weekB,weekSpent,weekLeft:weekB-weekSpent,monthLeft:B-spent-evD,land,save,cats,evD,evS,card:sum(cs.tx.filter(t=>CARD.has(t.method)))}})}
 function detectSubs(){return memo('subs',()=>{const by={};for(const t of all()){if(!t.content||t.amount<=0)continue;(by[norm(t.content)]=by[norm(t.content)]||[]).push(t)}const out=[];
@@ -862,19 +865,21 @@ function openWeek(){const s=state(),w=weekDays().filter(d=>d.inCy),past=w.filter
 $('#deck').addEventListener('click',e=>{if(e.target.closest('[data-wk]'))openWeek();if(e.target.closest('[data-mp]'))openPlanM()});
 /* month plan re-spread from today's results: past days = actual, today..end = remaining budget by weight */
 function openPlanM(){const s=state(),c=s.c,B=s.B,base=dayBase(c,B),u=s.unit,daySum=k=>sum(s.cs.daily.filter(t=>dOf(t)===k)),weeks=[];
+  const evs=[...EVENTS.values()].filter(e=>e.date>=TODAY&&e.date<=c.end&&evLeft(e)>0).sort((a,b)=>a.date<b.date?-1:1),evOn=k=>evs.filter(e=>e.date===k&&e.kind!=='特別').reduce((a,e)=>a+evLeft(e),0),incs=[...INCOME.values()].filter(i=>i.date>=c.start&&i.date<=c.end).sort((a,b)=>a.date<b.date?-1:1),incL=incOf(c,'life');
   for(let a=c.start;a<=c.end;){const w=fromKey(a).getDay();let b=addD(a,w===0?0:7-w);if(b>c.end)b=c.end;weeks.push([a,b]);a=addD(b,1)}
   const nxt=addD(TODAY,(7-fromKey(TODAY).getDay())%7+1);
-  const rows=weeks.map(([a,b])=>{let fix=0,act=0,plan=0;const days=[];for(let k=a;k<=b;k=addD(k,1)){fix+=dayLim(c,B,k);if(k<TODAY){const v=daySum(k);act+=v;plan+=v;days.push({k,v,past:1})}else{const l=u*dayW(k);plan+=l;if(k===TODAY)act+=daySum(k);days.push({k,l})}}
+  const rows=weeks.map(([a,b])=>{let fix=0,act=0,plan=0;const days=[];for(let k=a;k<=b;k=addD(k,1)){fix+=dayLim(c,B,k);if(k<TODAY){const v=daySum(k);act+=v;plan+=v;days.push({k,v,past:1})}else{const ev=evOn(k),l=u*dayW(k)+ev;plan+=l;if(k===TODAY)act+=daySum(k);days.push({k,l,ev})}}
     return{a,b,fix,act,plan,days,st:b<TODAY?'past':a<=TODAY?'now':'fut'}});
   const used=s.spent,rest=B-used-s.evD,dU=u-base;let ahead=0;for(let k=c.start;k<TODAY;k=addD(k,1))ahead+=dayLim(c,B,k)-daySum(k);
   sheet(`<div class="shd"><h2>今日までを反映した月の計画</h2>${X}</div>
   <p class="lead" style="margin:-4px 0 12px">${c.m}月期（${md(c.start)}〜${md(c.end)}）・ 残り${s.left+1}日</p>
-  <div class="kv" style="margin-bottom:12px"><div class="card"><span>日常の予算</span><b class="n">${Y(B)}</b><span>使った ${Y(used)}${s.evD?` ・ 予定 ${Y(s.evD)}`:''}</span></div><div class="card"><span>これから使える</span><b class="n" style="color:${rest>=0?'var(--ink)':'var(--bad)'}">${Y(rest)}</b><span>今日を含む残り${s.left+1}日</span></div></div>
+  <div class="kv" style="margin-bottom:12px"><div class="card"><span>日常の予算</span><b class="n">${Y(B)}</b><span>${incL?`臨時収入 +${Y(incL)} 込み ・ `:''}使った ${Y(used)}${s.evD?` ・ 予定 ${Y(s.evD)}`:''}</span></div><div class="card"><span>これから使える</span><b class="n" style="color:${rest>=0?'var(--ink)':'var(--bad)'}">${Y(rest)}</b><span>今日を含む残り${s.left+1}日</span></div></div>
   <div class="card" style="margin-bottom:14px"><p style="margin:0;font-weight:800">今日からの1日の目安</p><p class="lead" style="margin:4px 0 0">${rest>0?`平日 <b>${Y(u)}</b>・土日 <b>${Y(u*1.6)}</b>（最初の計画は平日 ${Y(base)}。${Math.abs(dU)<50?'ほぼ計画どおりです':`平日1日あたり <b style="color:${dU>0?'var(--good)':'var(--bad)'}">${dU>0?'+':'−'}${Y(Math.abs(dU))}</b>`}）<br>理由：昨日までで目安より ${ahead>=0?`<b style="color:var(--good)">${Y(ahead)} 少なく</b>使えた`:`<b style="color:var(--bad)">${Y(-ahead)} 多く</b>使った`}${s.evD?`／予定の取り分け ${Y(s.evD)} を先に引いた`:''}`:`今月の予算はもう使い切りました（${Y(-rest)} 超え）。残りの日は、なるべく使わない日を増やしましょう。`}</p></div>
+  ${evs.length||incs.length?`<h3 class="sh3" style="margin:0 0 6px">この月の予定・臨時収入</h3><div class="card" style="margin-bottom:14px">${evs.map(e=>`<div class="li"><span>${esc(e.title)}<span class="tag">${esc(e.kind||'日常')}</span><small>${esc(md(e.date))} ・ ${e.kind==='特別'?'特別費なので毎日の目安は減りません':'その日の分として先に取り分け'}</small></span><b>${Y(evLeft(e))}</b></div>`).join('')}${incs.map(i=>`<div class="li"><span>${esc(i.memo||'臨時収入')}<span class="tag">${i.to==='life'?'生活費に足す':'貯金に回す'}</span><small>${esc(md(i.date))}</small></span><b style="color:var(--good)">+${Y(+i.amount||0)}</b></div>`).join('')}</div>`:''}
   <h3 class="sh3" style="margin:0 0 6px">週ごとの計画</h3>
   ${rows.map(r=>`<div class="card" style="margin-bottom:10px${r.st==='now'?';outline:2px solid var(--ai)':''}"><div class="li" style="border:0;padding:0"><span><b>${ms(r.a)}〜${ms(r.b)}</b><small>${r.st==='past'?'終わった週':r.st==='now'?'今週':r.a===nxt?'来週':'これから'}</small></span><span style="text-align:right">${r.st==='past'?`<b class="n" style="color:${r.act>r.fix?'var(--bad)':'var(--good)'}">${Y(r.act)}</b><small>最初の目安 ${Y(r.fix)} ・ ${r.act>r.fix?'+'+Y(r.act-r.fix)+' オーバー':Y(r.fix-r.act)+' 少なく'}</small>`:r.st==='now'?`<b class="n">${Y(r.plan)}</b><small>使った ${Y(r.act)} ・ 最初の目安 ${Y(r.fix)}</small>`:`<b class="n">${Y(r.plan)}</b><small>最初の目安 ${Y(r.fix)}</small>`}</span></div>
-    ${r.st!=='past'&&(r.st==='now'||r.a===nxt)?`<div class="wks" style="margin-top:10px">${r.days.map(d=>`<span>${WD[fromKey(d.k).getDay()]}<i class="${d.past?(d.v>dayLim(c,B,d.k)?'ov':'ok'):'fut'}" style="font-size:10px;color:${d.past?'#fff':'var(--ink)'}">${(v=>v?(v/1000).toFixed(1)+'k':'0')(d.past?d.v:d.l)}</i></span>`).join('')}</div>`:''}</div>`).join('')}
-  <p class="lead">終わった日は実際に使った額、今日からは残りの予算を日数で割り直した目安です（土日は平日の1.6倍）。${s.evD?`取り分けた予定 ${Y(s.evD)} は先に引いてあります。`:''}</p>`)}
+    ${r.st!=='past'&&(r.st==='now'||r.a===nxt)?`<div class="wks" style="margin-top:10px">${r.days.map(d=>`<span>${WD[fromKey(d.k).getDay()]}<i class="${d.past?(d.v>dayLim(c,B,d.k)?'ov':'ok'):'fut'}" style="font-size:10px;color:${d.past?'#fff':'var(--ink)'}${d.ev?';outline:2px solid var(--ai)':''}">${(v=>v?(v/1000).toFixed(1)+'k':'0')(d.past?d.v:d.l)}</i></span>`).join('')}</div>${r.days.some(d=>d.ev)?`<p class="lead" style="margin:6px 0 0;font-size:12px">枠つきの日は予定込み：${r.days.filter(d=>d.ev).map(d=>`${md(d.k)} ${evs.filter(e=>e.date===d.k&&e.kind!=='特別').map(e=>esc(e.title)).join('・')} ${Y(d.ev)}`).join('、')}</p>`:''}`:r.st==='fut'&&r.days.some(d=>d.ev)?`<p class="lead" style="margin:6px 0 0;font-size:12px">予定込み：${r.days.filter(d=>d.ev).map(d=>`${md(d.k)} ${Y(d.ev)}`).join('、')}</p>`:''}</div>`).join('')}
+  <p class="lead">終わった日は実際に使った額、今日からは残りの予算を日数で割り直した目安です（土日は平日の1.6倍）。${s.evD?`取り分けた予定 ${Y(s.evD)} は先に引いて、その日の分に足してあります。`:''}</p>`)}
 const deck=$('#deck'),dotB=[...document.querySelectorAll('#dots button')];
 function onDeck(){const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));dotB.forEach((d,j)=>d.classList.toggle('on',j===i))}
 deck.addEventListener('scroll',onDeck,{passive:true});
@@ -1057,6 +1062,8 @@ function renderWallet(){const s=state(),cs=s.cs,P=pool();
   $('#tk').innerHTML=unpaid.length?unpaid.sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="li"><span>${esc(t.content)}<small>${esc(md(dOf(t)))} ・ ${esc(nm(whoOf(t)))}</small></span><span style="display:flex;align-items:center;gap:8px"><b>${Y(t.amount)}</b><button class="chip" data-settle="${esc(t.id)}">精算済み</button></span></div>`).join(''):'<p class="empty">精算待ちはありません。明細で「立替」にすると、ここに出ます。</p>';
   const ev=[...EVENTS.values()].filter(e=>e.date>=addD(TODAY,-30)||all().some(t=>t.ev===e.id&&dOf(t)>=addD(TODAY,-30))).sort((a,b)=>a.date<b.date?-1:1);
   $('#evs').innerHTML=ev.length?ev.map(e=>{const u=evUsed(e),A=+e.amount||0,n=all().filter(t=>t.ev===e.id).length,p=Math.min(1,u/Math.max(1,A));return`<div class="li evi" data-evo="${esc(e.id)}" role="button" tabindex="0"><span>${esc(e.title)}<span class="tag">${esc(e.kind||'日常')}</span><small>${esc(md(e.date))}${n?` ・ 明細${n}件`:''}</small>${u?`<div class="bar"><i style="width:${p*100}%;background:${u>A?'var(--bad)':'var(--ai)'}"></i></div><small>使った ${Y(u)} ・ ${u>A?`<b style="color:var(--bad)">${Y(u-A)} オーバー</b>`:`残り ${Y(A-u)}`}</small>`:''}</span><span style="display:flex;align-items:center"><b>${Y(A)}</b><button class="x" data-ev="${esc(e.id)}" aria-label="${esc(e.title)}を削除">×</button></span></div>`}).join(''):'<p class="empty">ホームの「これやっていい？」から予定を入れると、ここに出ます。</p>';
+  const ic=[...INCOME.values()].filter(i=>i.date>=addD(TODAY,-90)).sort((a,b)=>a.date<b.date?1:-1);
+  $('#inc').innerHTML=ic.length?ic.map(i=>`<div class="li" data-inc="${esc(i.id)}" role="button" tabindex="0"><span>${esc(i.memo||'臨時収入')}<span class="tag">${i.to==='life'?'生活費に足す':'貯金に回す'}</span><small>${esc(md(i.date))}</small></span><b style="color:var(--good)">+${Y(+i.amount||0)}</b></div>`).join(''):'<p class="empty">ボーナスや副収入、お祝いなど、毎月の手取り以外のお金はここに入れます。</p>';
   const gs=[...GOALS.values()].sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
   $('#goals').innerHTML=gs.length?gs.map(g=>{const p=Math.min(1,(+g.saved||0)/Math.max(1,+g.target)),mo=Math.max(0,(+g.target-(+g.saved||0)))/monthsTo(g.date);return`<button class="card li" style="display:block;border:0;margin-bottom:10px;background:var(--card);padding:16px 18px" data-g="${esc(g.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font:800 16px var(--jp)">${esc(g.name)}</b><span class="tag" style="flex:none;align-self:flex-start">${g.done?'達成':g.date?esc(ms(g.date))+'まで':'期限なし'}</span></div><div class="n" style="font:700 24px var(--num);margin-top:4px">${Y(+g.saved||0)} <span style="font-size:13px;color:var(--mute)">/ ${Y(+g.target)}</span></div><div class="bar"><i style="width:${p*100}%"></i></div><small style="margin-top:6px">${g.done?'おめでとう！':`毎月 ${Y(mo)} 余らせれば間に合う`}</small></button>`}).join(''):'<div class="card"><p class="empty">旅行や欲しいものを目標にすると、会議のときに余りを振り分けられます。</p></div>'}
 $('#pool').addEventListener('click',e=>{const b=e.target.closest("[data-px]");if(!b)return;try{localStorage.setItem("fk.poolx",b.dataset.px)}catch(er){}invalidate();render()});
@@ -1065,6 +1072,23 @@ $('#evs').addEventListener('click',async e=>{const b=e.target.closest('[data-ev]
 function monthsTo(date){if(!date)return 12;const c=cycleOf(TODAY);let n=0,k=c.end;while(k<date&&n<240){n++;k=cycleOf(addD(k,1)).end}return Math.max(1,n)}
 $('#goals').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)openGoal(GOALS.get(b.dataset.g))});
 $('#gAdd').onclick=()=>openGoal(null);
+$('#incAdd').onclick=()=>openInc(null);
+$('#inc').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if(b)openInc(INCOME.get(b.dataset.inc))});
+$('#inc').addEventListener('keydown',e=>{const b=e.target.closest('[data-inc]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInc(INCOME.get(b.dataset.inc))}});
+function openInc(i){const isNew=!i;i=i||{amount:'',date:TODAY,memo:'',to:'save'};let to=i.to==='life'?'life':'save';
+  sheet(`<div class="shd"><h2>${isNew?'臨時収入を入れる':'臨時収入'}</h2>${X}</div>
+  <div class="two"><div class="fld"><label for="ia">金額</label><input id="ia" type="number" inputmode="numeric" value="${esc(i.amount)}"></div><div class="fld"><label for="idt">入った日</label><input id="idt" type="date" value="${esc(i.date)}"></div></div>
+  <div class="fld"><label for="im">メモ</label><input id="im" maxlength="30" value="${esc(i.memo||'')}" placeholder="例：冬のボーナス、メルカリ、お祝い"></div>
+  <p style="margin:0 0 6px;font-weight:800">どう使う？</p>
+  <div class="seg" id="ito"><button data-to="save" class="${to==='save'?'on':''}">貯金に回す</button><button data-to="life" class="${to==='life'?'on':''}">その月の生活費に足す</button></div>
+  <p class="lead" id="ic" style="margin:8px 0 14px"></p>
+  <div class="two"><button class="btn" id="is">保存</button>${isNew?'<button class="btn g" data-x>やめる</button>':'<button class="btn g" id="idl">削除</button>'}</div>`);
+  const calc=()=>{const a=Math.round(+$('#ia').value||0);$('#ic').innerHTML=to==='life'?`その月（${cycleOf($('#idt').value||TODAY).m}月期）の日常の予算が <b>${Y(a)}</b> 増え、1日の目安も上がります。使わなかった分は貯金になります。`:`日常の予算はそのまま。その月の貯金が <b>${Y(a)}</b> 増え、「これやっていい？」の余りにも入ります。`};
+  $('#ito').onclick=e=>{const b=e.target.closest('[data-to]');if(!b)return;to=b.dataset.to;$('#ito').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));calc()};
+  ['ia','idt'].forEach(k=>$('#'+k).addEventListener('input',calc));calc();
+  $('#is').onclick=async()=>{const amount=Math.round(+$('#ia').value||0);if(!(amount>0)){toast('金額を入れてください');return}
+    await putC('income',i.id||'i-'+Date.now().toString(36),{amount,date:$('#idt').value||TODAY,memo:$('#im').value.trim(),to},INCOME);close();refresh();toast(`臨時収入 ${Y(amount)} を入れました`)};
+  const dl=$('#idl');if(dl){let arm=false;dl.onclick=async e=>{if(!arm){arm=true;e.target.textContent='本当に削除';return}await delC('income',i.id,INCOME);close();refresh()}}}
 function openGoal(g){const isNew=!g;g=g||{name:'',target:'',saved:0,date:''};
   sheet(`<div class="shd"><h2>${isNew?'目標を追加':esc(g.name)}</h2>${X}</div>
   <div class="fld"><label for="gn">名前</label><input id="gn" maxlength="30" value="${esc(g.name)}" placeholder="例：夏の沖縄旅行"></div>
@@ -1082,7 +1106,7 @@ let LC=null,AIC={};
 function renderLook(){const cys=cycles().slice(-7);if(!LC||!cys.find(c=>c.start===LC)){const cur=cys[cys.length-1];LC=(dnum(TODAY)-dnum(cur.start)<7&&cys.length>1?cys[cys.length-2]:cur).start}
   $('#lcy').innerHTML=cys.map(c=>`<button class="chip${c.start===LC?' on':''}" data-c="${c.start}">${c.m}月${c.end>=TODAY?' いま':''}</button>`).join('');
   const pm=pendingMeeting();$('#meetB2').hidden=!pm;if(pm)$('#meetB2').innerHTML=`${ms(pm.end)}締めのふたり会議をはじめる<span>→</span>`;
-  const c=cys.find(x=>x.start===LC),cs=cstat(c),live=c.end>=TODAY,el=live?dnum(TODAY)-dnum(c.start)+1:c.days,pl=plan(),B=budget(),f=el/c.days;
+  const c=cys.find(x=>x.start===LC),cs=cstat(c),live=c.end>=TODAY,el=live?dnum(TODAY)-dnum(c.start)+1:c.days,pl=plan(),B=Bc(c),f=el/c.days;
   const prevs=cycles().filter(x=>x.end<c.start),prev=prevs[prevs.length-1],avgC=prevs.slice(-3);
   const tx_=taxEx()&&cs.by.税>0,saved=live?state().save:cs.saved;
   $('#lsum').innerHTML=`<div class="card"><span>日常${live?'（ここまで）':''}</span><b class="n" style="color:${cs.by.日常>B*f*1.05?'var(--bad)':'var(--ink)'}">${Y(cs.by.日常)}</b><span>予算${live?'ペース':''} ${Y(B*f)}</span></div><div class="card"><span>${live?'貯金の見込み':'貯金'}${tx_?'（税は別）':''}</span><b class="n" style="color:${saved>=0?'var(--good)':'var(--bad)'}">${Y(saved)}</b><span>特別 ${Y(cs.by.特別)} ・ 税 ${Y(cs.by.税)}</span></div>${cs.by.税>0?`<p class="lead" style="grid-column:1/-1;margin:2px 2px 0">${tx_?`住民税など ${Y(cs.by.税)} は、毎月の貯金の計算から外しています（含めると ${SY(saved-cs.by.税)}）。`:`住民税など ${Y(cs.by.税)} も含めた貯金です（除くと ${SY(saved+cs.by.税)}）。`}切り替えは「お金」タブの「貯金のプラス」で。</p>`:''}`;
@@ -1141,7 +1165,7 @@ function cutIdeas(){return memo('ideas',()=>{const pf=pastFull().slice(-3),base=
 const SH=$('#show');let SHOW=null,swiped=false;
 function showOpen(){SH.hidden=false;document.body.style.overflow='hidden'}
 function closeShow(){if(SHOW)clearInterval(SHOW.tm);SH.hidden=true;SH.innerHTML='';SHOW=null;document.body.style.overflow=''}
-function openMeeting(cy){const c=cy||pendingMeeting();if(!c)return;const cs=cstat(c),pl=plan(),B=budget(),pm=pendingMeeting();
+function openMeeting(cy){const c=cy||pendingMeeting();if(!c)return;const cs=cstat(c),pl=plan(),B=Bc(c),pm=pendingMeeting();
   const prevs=cycles().filter(x=>x.end<c.start),prev=prevs[prevs.length-1],hist=[...prevs.slice(-5),c];
   const ov=ITEMS.map(it=>({k:it.k,b:pl[it.k],av:cs.cat[it.k]||0})).map(x=>({...x,d:x.av-x.b}));
   const over=ov.filter(x=>x.d>0).sort((a,b)=>b.d-a.d),good=ov.filter(x=>x.d<0&&x.b>0&&x.k!=='その他').sort((a,b)=>a.d-b.d);
@@ -1482,7 +1506,7 @@ async function putC(col,id,doc,map){const d={...doc};delete d.id;map.set(id,{...
 async function delC(col,id,map){map.delete(id);invalidate();if(DB){try{await DB.collection(col).doc(id).delete()}catch(e){}}else saveLocal()}
 async function saveDoc(col,id,d){if(DB){try{await DB.collection(col).doc(id).set(d)}catch(e){}}}
 async function saveSet(){invalidate();if(DB){try{await DB.collection('meta').doc('settings').set(SET)}catch(e){toast('設定を保存できませんでした')}}else saveLocal()}
-function saveLocal(){try{localStorage.setItem('fk.local',JSON.stringify({tx:[...TX.values()],goals:[...GOALS.values()],events:[...EVENTS.values()],meets:[...MEETS.entries()],set:SET}))}catch(e){}}
+function saveLocal(){try{localStorage.setItem('fk.local',JSON.stringify({tx:[...TX.values()],goals:[...GOALS.values()],events:[...EVENTS.values()],income:[...INCOME.values()],meets:[...MEETS.entries()],set:SET}))}catch(e){}}
 $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2>設定</h2>${X}</div>
   <div class="two"><div class="fld"><label for="n1">呼び名（本人カード）</label><input id="n1" maxlength="6" value="${esc(n.a)}"></div><div class="fld"><label for="n2">呼び名（家族カード）</label><input id="n2" maxlength="6" value="${esc(n.b)}"></div></div>
   <div class="two"><div class="fld"><label for="f1">手取り（月）</label><input id="f1" type="number" inputmode="numeric" value="${esc(SET.income)}"></div><div class="fld"><label for="f2">固定費（月）</label><input id="f2" type="number" inputmode="numeric" value="${esc(SET.fixed)}"></div></div>
@@ -1500,7 +1524,7 @@ let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();i
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
 /* ================= boot ================= */
-try{const L=JSON.parse(localStorage.getItem('fk.local')||'null');if(L){(L.tx||[]).forEach(t=>TX.set(t.id,t));(L.goals||[]).forEach(g=>GOALS.set(g.id,g));(L.events||[]).forEach(e=>EVENTS.set(e.id,e));(L.meets||[]).forEach(([k,v])=>MEETS.set(k,v));Object.assign(SET,L.set||{})}}catch(e){}
+try{const L=JSON.parse(localStorage.getItem('fk.local')||'null');if(L){(L.tx||[]).forEach(t=>TX.set(t.id,t));(L.goals||[]).forEach(g=>GOALS.set(g.id,g));(L.events||[]).forEach(e=>EVENTS.set(e.id,e));(L.income||[]).forEach(e=>INCOME.set(e.id,e));(L.meets||[]).forEach(([k,v])=>MEETS.set(k,v));Object.assign(SET,L.set||{})}}catch(e){}
 learn();ready=true;show(location.hash.slice(1)||'home');updSync();
 let autoDone=false,SNAP=false;const C=window.claude;
 if(C&&typeof C.use==='function'){
@@ -1510,6 +1534,7 @@ if(C&&typeof C.use==='function'){
       if(!autoDone){autoDone=true;setTimeout(()=>{const a=SYNC.at?Date.parse(SYNC.at):0;if(Date.now()-a>60*6e4)sync(false)},2500)}},()=>{clearTimeout(lt);err('データを読み込めませんでした。共有の権限を確認してください。')});
     db.collection('goals').onSnapshot(s=>{mapSnap(s,GOALS);refresh()},()=>{});
     db.collection('events').onSnapshot(s=>{mapSnap(s,EVENTS);refresh()},()=>{});
+    db.collection('income').onSnapshot(s=>{mapSnap(s,INCOME);refresh()},()=>{});
     db.collection('meetings').onSnapshot(s=>{mapSnap(s,MEETS);refresh()},()=>{});
     db.collection('meta').doc('settings').onSnapshot(s=>{if(s.exists){SET=Object.assign(clone(DEF),s.data());refresh()}},()=>{});
     db.collection('meta').doc('sync').onSnapshot(s=>{if(s.exists){SYNC={...s.data()};updSync()}},()=>{});
