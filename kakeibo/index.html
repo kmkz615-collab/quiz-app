@@ -303,6 +303,32 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .show[data-theme=pop] .stg>*{animation-name:popRise;animation-timing-function:cubic-bezier(.3,1.6,.5,1);animation-delay:calc(var(--d,0s) + .3s)}
 @keyframes popRise{from{opacity:0;transform:translateY(34px) scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
 .show[data-theme=pop] .stage.out{animation:pOut .32s ease-in both}@keyframes pOut{to{opacity:0;transform:translateY(-24px) scale(.96)}}
+/* 週次決算：ステッカー風ポップ（月次のポップとは別の味） */
+.show[data-theme=wpop]{--a:#ff5a36;--a2:#3ec5ff;background:#fff4dc radial-gradient(circle,rgba(0,0,0,.09) 1.3px,transparent 1.6px) 0 0/14px 14px;color:#111}
+.show[data-theme=wpop][data-i="1"]{--a:#ffd23f;--a2:#ff5a36}.show[data-theme=wpop][data-i="2"]{--a:#2ee6a6;--a2:#ffd23f}.show[data-theme=wpop][data-i="3"]{--a:#3ec5ff;--a2:#ff7ab8}.show[data-theme=wpop][data-i="4"]{--a:#ff7ab8;--a2:#2ee6a6}
+.show[data-theme=wpop] .d1{width:58vmin;height:58vmin;right:-16vmin;top:-14vmin;background:var(--a);border:4px solid #111;border-radius:42% 58% 63% 37%/41% 44% 56% 59%;box-shadow:8px 8px 0 #111;transition:background-color .3s;animation:blob 9s ease-in-out infinite alternate}
+.show[data-theme=wpop] .d2{display:block;width:30vmin;height:30vmin;left:-6vmin;bottom:6vmin;background:var(--a2);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);transition:background-color .3s;animation:spinS 30s linear infinite}
+@keyframes blob{to{border-radius:58% 42% 37% 63%/56% 59% 41% 44%;transform:rotate(8deg)}}
+.show[data-theme=wpop] .bars i{background:rgba(0,0,0,.15)}.show[data-theme=wpop] .bars b{background:#111}
+.show[data-theme=wpop] .shd2{color:#111}.show[data-theme=wpop] .sx{background:#111;color:#fff}
+.show[data-theme=wpop] .eyebrow{align-self:flex-start;background:var(--a);color:#111;border:3px solid #111;box-shadow:3px 3px 0 #111;padding:5px 12px;border-radius:10px;letter-spacing:.06em;transform:rotate(-3deg);transition:background-color .3s}
+.show[data-theme=wpop] .sh1{font-size:clamp(44px,13vw,90px);line-height:1;letter-spacing:-.04em;text-shadow:4px 4px 0 var(--a)}
+.show[data-theme=wpop] .sh1 .shine{color:#111;text-shadow:4px 4px 0 var(--a2)}
+.show[data-theme=wpop] .sh2{letter-spacing:-.02em}.show[data-theme=wpop] .sh2 small,.show[data-theme=wpop] .sub,.show[data-theme=wpop] .hint{color:#333!important}
+.show[data-theme=wpop] .mega{color:#111!important;font-weight:900;text-shadow:5px 5px 0 var(--a)!important}
+.show[data-theme=wpop] .badge,.show[data-theme=wpop] .badge.dn{background:#fff;color:#111;border:3px solid #111;box-shadow:3px 3px 0 #111}
+.show[data-theme=wpop] .cz{background:#fff;color:#111;border:3px solid #111;box-shadow:5px 5px 0 #111;border-radius:14px}.show[data-theme=wpop] .cz small{color:#555}.show[data-theme=wpop] .cz .no{background:var(--a);color:#111;border:2px solid #111}.show[data-theme=wpop] .cz .no.g{background:#2ee6a6}
+.show[data-theme=wpop] .go{background:#111;color:#fff;border-radius:14px;box-shadow:5px 5px 0 var(--a)}
+.show[data-theme=wpop] .stage.in{animation:wIn .6s cubic-bezier(.3,1.5,.5,1) both}.show[data-theme=wpop] .stage.out{animation:wOut .3s ease-in both}
+@keyframes wIn{from{opacity:0;transform:translateX(50px) rotate(4deg) scale(.92)}}@keyframes wOut{to{opacity:0;transform:translateX(-50px) rotate(-4deg) scale(.95)}}
+.show[data-theme=wpop] .stg>*{animation-name:stamp;animation-timing-function:cubic-bezier(.3,1.7,.5,1);animation-duration:.55s}
+@keyframes stamp{from{opacity:0;transform:scale(1.35) rotate(-4deg)}to{opacity:1;transform:none}}
+.wkc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;height:190px;margin:6px 0 34px;align-items:end}
+.wkc div{position:relative;height:100%}
+.wkc i{position:absolute;left:8%;right:8%;bottom:0;height:0;border:3px solid #111;border-radius:8px 8px 3px 3px;transition:height .8s cubic-bezier(.3,1.4,.5,1)}
+.wkc u{position:absolute;left:-2px;right:-2px;height:0;border-top:3px dashed #111}
+.wkc em{position:absolute;left:-4px;right:-4px;text-align:center;font:800 10px var(--num);font-style:normal}
+.wkc small{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-weight:800;font-size:12px}
 /* シネマ */
 .show[data-theme=cine]{background:#000;color:#f2f2f2}
 .show[data-theme=cine] .d1{inset:0;background:radial-gradient(130% 70% at 50% 118%,rgba(229,9,20,.6),transparent 62%),radial-gradient(90% 45% at 50% -12%,rgba(229,9,20,.16),transparent 70%);animation:cpulse 5s ease-in-out infinite alternate}
@@ -673,6 +699,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 
   <section class="view" id="v-home">
     <button class="banner" id="meetB" hidden></button>
+    <button class="banner" id="wkB" hidden></button>
     <div class="deck" id="deck" role="region" tabindex="0" aria-label="使える額。横にスワイプで今日・今週・今月"></div>
     <div class="dots" id="dots"><button aria-label="今日"></button><button aria-label="今週"></button><button aria-label="今月"></button></div>
     <button class="askb" id="askB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>これやっていい？<span>旅行・買い物を判定</span></button>
@@ -842,6 +869,7 @@ const pendingMeeting=()=>{const pf=pastFull(),last=pf[pf.length-1];if(!last||MEE
 /* ================= HOME ================= */
 function renderHome(){const s=state();
   const pm=pendingMeeting();$('#meetB').hidden=!pm;if(pm){$('#meetB').innerHTML=`${ms(pm.end)}締めのふたり会議をはじめる<span>→</span>`}
+  {const wt=wkTarget(),dow=fromKey(TODAY).getDay();let seen='';try{seen=localStorage.getItem('fk.wkseen')||''}catch(e){}const on=(dow===0||dow===1||dow===2)&&seen!==wt&&all().some(t=>dOf(t)>=wt);$('#wkB').hidden=!on;if(on)$('#wkB').innerHTML=`${dow===0?'今週':'先週'}（${ms(wt)}〜${ms(addD(wt,6))}）の週次決算を見る<span>→</span>`}
   const tomorrow=s.todayLeft>0&&s.ws>dayW(TODAY)?s.todayLeft/(s.ws-dayW(TODAY))*dayW(addD(TODAY,1)):0;
   const C=[{k:'今日',sub:`${ms(TODAY)}（${WD[s.dow]}）`,v:s.todayLeft,of:`今日の目安 <b>${Y(s.todayB)}</b> ・ 使った <b>${Y(s.spentT)}</b>`,pct:s.spentT/Math.max(1,s.todayB),
       ifs:s.todayLeft>=0?['good',`このまま使わなければ、明日の目安が <b>${Y(tomorrow)}</b> 増えます。`]:['bad',`今日は <b>${Y(-s.todayLeft)} 超え</b>。明日からの目安が少し下がります。`]},
@@ -863,7 +891,7 @@ function openWeek(){const s=state(),w=weekDays().filter(d=>d.inCy),past=w.filter
   ${w.map(d=>`<${d.fut?'div':'button'} class="wkr" ${d.fut?'':`data-day="${d.k}"`} style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;color:inherit"><span>${esc(md(d.k))}${d.k===TODAY?'<small>今日</small>':''}</span><span>${d.fut?`<small>使っていい目安</small>`:`<b>${Y(d.v)}</b><small>目安 ${Y(d.lim)}</small>`}</span>${d.fut?`<b class="fu">${Y(d.lim)}</b>`:`<b class="${d.ov?'ov':'ok'}">${d.ov?'+'+Y(d.v-d.lim):'−'+Y(d.lim-d.v)}</b>`}</${d.fut?'div':'button'}>`).join('')}
   <div class="card" style="margin-top:14px"><div class="li" style="border:0"><span>今週 あと使える<small>目安 ${Y(s.weekB)} ・ 使った ${Y(s.weekSpent)}</small></span><b class="n" style="font:700 24px var(--num);color:${s.weekLeft>=0?'var(--ink)':'var(--bad)'}">${Y(s.weekLeft)}</b></div>
   <p class="lead" style="margin:6px 0 0">${(()=>{const fw=fut.reduce((a,d)=>a+dayW(d.k),0),u=fw?s.weekLeft/fw:0;return fut.length?(s.weekLeft>0?`ここまで目安より ${diff>=0?Y(diff)+'少ない':Y(-diff)+'多い'} ＋ 残り${fut.length}日の目安 ${Y(fut.reduce((a,d)=>a+d.lim,0))} ＝ あと <b>${Y(s.weekLeft)}</b>。残りの日は平日1日 <b>${Y(u)}</b>・土日1日 <b>${Y(u*1.6)}</b> まで使えます。`:`今週はもう目安を ${Y(-s.weekLeft)} 超えています。残り${fut.length}日をおさえるほど、今月の残りが楽になります。`):(s.weekLeft>=0?`今週は目安より ${Y(s.weekLeft)} 少なく終われそうです。`:`今週は目安を ${Y(-s.weekLeft)} 超えました。`)})()}</p></div>`);
-  $('#sb').insertAdjacentHTML('beforeend','<button class="btn g" id="toPM" style="margin-top:12px">来週以降の目安（今日までを反映した月の計画）→</button>');$('#toPM').onclick=openPlanM;
+  $('#sb').insertAdjacentHTML('beforeend','<button class="btn" id="toWS" style="margin-top:12px">'+(fromKey(TODAY).getDay()===0?'今週':'先週')+'の週次決算を見る →</button><button class="btn g" id="toPM" style="margin-top:12px">来週以降の目安（今日までを反映した月の計画）→</button>');$('#toPM').onclick=openPlanM;$('#toWS').onclick=()=>{close();openWeekly()};
   $('#sb').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>openDay(b.dataset.day))}
 $('#deck').addEventListener('click',e=>{if(e.target.closest('[data-wk]'))openWeek();if(e.target.closest('[data-mp]'))openPlanM()});
 /* month plan re-spread from today's results: past days = actual, today..end = remaining budget by weight */
@@ -1175,7 +1203,7 @@ function openMeeting(cy){const c=cy||pendingMeeting();if(!c)return;const cs=csta
   const shopTop=k=>{const by={};for(const t of cs.daily)if(itemOf(t.category).k===k){const o=by[t.content]||(by[t.content]={n:t.content,v:0,c:0});o.v+=+t.amount;o.c++}return Object.values(by).sort((a,b)=>b.v-a.v)[0]};
   const tx_=taxEx(),svOf=x=>(x===c?cs:cstat(x)).saved,sv=svOf(c),A=AVAIL(c.start),dly=cs.by.日常,spc=cs.by.特別,tax=cs.by.税;
   const local=`今期は${sv>=0?Y(sv)+'の黒字':Y(-sv)+'の赤字'}でした。${over[0]?`いちばんの原因は${over[0].k}（予算より${Y(over[0].d)}多い）。`:''}${spc?`特別費が${Y(spc)}あり、日常とは別に計算しています。`:''}${good[0]?`${good[0].k}はよく抑えられました。`:''}\n来期は${over[0]?over[0].k:'このペース'}を意識していきましょう。`;
-  SHOW={th:THEMES[c.m%3][0],sv,c,cs,pending:!!(pm&&pm.end===c.end&&!MEETS.has(c.end)),i:0,ai:null,local,mode:'slides',slides:[]};
+  SHOW={th:'pop',sv,c,cs,pending:!!(pm&&pm.end===c.end&&!MEETS.has(c.end)),i:0,ai:null,local,mode:'slides',slides:[]};
   const S=SHOW.slides,d=n=>`style="--d:${n}s"`,chs=(t,o)=>[...t].map((x,j)=>`<span class="ch" style="--i:${j+o}">${x}</span>`).join(''),yr=fromKey(c.end).getFullYear();
   S.push(()=>`<div class="stg"><p class="eyebrow" ${d(.1)}>FY${yr} ・ ${c.m}月期</p><h2 class="sh1" ${d(0)}>${chs('ふたりの',0)}<br><span class="shine">決算発表</span></h2><p class="sub" ${d(.4)}>${ms(c.start)} 〜 ${ms(c.end)} の区切り</p><p class="hint" ${d(1)}>タップで次へ →</p></div>`);
   const lo=Math.min(0,sv,A-dly-spc-(tx_?0:tax)),hi=Math.max(A,1),span=hi-lo||1,P=v=>(v-lo)/span*100;
@@ -1193,12 +1221,34 @@ function openMeeting(cy){const c=cy||pendingMeeting();if(!c)return;const cs=csta
   S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>NEXT</p><h2 class="sh1" ${d(.1)}>来期の計画を<br>立てよう</h2><p class="sub" ${d(.3)}>AIが3つのプランと、減らせる所を用意しました。<br>効果を見比べて選ぶだけです。</p><button class="go glow" id="toPlan" ${d(.5)}>プランを見る →</button></div>`);
   if(SAMPLE){const me=SHOW;SAMPLE(`夫婦の家計の月次決算を発表する司会者として、日本語160字以内で総評を書く。温かく前向き、数字はデータのものだけ。最後に来期ひとつだけ意識することを提案。\n${c.start}〜${c.end} 貯金${tx_?'(税は別枠・含めない)':''}:${Math.round(sv)}円 日常:${dly}円(予算${B}円) 特別:${spc}円 税:${tax}円\nカテゴリ(予算/実績):${ov.map(x=>x.k+' '+x.b+'/'+x.av).join('、')}\n使いすぎ上位:${over.slice(0,3).map(x=>{const t=shopTop(x.k);return x.k+(t?'('+t.n+' '+t.c+'回)':'')}).join('、')||'なし'}`,{modelTier:'default'}).then(r=>{me.ai=((r&&r.text)||'').trim()||me.local;if(SHOW===me&&me.i===6)typeAI()}).catch(()=>{me.ai=me.local;if(SHOW===me&&me.i===6)typeAI()})}
   showOpen();drawSlide()}
+
+/* ---------- 週次決算（月〜日） ---------- */
+const monOf=k=>addD(k,-((fromKey(k).getDay()+6)%7));
+const wkTarget=()=>{const dow=fromKey(TODAY).getDay();return dow===0?monOf(TODAY):addD(monOf(TODAY),-7)};
+function wkStat(mon){const pl=plan(),days=[],cat={};let tot=0,lim=0,wb=0;const c0=cycleOf(mon),B0=Bc(c0);
+  for(let i=0;i<7;i++){const k=addD(mon,i),c=cycleOf(k),L=dayLim(c,Bc(c),k),l=all().filter(t=>dOf(t)===k&&kindOf(t)==='日常'),v=sum(l);days.push({k,v,L});tot+=v;lim+=L;for(const t of l){const it=itemOf(t.category).k;cat[it]=(cat[it]||0)+(+t.amount)}}
+  const cats=ITEMS.map(it=>{const b=pl[it.k]*7/c0.days*(B0/Math.max(1,budget())),av=cat[it.k]||0;return{k:it.k,b,av,d:av-b}});
+  const tx=all().filter(t=>kindOf(t)==='日常'&&dOf(t)>=mon&&dOf(t)<=addD(mon,6)&&t.amount>0);
+  return{mon,sun:addD(mon,6),days,tot,lim,diff:lim-tot,ok:days.filter(d=>d.v<=d.L).length,cats,big:tx.sort((a,b)=>b.amount-a.amount)[0],n:tx.length}}
+function openWeekly(mon){mon=mon||wkTarget();const w=wkStat(mon),pv=wkStat(addD(mon,-7)),s=state(),live=w.sun>=TODAY;try{localStorage.setItem('fk.wkseen',mon)}catch(e){}
+  const d=n=>`style="--d:${n}s"`,chs=(t,o)=>[...t].map((x,j)=>`<span class="ch" style="--i:${j+o}">${x}</span>`).join('');
+  const over=w.cats.filter(x=>x.d>500).sort((a,b)=>b.d-a.d),good=w.cats.filter(x=>x.b>0&&x.d<-500&&x.k!=='その他').sort((a,b)=>a.d-b.d);
+  SHOW={th:'wpop',fixed:1,title:'ふたりの週次決算',aiAt:-1,tones:[],sv:w.diff,i:0,mode:'slides',slides:[]};const S=SHOW.slides;
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(.1)}>WEEKLY ・ ${ms(w.mon)}〜${ms(w.sun)}</p><h2 class="sh1" ${d(0)}>${chs(live?'今週の':'先週の',0)}<br><span class="shine">週次決算</span></h2><p class="sub" ${d(.4)}>日常の支出を、1日の目安とくらべます</p><p class="hint" ${d(1)}>タップで次へ →</p></div>`);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>${w.diff>=0?'目安より少なく済んだ':'目安をオーバー'}</p><b class="mega n" data-reel="${Math.round(Math.abs(w.diff))}" data-boom="${w.diff>0?1:0}" style="--d:.1s">¥0</b><p class="badge" ${d(.5)}>使った ${Y(w.tot)} ／ 目安 ${Y(w.lim)}</p><h2 class="sh2" ${d(.8)}>7日のうち <span>${w.ok}日</span> 目安内</h2>${pv.n?`<p class="sub" ${d(1.1)}>${live?'先週':'先々週'}は目安より ${pv.diff>=0?Y(pv.diff)+' 少なく済みました':Y(-pv.diff)+' オーバーでした'}</p>`:''}</div>`);
+  const mx=Math.max(1,...w.days.map(x=>Math.max(x.v,x.L)));
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>日ごとの結果</p><h2 class="sh2" ${d(.1)}>点線が1日の目安</h2><div class="wkc" ${d(.3)}>${w.days.map((x,j)=>{const fut=x.k>TODAY;return`<div><u style="bottom:${(x.L/mx*100).toFixed(1)}%"></u><i style="background:${fut?'transparent':x.v>x.L?'#ff5a36':'#2ee6a6'};transition-delay:${.5+j*.08}s;${fut?'border-style:dashed':''}" data-h="${(x.v/mx*100).toFixed(1)}"></i><em style="bottom:calc(${(Math.max(x.v,x.L)/mx*100).toFixed(1)}% + 6px)">${fut?'':kY(x.v)}</em><small>${WD[fromKey(x.k).getDay()]}</small></div>`}).join('')}</div><p class="sub" ${d(1.2)}>緑が目安内、赤がオーバー${w.days.some(x=>x.k>TODAY)?'。この先の日は空欄です':''}</p></div>`);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>今週のハイライト</p>${over.slice(0,2).map((x,j)=>`<div class="cz" ${d(.2+j*.2)}><span class="no">${j+1}</span><div><b>${esc(x.k)}</b><small>1週間の目安 ${Y(x.b)}</small></div><b class="n">+${Y(x.d)}</b></div>`).join('')||`<h2 class="sh2" ${d(.2)}>目安を大きく超えた項目はなし</h2>`}${good[0]?`<div class="cz" style="--d:.8s"><span class="no g">★</span><div><b>${esc(good[0].k)}</b><small>目安より ${Y(-good[0].d)} 少なく済みました</small></div></div>`:''}${w.big?`<div class="cz" style="--d:1s"><span class="no">¥</span><div><b>${esc(w.big.content||w.big.category)}</b><small>いちばん大きな支出 ・ ${esc(md(dOf(w.big)))}</small></div><b class="n">${Y(w.big.amount)}</b></div>`:''}</div>`);
+  const nm0=live?addD(TODAY,1):TODAY,ne=addD(nm0,6),evs=[...EVENTS.values()].filter(e=>e.date>=nm0&&e.date<=ne&&e.kind!=='特別'&&evLeft(e)>0);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>NEXT WEEK</p><h2 class="sh1" ${d(.1)}>${live?'来週':'今週'}の作戦</h2><div class="cz" ${d(.3)}><span class="no">平</span><div><b>平日 1日</b><small>今日までを反映した目安</small></div><b class="n">${Y(s.unit)}</b></div><div class="cz" ${d(.45)}><span class="no">土</span><div><b>土日 1日</b><small>平日の1.6倍</small></div><b class="n">${Y(s.unit*1.6)}</b></div>${evs.map((e,j)=>`<div class="cz" style="--d:${.6+j*.15}s"><span class="no g">予</span><div><b>${esc(e.title)}</b><small>${esc(md(e.date))} ・ 取り分け済み</small></div><b class="n">${Y(evLeft(e))}</b></div>`).join('')}${over[0]?`<p class="sub" ${d(.9)}>${esc(over[0].k)}を少し控えめにすると、目安に戻しやすくなります。</p>`:''}<button class="go" id="toPM2" ${d(1.1)}>月の計画を見る →</button></div>`);
+  showOpen();drawSlide()}
+$('#wkB').onclick=()=>openWeekly();
 const THEMES=[['mini','ミニマル'],['pop','ポップ'],['cine','シネマ']];let NOISE='';
-function drawSlide(dl){const s=SHOW,sv=s.sv;SH.dataset.tone=['ai',sv>=0?'good':'bad','',sv>=0?'':'bad','gold','','ai','gold'][s.i]||'';SH.dataset.theme=s.th;SH.dataset.i=s.i;
+function drawSlide(dl){const s=SHOW,sv=s.sv;SH.dataset.tone=(s.tones||['ai',sv>=0?'good':'bad','',sv>=0?'':'bad','gold','','ai','gold'])[s.i]||'';SH.dataset.theme=s.th;SH.dataset.i=s.i;
   if(!$('#stw')){if(!NOISE)try{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);NOISE=c.toDataURL()}catch(e){}
     SH.style.setProperty('--noise',NOISE?`url(${NOISE})`:'none');
-    SH.innerHTML=`<div class="deco" id="deco" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="grain"></i><i class="lb t"></i><i class="lb b"></i></div><div class="bars" id="shBars"></div><div class="shd2"><span>ふたりの決算発表</span><button class="tbtn" id="shT"></button><button class="sx" id="shX" aria-label="閉じる">×</button></div><div class="stw" id="stw"></div>`}
-  const tb=$('#shT');tb.textContent='テイスト：'+THEMES.find(t=>t[0]===s.th)[1];tb.setAttribute('aria-label',`テイストを切り替え（今は${THEMES.find(t=>t[0]===s.th)[1]}）`);tb.onclick=()=>{const k=THEMES.findIndex(t=>t[0]===s.th);s.th=THEMES[(k+1)%THEMES.length][0];drawSlide(0)};
+    SH.innerHTML=`<div class="deco" id="deco" aria-hidden="true"><i class="d1"></i><i class="d2"></i><i class="d3"></i><i class="grain"></i><i class="lb t"></i><i class="lb b"></i></div><div class="bars" id="shBars"></div><div class="shd2"><span id="shTi"></span><button class="tbtn" id="shT"></button><button class="sx" id="shX" aria-label="閉じる">×</button></div><div class="stw" id="stw"></div>`}
+  $('#shTi').textContent=s.title||'ふたりの決算発表';const tb=$('#shT');tb.hidden=!!s.fixed;if(!s.fixed){tb.textContent='テイスト：'+THEMES.find(t=>t[0]===s.th)[1];tb.setAttribute('aria-label',`テイストを切り替え（今は${THEMES.find(t=>t[0]===s.th)[1]}）`);tb.onclick=()=>{const k=THEMES.findIndex(t=>t[0]===s.th);s.th=THEMES[(k+1)%THEMES.length][0];drawSlide(0)}}
   $('#shBars').innerHTML=s.slides.map((_,j)=>`<i class="${j<s.i?'done':j===s.i?'on':''}"><b></b></i>`).join('');
   const w=$('#stw'),old=w.querySelector('.stage:not(.gone)');w.querySelectorAll('.gone').forEach(x=>x.remove());
   const st=document.createElement('div');st.className='stage';st.innerHTML=s.slides[s.i]();SH.classList.toggle('bk',dl<0);
@@ -1206,8 +1256,8 @@ function drawSlide(dl){const s=SHOW,sv=s.sv;SH.dataset.tone=['ai',sv>=0?'good':'
   if(!reduce)st.classList.add('in');
   if(s.th==='pop'&&dl&&!reduce){const wp=document.createElement('i');wp.className='wipe';wp.style.setProperty('--x',dl>0?'92%':'8%');$('#deco').appendChild(wp);setTimeout(()=>wp.remove(),800)}
   st.id='stage';w.appendChild(st);
-  $('#shX').onclick=closeShow;const tp=$('#toPlan');if(tp)tp.onclick=()=>openPlan();runAnim(st);if(s.i===6)typeAI();if(s.i===s.slides.length-1&&!reduce)setTimeout(()=>{if(SHOW===s&&s.i===s.slides.length-1)boom(.5,.2,90)},700)}
-function boom(x,y,n){if(reduce||!SHOW)return;const cv=document.createElement('canvas');cv.className='fx';SH.appendChild(cv);const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,c=cv.getContext('2d'),k=devicePixelRatio,col=SHOW.th==='cine'?['#e50914','#ff4d55','#ffd36e','#ffffff']:SHOW.th==='mini'?['#ffffff','#30d158','#64d2ff','#a1a1a6']:['#c4f135','#7b2ff7','#ff4fa1','#2b59ff','#ffb800','#111111'];
+  $('#shX').onclick=closeShow;const tp=$('#toPlan');if(tp)tp.onclick=()=>openPlan();const tm=$('#toPM2');if(tm)tm.onclick=()=>{closeShow();openPlanM()};runAnim(st);if(s.i===(s.aiAt??6))typeAI();if(s.i===s.slides.length-1&&!reduce)setTimeout(()=>{if(SHOW===s&&s.i===s.slides.length-1)boom(.5,.2,90)},700)}
+function boom(x,y,n){if(reduce||!SHOW)return;const cv=document.createElement('canvas');cv.className='fx';SH.appendChild(cv);const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,c=cv.getContext('2d'),k=devicePixelRatio,col=SHOW.th==='wpop'?['#ff5a36','#ffd23f','#2ee6a6','#3ec5ff','#ff7ab8','#111111']:SHOW.th==='cine'?['#e50914','#ff4d55','#ffd36e','#ffffff']:SHOW.th==='mini'?['#ffffff','#30d158','#64d2ff','#a1a1a6']:['#c4f135','#7b2ff7','#ff4fa1','#2b59ff','#ffb800','#111111'];
   const ps=Array.from({length:n},()=>{const a=Math.random()*Math.PI*2,v=(4+Math.random()*9)*k;return{z:0,vz:(Math.random()-.5)*14,x:x*W,y:y*H,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*k,r:Math.random()*6,vr:(Math.random()-.5)*.4,w:(5+Math.random()*6)*k,h:(3+Math.random()*4)*k,c:col[Math.random()*col.length|0],s:Math.random()<.3}});
   const fl=document.createElement('div');fl.className='flash';SH.appendChild(fl);setTimeout(()=>fl.remove(),900);
   const t0=performance.now();const f=now=>{if(!cv.isConnected)return;const t=now-t0;c.clearRect(0,0,W,H);c.globalAlpha=Math.max(0,1-Math.max(0,t-1800)/900);for(const p of ps){p.vy+=.22*k;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz;p.r+=p.vr;const sc=Math.max(.3,600/(600-p.z));c.save();c.translate(W/2+(p.x-W/2)*sc,H/2+(p.y-H/2)*sc);c.rotate(p.r);c.scale(sc,sc);c.fillStyle=p.c;if(p.s){c.beginPath();c.arc(0,0,p.h*.7,0,7);c.fill()}else c.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(t/120+p.r)));c.restore()}if(t<2700)requestAnimationFrame(f);else cv.remove()};requestAnimationFrame(f);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(e){}}
