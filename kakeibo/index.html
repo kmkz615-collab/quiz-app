@@ -177,6 +177,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .tabs a.on{color:var(--ink);background:var(--card2)}
 .tabs .bd{position:absolute;top:7px;right:20px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
 .fab{position:fixed;right:max(16px,calc(50% - 224px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:25;width:52px;height:52px;border-radius:18px;border:0;background:var(--btn);color:var(--btnInk);font-size:26px;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+#v-home{padding-bottom:64px}
 /* sheet */
 .sheet{position:fixed;inset:0;top:var(--vvt,0px);bottom:auto;height:var(--vvh,100%);z-index:50;background:rgba(0,0,0,.4);display:grid;align-items:end;justify-items:center;animation:fd .2s}
 @keyframes fd{from{opacity:0}}
@@ -1571,7 +1572,7 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
 
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
-function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='ledger';render();if(ch)scrollTo({top:0})}
+function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='home';render();if(ch)scrollTo({top:0})}
 function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look')renderLook();if(cv==='ledger')renderLedger();$('#lookBd').hidden=!pendingMeeting()}
 let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render();autoSort()},40)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
