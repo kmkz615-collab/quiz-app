@@ -748,7 +748,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <div class="sec"><h3 class="sh3">1回あたりの単価<small>直近6か月</small></h3><div class="ugrid" id="anU"></div></div>
     <div class="sec"><h3 class="sh3">いつ使っている？<small>曜日 × 時間帯</small></h3><div class="card an" id="anH"></div></div>
     <div class="sec"><h3 class="sh3">だれが・いつ</h3><div class="card an" id="anX"></div></div>
-    <div class="sec"><h3 class="sh3" id="lsH">明細をさがす</h3><input class="search" type="search" enterkeyhint="search" id="lq" placeholder="お店・カテゴリ・支払い方法で検索" aria-label="明細を検索" style="margin-top:0"><div class="chips" id="lsF" role="group" aria-label="明細のしぼりこみ"></div><div id="list" style="margin-top:10px"></div><button class="btn g" id="anMore" hidden style="margin-top:12px">もっと見る</button></div>
+    <div class="sec"><h3 class="sh3" id="lsH">明細をさがす</h3><input class="search" type="search" enterkeyhint="search" id="lq" placeholder="お店・分類・金額・日付（例：スシロー、外食 12月、3000）" aria-label="明細を検索" style="margin-top:0"><div class="chips" id="lsF" role="group" aria-label="明細のしぼりこみ"></div><div id="list" style="margin-top:10px"></div><button class="btn g" id="anMore" hidden style="margin-top:12px">もっと見る</button></div>
   </section>
 </main>
 
@@ -1398,7 +1398,12 @@ function renderLedger(){const{now,prev,cys}=anCys(),X=all().filter(anT),N=X.filt
   $('#anX').innerHTML=(AN.who?'':sp(wa,wb,esc(nm('a')),esc(nm('b')),'var(--ai)','var(--wife)','data-dim="who" data-val="a" aria-label="'+esc(nm('a'))+'"','data-dim="who" data-val="b" aria-label="'+esc(nm('b'))+'"'))+sp(wd,we,'平日','週末','#5ac8fa','#ff9500','data-dim="we" data-val="平日" aria-label="平日"','data-dim="we" data-val="週末" aria-label="週末"');
   renderFc();renderK();renderW();renderList();reveal($('#v-ledger'));const s=$('#anSum b');if(s&&!s.dataset.done){s.dataset.done=1;runAnim($('#anSum'))}}
 const LF=[['','すべて',()=>true],['big','5千円以上',t=>+t.amount>=5000],['tat','立替',t=>kindOf(t)==='立替'],['ai','AIが仕分け',t=>!!t.auto],['we','週末',isWE]];
-function renderList(){const{now}=anCys(),q=AN.q.trim().toUpperCase(),lf=LF.find(x=>x[0]===AN.lf)||LF[0];let l=all().filter(t=>q?(String(t.content||'')+' '+t.category+' '+t.method).toUpperCase().includes(q):inCs(t,now)&&(AN.lf==='tat'?(!AN.who||whoOf(t)===AN.who):anT(t))).filter(lf[2]);
+/* 検索：全角半角・カタカナひらがな・記号・空白の違いを無視。スペース区切りはAND。金額・日付・分類・誰でも探せる */
+const nzq=s=>String(s||'').normalize('NFKC').toUpperCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[\s・\-ー－―_\/.,、。'"()（）［］\[\]＊*:：¥￥円]/g,'');
+const QAL=[['SUSHIRO','すしろー'],['STARBUCKS','すたば'],['すたーばっくす','すたば'],['DENNYS','でにーず'],['KOMEDA','こめだ'],['BRONCO','ぶろんこ'],['YOKADO','いとーよーかどー'],['TOKYU','とうきゅう'],['AEON','いおん'],['UBER','うーばー'],['まくどなるど','まっく'],['せぶん','せぶいれ'],['ふぁみりーまーと','ふぁみま'],['AMAZON','あまぞん'],['ENEOS','えねおす'],['MINISTOP','みにすとっぷ'],['BOOKING','ぶっきんぐ'],['らくてん','RAKUTEN'],['ENEOS','がそりん'],['せきゆ','がそりん'],['いでみつ','がそりん'],['こすも','がそりん'],['KARUIZAWA','軽井沢'],['SHIBUYA','渋谷'],['SHINJUKU','新宿'],['KAWASAKI','川崎'],['HAMANAKO','浜名湖'],['FUTAKO','二子玉川'],['HARVESTCLUB','ほてる'],['HOTEL','ほてる'],['とらべる','ほてる']];
+const hayOf=t=>{const d=fromKey(dOf(t)),c=nzq(t.content);return c+'|'+nzq(t.category)+'|'+nzq(itemOf(t.category).k)+'|'+nzq(t.method)+'|'+nzq(kindOf(t))+'|'+nzq(nm(whoOf(t)))+'|'+QAL.filter(x=>c.includes(nzq(x[0]))).map(x=>nzq(x[1])).join('|')+'|'+Math.round(+t.amount||0)+'|'+(d.getMonth()+1)+'月'+d.getDate()+'日|'+(d.getMonth()+1)+'/'+d.getDate()};
+const qHit=(t,ws)=>{const h=hayOf(t);return ws.every(w=>/^\d+$/.test(w)?String(Math.round(Math.abs(+t.amount||0)))===w||nzq(t.content).includes(w):h.includes(w))};
+function renderList(){const{now}=anCys(),q=AN.q.trim(),ws=q.split(/[\s　]+/).map(w=>/^\d+\/\d+$/.test(w.normalize('NFKC'))?w.normalize('NFKC').replace('/','\u0000'):nzq(w)).map(w=>w.replace('\u0000','/')).filter(Boolean),lf=LF.find(x=>x[0]===AN.lf)||LF[0];let l=all().filter(t=>q?qHit(t,ws):inCs(t,now)&&(AN.lf==='tat'?(!AN.who||whoOf(t)===AN.who):anT(t))).filter(lf[2]);
   const byAmt=AN.lo==='amt';l.sort(byAmt?(a,b)=>b.amount-a.amount:(a,b)=>a.date<b.date?1:-1);
   $('#lsF').innerHTML=LF.map(x=>`<button class="chip${AN.lf===x[0]?' on':''}" data-lf="${x[0]}" aria-pressed="${AN.lf===x[0]}">${x[1]}</button>`).join('')+`<button class="chip" id="lsO">↕ ${byAmt?'高い順':'新しい順'}<span class="sr">に並べています。押すと切り替え</span></button>`;
   $('#lsH').innerHTML=`明細をさがす<small>${q?`「${esc(AN.q.trim())}」${l.length}件 ・ ${Y(sum(l))}`:`この期間 ${l.length}件`}</small>`;
