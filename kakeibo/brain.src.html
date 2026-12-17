@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ふたりの家計 脳の試作</title>
+<meta name="claude:search" content="夫婦の家計を3Dの脳として見る試作です。カテゴリが脳の部位として光り、支出のたびにシナプスが発火します。指で回し、部位をタップすると中へ潜ってお店と明細が見え、月ごとの推移と使うクセがわかります。">
+<meta name="theme-color" content="#030508">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE play, a little clinical: a living mind two people share, glowing calm when on budget, hot where it overspends
+   IDEA a neuro-imaging scan of the household: categories are brain regions, every payment fires a synapse
+   PICTURE a rotating 3D point-cloud brain filling the screen; tap a region and the camera dives inside to its shops, then its payments
+   COLOUR night #030508 always (a scan room), neuron lime #d4ff3a = within pace, coral #ff5a4e = overheating, cold blue-grey for idle tissue, AI cyan #7ee0ff for links
+   TYPE Inter Tight 300/800 for figures, Noto Sans JP for words; no boxes, text floats on the scan with hairline leaders
+   LAYOUT phone: brain upper 60%, floating figures below, month strip at the bottom; deeper levels swap the figures for region analysis */
+:root{--bg:#030508;--ink:#eef3f6;--mute:#7d8a96;--dim:#46525e;--lime:#d4ff3a;--coral:#ff5a4e;--ai:#7ee0ff;--num:"Inter Tight","Noto Sans JP",system-ui,sans-serif;--jp:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 var(--jp);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+:focus-visible{outline:1px solid var(--lime);outline-offset:3px}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 18px calc(env(safe-area-inset-bottom,0px) + 12px)}
+#hud a,#hud button,.lab,.shopl{pointer-events:auto}
+svg#lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.top{display:flex;align-items:flex-start;gap:12px}
+.crumb{font-size:12px;color:var(--mute);letter-spacing:.02em}
+.crumb b{color:var(--ink);font-weight:700}
+.crumb button{color:var(--mute);min-height:32px}
+.title{font:900 15px var(--jp);margin:0 0 2px}
+.ring{margin-left:auto;display:grid;grid-template-columns:auto auto;gap:8px;align-items:center;text-align:right}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring b{display:block;font:700 15px var(--num)}
+.ring span{font-size:10px;color:var(--mute);display:block}
+.lab{position:fixed;left:0;top:0;white-space:nowrap;font-size:12px;line-height:1.25;transition:opacity .25s;text-shadow:0 1px 8px #000,0 0 2px #000;padding:6px 4px;min-height:36px}
+.lab b{display:block;font:600 11.5px var(--jp);color:var(--ink)}
+.lab i{font:500 12px var(--num);font-style:normal;color:var(--mute)}
+.lab em{font:700 10.5px var(--num);font-style:normal;margin-left:4px}
+.up{color:var(--coral)}.dn{color:var(--lime)}
+.lab.hot b{color:var(--coral)}
+.main{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transition:opacity .35s,transform .35s}
+.main.off{opacity:0;transform:translateY(12px);pointer-events:none}
+.k{font-size:12px;color:var(--mute)}
+.big{font:300 clamp(48px,15vw,68px)/1 var(--num);letter-spacing:-.05em;color:var(--lime);text-shadow:0 0 34px rgba(212,255,58,.3);margin:2px 0 4px}
+.big.neg{color:var(--coral);text-shadow:0 0 34px rgba(255,90,78,.3)}
+.sub{font-size:12.5px;color:var(--mute)}
+.sub b{color:var(--ink);font:600 13px var(--num)}
+.kuse{margin-top:10px;font-size:13px;color:var(--ink);display:flex;gap:8px;align-items:baseline}
+.kuse::before{content:"";width:14px;height:1px;background:var(--ai);flex:none;transform:translateY(-4px)}
+.kuse b{color:var(--ai);font-weight:700}
+.months{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:0 14px;scroll-snap-type:x proximity}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:none;height:44px;padding:0 11px;font:600 13px var(--num);color:var(--dim);position:relative;scroll-snap-align:center}
+.months button.on{color:var(--ink)}
+.months button.on::after{content:"";position:absolute;left:11px;right:11px;bottom:8px;height:2px;background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.months button small{font-size:9px;margin-left:2px}
+.info{position:fixed;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transition:opacity .4s,transform .4s}
+.info.off{opacity:0;transform:translateY(16px);pointer-events:none}
+.info h2{font:900 26px/1.1 var(--jp);margin:0}
+.info .amt{font:300 40px/1.05 var(--num);letter-spacing:-.04em;margin:4px 0 0}
+.info .vs{font:600 13px var(--num);margin-left:8px;letter-spacing:0}
+.row3{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:end}
+.mini{font-size:10.5px;color:var(--mute);margin-bottom:5px}
+.spark{width:100%;height:56px;display:block;overflow:visible}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;height:44px;align-items:end}
+.wk i{display:block;background:var(--dim);border-radius:1px;min-height:2px}
+.wk i.pk{background:var(--ai);box-shadow:0 0 8px var(--ai)}
+.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;font-size:9.5px;color:var(--mute);text-align:center;margin-top:3px}
+.hr{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:10px}
+.hr i{height:6px;border-radius:1px;background:var(--ai)}
+.hrl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mute);margin-top:3px}
+.say{margin-top:12px;font-size:13px;line-height:1.6}
+.say b{color:var(--ai)}
+.txl{max-height:34svh;overflow:auto;margin-top:10px;mask-image:linear-gradient(#000 85%,transparent)}
+.tx{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;align-items:baseline}
+.tx .d{font:500 12px var(--num);color:var(--mute)}
+.tx .w{font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx b{font:600 14px var(--num)}
+.back{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 58px);font-size:12px;color:var(--mute);min-height:40px;padding:0 14px;display:flex;align-items:center;gap:6px}
+.back::before{content:"";width:18px;height:1px;background:var(--mute)}
+.back::after{content:"";width:18px;height:1px;background:var(--mute)}
+.hint{position:fixed;left:0;right:0;top:46%;text-align:center;font-size:12px;color:var(--mute);transition:opacity 1s;pointer-events:none}
+.shopl{position:fixed;left:0;top:0;white-space:nowrap;text-shadow:0 1px 8px #000;font-size:12px;line-height:1.25;padding:6px;min-height:40px;transition:opacity .3s}
+.shopl b{display:block;font-weight:700;max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.shopl i{font:500 12px var(--num);font-style:normal;color:var(--mute)}
+.load{position:fixed;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mute);pointer-events:none;transition:opacity .6s}
+.note{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);font-size:10px;color:var(--dim)}
+@media(min-width:760px){.main,.info{left:auto;right:6vw;width:380px;bottom:90px}.months{justify-content:center}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="家計の脳。ドラッグで回転、部位をタップすると中へ潜ります"></canvas>
+<svg id="lines" aria-hidden="true"></svg>
+<div class="load" id="load">脳を起動しています…</div>
+<div id="hud">
+  <div class="top">
+    <div><p class="title">ふたりの家計</p><div class="crumb" id="crumb">脳</div></div>
+    <div class="ring" aria-label="引き落としメーター"><div><b class="n" id="ringV">¥0</b><span id="ringL">次の10日 引き落とし</span></div><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="3"/><circle id="ringC" cx="23" cy="23" r="19" fill="none" stroke="#d4ff3a" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 120"/></svg></div>
+  </div>
+  <div id="labs"></div>
+  <button class="back" id="back" hidden>下へスワイプで戻る</button>
+  <div class="hint" id="hint">ドラッグで回す ・ 光る部位をタップで潜る</div>
+  <div class="main" id="main">
+    <div class="k" id="mK">今日あと使える</div>
+    <div class="big n" id="mBig">¥0</div>
+    <div class="sub" id="mSub"></div>
+    <div class="kuse" id="mKuse"></div>
+  </div>
+  <div class="info off" id="info"></div>
+  <div class="note">試作 ・ 実際の明細で表示</div>
+  <nav class="months" id="months" aria-label="月の切り替え"></nav>
+</div>
+<script>
+const RAW=/*DATA*/[];
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const Y=n=>(n<0?'−':'')+'¥'+Math.abs(Math.round(n||0)).toLocaleString('ja-JP');
+const WD='日月火水木金土';
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const dnum=k=>{const[a,b,c]=k.split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
+const addD=(k,n)=>{const d=fromKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const TODAY=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!window.THREE){$('#load').textContent='3Dの部品を読み込めませんでした。通信状況を確かめて開き直してください。';throw new Error('no three')}
+
+/* ---------- data ---------- */
+const SPECIAL=new Set(['旅行','旅行・特別費','税・特別','立替・還元待ち']);
+const ITEMS=[{k:'食費',c:['食費']},{k:'外食',c:['外食']},{k:'コンビニ',c:['コンビニ']},{k:'日用品',c:['日用品']},{k:'自動車',c:['自動車']},{k:'交通費',c:['交通費']},{k:'趣味・娯楽',c:['趣味・娯楽']},{k:'衣服・美容',c:['衣服・美容']},{k:'健康・医療',c:['健康・医療']},{k:'その他',c:['その他・未分類','教養・教育']}];
+const CARD=new Set(['SMBC','家族','ETC']);
+const TX=RAW.map((r,i)=>({id:i,date:r[0],day:r[0].slice(0,10),hr:+r[0].slice(11,13),amount:r[1],content:r[2],category:r[3],method:r[4]}));
+TX.forEach(t=>{t.item=ITEMS.findIndex(it=>it.c.includes(t.category));t.wd=fromKey(t.day).getDay()});
+function cycleOf(k){const d=fromKey(k);let st=new Date(d.getFullYear(),d.getMonth(),11);if(d.getDate()<11)st=new Date(d.getFullYear(),d.getMonth()-1,11);const en=new Date(st.getFullYear(),st.getMonth()+1,10);return{start:keyOf(st),end:keyOf(en),days:dnum(keyOf(en))-dnum(keyOf(st))+1,m:en.getMonth()+1}}
+const CYC=(()=>{const m=new Map();for(const t of TX){const c=cycleOf(t.day);m.set(c.start,c)}const c=cycleOf(TODAY);m.set(c.start,c);return[...m.values()].sort((a,b)=>a.start<b.start?-1:1)})();
+const CUR=CYC[CYC.length-1];
+const inC=(t,c)=>t.day>=c.start&&t.day<=c.end;
+const living=t=>t.item>=0&&!SPECIAL.has(t.category);
+const sum=a=>a.reduce((s,t)=>s+t.amount,0);
+const AVAIL=553291-198630-30000-15000;
+/* plan: food group averaged then split by the latest cycle (older records lumped 外食 into 食費) */
+const PLAN=(()=>{const pf=CYC.filter(c=>c.end<CUR.start).slice(-3),last=pf[pf.length-1],o=[];const av=idx=>pf.length?pf.reduce((s,c)=>s+sum(TX.filter(t=>t.item===idx&&inC(t,c))),0)/pf.length:0;
+  const F=[0,1,2],G=F.reduce((s,i)=>s+av(i),0),lt=last?F.map(i=>Math.max(0,sum(TX.filter(t=>t.item===i&&inC(t,last))))):[0,0,0],LT=lt.reduce((a,b)=>a+b,0);
+  ITEMS.forEach((_,i)=>{o[i]=Math.round((F.includes(i)&&LT?G*lt[i]/LT:av(i))*.95)});return o})();
+const PLANT=PLAN.reduce((a,b)=>a+b,0);
+function cycStat(c){const live=c.start===CUR.start,el=live?dnum(TODAY)-dnum(c.start)+1:c.days,tx=TX.filter(t=>inC(t,c)&&living(t));
+  const by=ITEMS.map((_,i)=>sum(tx.filter(t=>t.item===i)));const prev=CYC.filter(x=>x.end<c.start).slice(-3);
+  const avg=ITEMS.map((_,i)=>prev.length?prev.reduce((s,x)=>s+sum(TX.filter(t=>t.item===i&&inC(t,x)&&living(t))),0)/prev.length:0);
+  const pace=PLAN.map(p=>p*el/c.days);const over=by.map((v,i)=>v>pace[i]*1.15+2000);
+  const card=sum(TX.filter(t=>inC(t,c)&&CARD.has(t.method)));return{c,live,el,tx,by,avg,pace,over,spent:sum(tx),card,special:sum(TX.filter(t=>inC(t,c)&&SPECIAL.has(t.category)))}}
+const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
+function today(s){const sT=sum(s.tx.filter(t=>t.day===TODAY));let ws=0;for(let k=TODAY;k<=s.c.end;k=addD(k,1))ws+=dayW(k);
+  const left=Math.max(0,PLANT-(s.spent-sT))/ws*dayW(TODAY)-sT;const ratio=s.el>4?Math.min(1.6,Math.max(.6,s.spent/Math.max(1,PLANT*s.el/s.c.days))):1;
+  const land=s.spent+(PLANT-PLANT*s.el/s.c.days)*ratio;return{left,save:AVAIL-land-s.special}}
+function habit(list){const wk=[0,0,0,0,0,0,0],hr=new Array(24).fill(0);for(const t of list){if(t.amount<=0)continue;wk[t.wd]+=t.amount;hr[t.hr]+=t.amount}
+  const order=[1,2,3,4,5,6,0],pk=wk.indexOf(Math.max(...wk));const band=[['朝',5,11],['昼',11,15],['夕方',15,18],['夜',18,23],['深夜',23,29]].map(([n,a,b])=>{let v=0;for(let h=a;h<b;h++)v+=hr[h%24];return[n,v]}).sort((a,b)=>b[1]-a[1])[0];
+  return{wk,hr,order,pk,band:band[0]}}
+const last90=TX.filter(t=>living(t)&&dnum(t.day)>dnum(TODAY)-120);
+const kuseAll=(()=>{const days={};for(const t of last90)days[t.day]=(days[t.day]||0)+t.amount;let we=0,wd=0,nwe=0,nwd=0;for(let k=addD(TODAY,-120);k<TODAY;k=addD(k,1)){const w=fromKey(k).getDay(),v=days[k]||0;if(w===0||w===6){we+=v;nwe++}else{wd+=v;nwd++}}return wd?(we/nwe)/(wd/nwd):1})();
+
+/* ---------- three ---------- */
+const cv=$('#gl'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.setClearColor(0x030508,1);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(46,1,.05,100);scene.fog=new THREE.FogExp2(0x030508,.035);
+const brain=new THREE.Group();scene.add(brain);
+const T25=Math.tan(23*Math.PI/180);
+let W=1,H=1,PX=1;
+function size(){W=innerWidth;H=innerHeight;PX=Math.min(2,devicePixelRatio||1);R.setPixelRatio(PX);R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(U)U.uPx.value=PX;fit()}
+const fitD=(rad)=>rad/(T25*Math.min(1,cam.aspect*1.05));
+/* anchors: where each category lives on the cortex */
+const ANG=[[-.5,.2,1],[.5,.25,1],[.15,-.25,1.1],[-1,.15,.2],[1,.0,.25],[1,.35,-.6],[-.35,1,-.1],[.4,1,.15],[-1,-.15,-.6],[0,.55,-1]];
+const ANCH=ANG.map(a=>{const v=new THREE.Vector3(...a).normalize();return v});
+function surf(dir){/* point on the brain surface for a direction */const s=dir.x>=0?1:-1,c=new THREE.Vector3(s*.5,0,0),d=dir.clone();
+  const rx=.95,ry=1.0,rz=1.38;let lo=0,hi=3;for(let i=0;i<20;i++){const m=(lo+hi)/2,p=d.clone().multiplyScalar(m).sub(c);(p.x*p.x/rx/rx+p.y*p.y/ry/ry+p.z*p.z/rz/rz<1?lo=m:hi=m)}return d.multiplyScalar(lo)}
+ANCH.forEach((a,i)=>{ANCH[i]=surf(a)});
+const N=reduce?5000:9000,pos=new Float32Array(N*3),col=new Float32Array(N*3),siz=new Float32Array(N),reg=new Float32Array(N);
+(function build(){let i=0;while(i<N){let x,y,z;if(i<N*.93){const s=Math.random()<.5?1:-1,u=Math.random()*2-1,th=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u);let dx=q*Math.cos(th),dy=u,dz=q*Math.sin(th);
+      const fold=1+.055*Math.sin(dz*11+dy*6+s)*Math.sin(dy*9-dz*4)+.03*Math.sin(dx*15+dz*13);const rr=(Math.random()<.78?.94+Math.random()*.06:Math.pow(Math.random(),.6))*fold;
+      x=s*.5+dx*.95*rr;y=dy*1.0*rr;z=dz*1.38*rr;if(x*s<.085)continue;if(y<-.5)y=-.5+(y+.5)*.45;}
+    else{const u=Math.random()*2-1,th=Math.random()*Math.PI*2,q=Math.sqrt(1-u*u),rr=Math.pow(Math.random(),.4);x=q*Math.cos(th)*.72*rr;y=-.72+u*.3*rr;z=-.95+q*Math.sin(th)*.42*rr}
+    pos.set([x,y,z],i*3);let best=-1,bd=.62;for(let a=0;a<ANCH.length;a++){const d=Math.hypot(x-ANCH[a].x,y-ANCH[a].y,z-ANCH[a].z);if(d<bd){bd=d;best=a}}reg[i]=best;siz[i]=(best>=0?2.4:1.8)+Math.random()*1.6;i++}})();
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('size',new THREE.BufferAttribute(siz,1));geo.setAttribute('region',new THREE.BufferAttribute(reg,1));
+let U={uTime:{value:0},uFocus:{value:-1},uFade:{value:0},uPx:{value:1},uGlobal:{value:1}};
+const pMat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+  vertexShader:`attribute vec3 color;attribute float size;attribute float region;uniform float uTime,uFocus,uFade,uPx,uGlobal;varying vec3 vC;varying float vA;
+  void main(){vec4 mv=modelViewMatrix*vec4(position,1.);float tw=.72+.28*sin(uTime*1.7+position.x*9.+position.y*7.+position.z*5.);
+  float f=uFocus<0.?1.:(abs(region-uFocus)<.5?1.:1.-uFade*.9);vC=color*tw;vA=f*uGlobal;gl_PointSize=min(48.,size*uPx*(5.5/-mv.z));gl_Position=projectionMatrix*mv;}`,
+  fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;float a=pow(1.-d*2.,1.6);gl_FragColor=vec4(vC*a*vA,1.);}`});
+brain.add(new THREE.Points(geo,pMat));
+function glowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.18,'rgba(255,255,255,.55)');r.addColorStop(.5,'rgba(255,255,255,.12)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+const GT=glowTex();
+const sprite=(c,s,o=1)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:GT,color:c,transparent:true,opacity:o,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.setScalar(s);return m};
+const LIME=new THREE.Color(0xd4ff3a),CORAL=new THREE.Color(0xff5a4e),AI=new THREE.Color(0x7ee0ff),IDLE=new THREE.Color(0x3a5468);
+const hubs=ANCH.map(a=>{const s=sprite(LIME,.4);s.position.copy(a).multiplyScalar(1.03);brain.add(s);return s});
+/* synapses inside regions + bundles to the core */
+const CORE=new THREE.Vector3(0,-.12,0);
+const curves=ANCH.map((a,i)=>{const m=a.clone().multiplyScalar(.45).add(new THREE.Vector3(Math.sin(i*3)*.25,.25,Math.cos(i*2)*.2));return new THREE.QuadraticBezierCurve3(a.clone(),m,CORE)});
+const bGeo=new THREE.BufferGeometry(),bp=[],bc=[];curves.forEach(cu=>{const pts=cu.getPoints(28);for(let j=0;j<pts.length-1;j++){bp.push(pts[j].x,pts[j].y,pts[j].z,pts[j+1].x,pts[j+1].y,pts[j+1].z);bc.push(.25,.45,.55,.25,.45,.55)}});
+const sp=[];for(let k=0;k<1400;k++){const a=Math.floor(Math.random()*N),b=Math.floor(Math.random()*N);if(reg[a]<0||reg[a]!==reg[b])continue;const d=Math.hypot(pos[a*3]-pos[b*3],pos[a*3+1]-pos[b*3+1],pos[a*3+2]-pos[b*3+2]);if(d>.32)continue;sp.push([a,b]);bp.push(pos[a*3],pos[a*3+1],pos[a*3+2],pos[b*3],pos[b*3+1],pos[b*3+2]);bc.push(.4,.5,.5,.4,.5,.5)}
+bGeo.setAttribute('position',new THREE.Float32BufferAttribute(bp,3));bGeo.setAttribute('color',new THREE.Float32BufferAttribute(bc,3));
+const bMat=new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false});brain.add(new THREE.LineSegments(bGeo,bMat));
+const coreS=sprite(LIME,.9,.55);coreS.position.copy(CORE);brain.add(coreS);
+/* pulses: every payment fires along its bundle into the core */
+const pulses=[];for(let i=0;i<60;i++){const s=sprite(LIME,.12,0);brain.add(s);pulses.push({s,t:1,cu:null,sp:0})}
+function fire(item,amt,hot){const p=pulses.find(p=>p.t>=1);if(!p)return;p.cu=curves[item];p.t=0;p.sp=.008+Math.random()*.006;p.s.material.color.copy(hot?CORAL:LIME);p.s.scale.setScalar(.08+Math.min(.22,Math.sqrt(Math.abs(amt))/300));flash[item]=1}
+const flash=ITEMS.map(()=>0);
+
+/* ---------- state: which month, colour the tissue ---------- */
+let S=null,sel=CUR.start;
+function paint(){const s=S,mx=Math.max(1,...s.by);const cl=new THREE.Color();
+  for(let i=0;i<N;i++){const r=reg[i];if(r<0){cl.copy(IDLE).multiplyScalar(.55)}else{const I=s.by[r]>0?Math.min(1,s.by[r]/Math.max(1,s.pace[r]))*.75+.25*Math.sqrt(s.by[r]/mx):0;cl.copy(IDLE).multiplyScalar(.6*(1-I)).add((s.over[r]?CORAL:LIME).clone().multiplyScalar(.12+.95*I))}col.set([cl.r,cl.g,cl.b],i*3)}
+  geo.attributes.color.needsUpdate=true;hubs.forEach((h,i)=>{h.material.color.copy(s.over[i]?CORAL:LIME);h.userData.base=.18+.55*Math.sqrt(s.by[i]/mx);h.scale.setScalar(h.userData.base)})}
+function choose(start){sel=start;const c=CYC.find(x=>x.start===start);S=cycStat(c);paint();renderMonths();renderMain();if(level===0)ui();queue=S.tx.slice().sort((a,b)=>a.date<b.date?-1:1);qi=0}
+let queue=[],qi=0;
+
+/* ---------- camera / navigation ---------- */
+let level=0,focus=-1,shopIdx=-1;
+const rot={x:.25,y:-.5,vx:0,vy:0},rotT={x:null,y:null};
+const camP=new THREE.Vector3(0,0,8),camT=new THREE.Vector3(0,0,8),look=new THREE.Vector3(),lookT=new THREE.Vector3();
+function fit(){if(level===0){const d=fitD(1.62);camT.set(0,-d*.06,d);lookT.set(0,-.62,0)}}
+let shopG=null,shops=[],txG=null;
+function dive(i){if(level!==0)return;level=1;focus=i;U.uFocus.value=i;const a=ANCH[i];rotT.y=-Math.atan2(a.x,a.z);rotT.x=Math.atan2(a.y,Math.hypot(a.x,a.z));rot.vx=rot.vy=0;
+  const L=a.length(),d=fitD(.95),sx=W>=760?.75:0;camT.set(sx,-.25,L+d);lookT.set(sx,-.25,L);buildShops(i,L);hideHint();ui()}
+function buildShops(i,L){if(shopG)scene.remove(shopG);shopG=new THREE.Group();shopG.position.set(0,0,L+.15);scene.add(shopG);
+  const by={};for(const t of S.tx.filter(t=>t.item===i)){const k=t.content;(by[k]=by[k]||{n:k,v:0,c:0,list:[]}).v+=t.amount;by[k].c++;by[k].list.push(t)}
+  const l=Object.values(by).sort((a,b)=>b.v-a.v).slice(0,9),mx=Math.max(1,...l.map(x=>x.v));const hot=S.over[i];
+  const lp=[],lc=[];shops=l.map((s,j)=>{const ang=j/Math.max(1,l.length)*Math.PI*2+.4,rr=l.length===1?0:.42+(j%3)*.13;const p=new THREE.Vector3(Math.cos(ang)*rr*1.1,Math.sin(ang)*rr*.95,(Math.random()-.5)*.3);
+    const g=sprite(hot?CORAL:LIME,.12+.3*Math.sqrt(s.v/mx),0);g.position.copy(p);shopG.add(g);const core=sprite(0xffffff,.05,0);core.position.copy(p);shopG.add(core);
+    lp.push(0,0,0,p.x,p.y,p.z);lc.push(.5,.7,.3,.3,.4,.2);return{...s,p,g,core}});
+  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(lc,3));
+  shopG.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false})));
+  const c0=sprite(hot?CORAL:LIME,.35,0);shopG.add(c0);shopG.userData.t=0}
+function pickShop(j){if(level!==1)return;level=2;shopIdx=j;const s=shops[j],w=s.p.clone().add(shopG.position),d=fitD(.36);camT.set(w.x,w.y-.08,w.z+d);lookT.set(w.x,w.y-.08,w.z);
+  if(txG)shopG.remove(txG);txG=new THREE.Group();txG.position.copy(s.p);shopG.add(txG);const mx=Math.max(...s.list.map(t=>Math.abs(t.amount)),1);
+  s.list.sort((a,b)=>a.date<b.date?-1:1).forEach((t,k)=>{const a=k*2.399,r=.05+.028*Math.sqrt(k+1);const m=sprite(t.amount<0?AI:0xffffff,.05+.09*Math.sqrt(Math.abs(t.amount)/mx),0);m.position.set(Math.cos(a)*r*1.6,Math.sin(a)*r*1.6,.02);m.userData.delay=k*.06;txG.add(m)});txG.userData.t=0;ui()}
+function back(){if(level===2){level=1;shopIdx=-1;if(txG){shopG.remove(txG);txG=null}const a=ANCH[focus],L=a.length(),d=fitD(.95),sx=W>=760?.75:0;camT.set(sx,-.25,L+d);lookT.set(sx,-.25,L)}
+  else if(level===1){level=0;focus=-1;rotT.x=rotT.y=null;fit();if(shopG){const g=shopG;g.userData.out=true;setTimeout(()=>scene.remove(g),600);shopG=null}shops=[]}ui()}
+$('#back').onclick=back;
+
+/* ---------- pointer: rotate, tap, swipe down ---------- */
+let pd=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pd={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:performance.now()}});
+cv.addEventListener('pointermove',e=>{if(!pd)return;const dx=e.clientX-pd.lx,dy=e.clientY-pd.ly;pd.lx=e.clientX;pd.ly=e.clientY;
+  if(level===0){rot.y+=dx*.006;rot.x=Math.max(-.9,Math.min(.9,rot.x+dy*.004));rot.vy=dx*.006;rot.vx=dy*.004;hideHint()}else if(shopG){shopG.rotation.y+=dx*.004}});
+cv.addEventListener('pointerup',e=>{if(!pd)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y,dt=performance.now()-pd.t;pd=null;
+  if(level>0&&dy>70&&Math.abs(dx)<Math.abs(dy)){back();return}
+  if(Math.hypot(dx,dy)<8&&dt<400)tap(e.clientX,e.clientY)});
+const scr=v=>{const p=v.clone().project(cam);return{x:(p.x+1)/2*W,y:(1-p.y)/2*H,z:p.z}};
+function tap(x,y){if(level===0){let best=-1,bd=56;ANCH.forEach((a,i)=>{const w=a.clone().applyMatrix4(brain.matrixWorld),p=scr(w);const f=facing(w);if(f<.15)return;const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=i}});if(best>=0)dive(best)}
+  else if(level===1){let best=-1,bd=48;shops.forEach((s,j)=>{const p=scr(s.p.clone().applyMatrix4(shopG.matrixWorld));const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=j}});if(best>=0)pickShop(best)}}
+const facing=w=>{const toCam=cam.position.clone().sub(w).normalize(),n=w.clone().sub(brain.position).normalize();return n.dot(toCam)};
+addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Backspace')back()});
+let hinted=false;function hideHint(){if(!hinted){hinted=true;$('#hint').style.opacity=0}}
+
+/* ---------- HTML layer ---------- */
+const labs=$('#labs'),lines=$('#lines');
+function renderMonths(){$('#months').innerHTML=CYC.map(c=>`<button class="${c.start===sel?'on':''}" data-s="${c.start}">${c.m}月${c.start===CUR.start?'<small>いま</small>':''}</button>`).join('');const on=$('#months .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'})}
+$('#months').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;if(level>0){back();if(level>0)back()}choose(b.dataset.s)});
+function renderMain(){const s=S;const pct=Math.min(1,s.card/Math.max(1,PLANT*.8));$('#ringC').setAttribute('stroke-dasharray',`${(pct*119.4).toFixed(1)} 120`);$('#ringC').setAttribute('stroke',pct>.95?'#ff5a4e':'#d4ff3a');$('#ringV').textContent=Y(s.card);
+  const pay=fromKey(addD(s.c.end,1));$('#ringL').textContent=`${pay.getMonth()+1}/10 引き落とし`;
+  if(s.live){const t=today(s);$('#mK').textContent='今日あと使える';setBig(t.left);$('#mSub').innerHTML=`${s.c.m}/10締めまで あと${s.c.days-s.el}日 ・ 今月の貯金見込み <b>${esc(Y(t.save))}</b>`}
+  else{const save=AVAIL-s.spent-s.special;$('#mK').textContent=`${s.c.m}月分（${+s.c.start.slice(5,7)}/11〜${s.c.m}/10）の貯金`;setBig(save);$('#mSub').innerHTML=`生活費 <b>${esc(Y(s.spent))}</b> ・ 特別費 <b>${esc(Y(s.special))}</b>`}
+  const top=s.by.indexOf(Math.max(...s.by)),h=habit(s.tx.filter(t=>t.item===top));
+  $('#mKuse').innerHTML=s.spent>0?`<span>クセ：土日は平日の <b>${kuseAll.toFixed(1)}倍</b> 使う ・ ${esc(ITEMS[top].k)}は<b>${WD[h.pk]}曜の${h.band}</b>に多い</span>`:`<span>この月はまだほとんど使っていません</span>`}
+let bigV=0;function setBig(v){const el=$('#mBig'),from=bigV;bigV=v;el.classList.toggle('neg',v<0);if(reduce){el.textContent=Y(v);return}const t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/700),e=1-Math.pow(1-p,3);el.textContent=Y(from+(v-from)*e);if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function ui(){$('#main').classList.toggle('off',level>0);$('#back').hidden=level===0;$('#months').style.opacity=level?0:1;document.querySelector('.note').style.opacity=level?0:1;$('#months').style.pointerEvents=level?'none':'auto';
+  const crumb=['<b>脳</b>'];if(level>=1)crumb[0]='<button data-l="0">脳</button>',crumb.push(level===1?`<b>${esc(ITEMS[focus].k)}</b>`:`<button data-l="1">${esc(ITEMS[focus].k)}</button>`);if(level===2)crumb.push(`<b>${esc(shops[shopIdx].n)}</b>`);$('#crumb').innerHTML=crumb.join(' › ');
+  labs.innerHTML='';LAB=[];const info=$('#info');
+  if(level===0){info.classList.add('off');ITEMS.forEach((it,i)=>{const d=document.createElement('button');d.className='lab'+(S.over[i]?' hot':'');const ch=S.avg[i]>0?Math.round((S.by[i]/(S.live?S.el/S.c.days:1)/S.avg[i]-1)*100):null;
+      d.innerHTML=`<b>${esc(it.k)}</b><i>${esc(Y(S.by[i]))}</i>${ch!=null&&S.by[i]>0?`<em class="${ch>0?'up':'dn'}">${ch>0?'▲':'▼'}${Math.abs(ch)}%</em>`:''}`;d.setAttribute('aria-label',`${it.k}に潜る`);d.onclick=()=>dive(i);labs.appendChild(d);LAB.push({el:d,i})})}
+  if(level===1){shops.forEach((s,j)=>{const d=document.createElement('button');d.className='shopl';d.innerHTML=`<b>${esc(s.n)}</b><i>${esc(Y(s.v))} ・ ${s.c}回</i>`;d.onclick=()=>pickShop(j);labs.appendChild(d);LAB.push({el:d,j})});info.innerHTML=regionInfo(focus);info.classList.remove('off')}
+  if(level===2){const s=shops[shopIdx];info.innerHTML=`<h2>${esc(s.n)}</h2><div class="amt n">${esc(Y(s.v))}<span class="vs" style="color:var(--mute)">${s.c}回 ・ 平均 ${esc(Y(s.v/s.c))}</span></div><div class="txl">${s.list.slice().sort((a,b)=>a.date<b.date?1:-1).map(t=>{const d=fromKey(t.day);return`<div class="tx"><span class="d">${d.getMonth()+1}/${d.getDate()} ${WD[d.getDay()]} ${esc(t.date.slice(11,16))}</span><span class="w">${t.method==='家族'?'妻':'夫'} ・ ${esc(t.method)}</span><b>${esc(Y(t.amount))}</b></div>`}).join('')}</div>`;info.classList.remove('off')}
+  if(lines)lines.innerHTML=''}
+$('#crumb').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;const l=+b.dataset.l;while(level>l)back()});
+let LAB=[];
+function regionInfo(i){const s=S,ch=s.avg[i]>0?Math.round((s.by[i]/(s.live?s.el/s.c.days:1)/s.avg[i]-1)*100):null;
+  const series=CYC.filter(c=>c.start<=s.c.start).slice(-7).map(c=>({m:c.m,v:sum(TX.filter(t=>t.item===i&&inC(t,c)&&living(t))),live:c.start===CUR.start}));
+  const mx=Math.max(1,...series.map(x=>x.v),PLAN[i]),n=series.length;const pts=series.map((x,j)=>[n>1?j/(n-1)*100:50,52-x.v/mx*46]);
+  const pl=52-PLAN[i]/mx*46;const spark=`<svg class="spark" viewBox="0 0 100 60" preserveAspectRatio="none"><line x1="0" x2="100" y1="${pl}" y2="${pl}" stroke="#7ee0ff" stroke-width=".6" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${s.over[i]?'#ff5a4e':'#d4ff3a'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>${pts.map((p,j)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${j===n-1?2.2:1.3}" fill="${s.over[i]?'#ff5a4e':'#d4ff3a'}" vector-effect="non-scaling-stroke"/>`).join('')}</svg>`;
+  const hist=TX.filter(t=>t.item===i&&living(t)&&dnum(t.day)>dnum(TODAY)-180),h=habit(hist),wmx=Math.max(1,...h.wk),hmx=Math.max(1,...h.hr);
+  const trend=series.length>=3&&series[n-2].v>0&&series[n-3].v>0?series[n-1].v-(series[n-2].v+series[n-3].v)/2:0;
+  return`<h2>${esc(ITEMS[i].k)}</h2><div class="amt n" style="color:${s.over[i]?'var(--coral)':'var(--ink)'}">${esc(Y(s.by[i]))}${ch!=null?`<span class="vs ${ch>0?'up':'dn'}">${s.live?'ペース換算 ':''}平均より${ch>0?'+':''}${ch}%</span>`:''}</div>
+  <div class="row3"><div><div class="mini">月ごとの推移 ・ 点線は予算 ${esc(Y(PLAN[i]))}</div>${spark}<div class="hrl">${series.map(x=>`<span>${x.m}月</span>`).join('')}</div></div>
+  <div><div class="mini">曜日のクセ（直近半年）</div><div class="wk">${h.order.map(d=>`<i class="${d===h.pk?'pk':''}" style="height:${Math.max(4,h.wk[d]/wmx*100)}%"></i>`).join('')}</div><div class="wkl">${h.order.map(d=>`<span>${WD[d]}</span>`).join('')}</div></div></div>
+  <div class="hr">${h.hr.map(v=>`<i style="opacity:${(.08+.92*v/hmx).toFixed(2)}"></i>`).join('')}</div><div class="hrl"><span>0時</span><span>6</span><span>12</span><span>18</span><span>24時</span></div>
+  <p class="say">${hist.length?`<b>${WD[h.pk]}曜</b>と<b>${h.band}</b>に集中。${trend>0?`直近は前の2か月より <b>${esc(Y(trend))}</b> 多め。`:'直近は落ち着いています。'}`:'この半年は記録がありません。'} お店をタップすると明細まで潜れます。</p>`}
+let BOX=[];function nudge(x,y,w,h){let yy=y;for(let k=0;k<8;k++){const hit=BOX.find(b=>x<b.x+b.w&&x+w>b.x&&yy<b.y+b.h&&yy+h>b.y);if(!hit)break;yy=hit.y+hit.h+2}BOX.push({x,y:yy,w,h});return yy}
+function place(){BOX=[];if(!LAB.length){lines.innerHTML='';return}const cx=W/2,cy=H*.36;let svg='';
+  for(const L of LAB){let w,f=1;if(L.i!=null){w=hubs[L.i].getWorldPosition(new THREE.Vector3());f=facing(w)}else{w=shops[L.j].p.clone().applyMatrix4(shopG.matrixWorld)}
+    const p=scr(w);let dx=p.x-cx,dy=p.y-cy;const m=Math.hypot(dx,dy)||1;dx/=m;dy/=m;const off=L.i!=null?30:16;let lx=p.x+dx*off,ly=p.y+dy*off;
+    const el=L.el,bw=el.offsetWidth,bh=el.offsetHeight;let x=dx<0?lx-bw:lx;x=Math.max(6,Math.min(W-bw-6,x));const y=Math.max(70,Math.min(H-bh-10,ly-bh/2));
+    const op=L.i!=null?Math.max(0,Math.min(1,(f+.3)*2)):Math.min(1,(shopG?shopG.userData.t:0)*2);const yy=nudge(x,y,bw,bh);el.style.transform=`translate(${x}px,${yy}px)`;el.style.opacity=op;el.style.pointerEvents=op>.4?'auto':'none';
+    if(op>.05)svg+=`<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${(dx<0?x+bw-2:x+2).toFixed(1)}" y2="${(yy+bh/2).toFixed(1)}" stroke="rgba(126,224,255,${(op*.45).toFixed(2)})" data-y="${yy}" stroke-width="1"/>`}
+  lines.innerHTML=svg}
+
+/* ---------- loop ---------- */
+let last=performance.now(),fireT=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;U.uTime.value=now/1000;
+  if(rotT.y!=null){let d=rotT.y-rot.y;d=Math.atan2(Math.sin(d),Math.cos(d));rot.y+=d*.08;rot.x+=(rotT.x-rot.x)*.08}
+  else if(!pd){rot.y+=rot.vy;rot.x+=rot.vx;rot.vy*=.94;rot.vx*=.9;if(!reduce&&Math.abs(rot.vy)<.0008)rot.y+=dt*.12;rot.x+=( .22-rot.x)*.01}
+  brain.rotation.set(rot.x,rot.y,0,'XYZ');
+  camP.lerp(camT,.07);look.lerp(lookT,.07);cam.position.copy(camP);cam.lookAt(look);
+  U.uFade.value+=((level>0?1:0)-U.uFade.value)*.06;U.uGlobal.value+=((level===2?.12:1)-U.uGlobal.value)*.06;bMat.opacity=.22*(1-U.uFade.value*.8);
+  hubs.forEach((h,i)=>{flash[i]*=.93;h.scale.setScalar((h.userData.base||.2)*(1+flash[i]*.8+.05*Math.sin(now/600+i)));h.material.opacity=focus<0||focus===i?1:.25});
+  coreS.scale.setScalar(.8+.08*Math.sin(now/500));
+  if(!reduce&&level===0&&queue.length){fireT+=dt;if(fireT>.35){fireT=0;const t=queue[qi++%queue.length];if(t.item>=0)fire(t.item,t.amount,S.over[t.item])}}
+  for(const p of pulses){if(p.t>=1){p.s.material.opacity=0;continue}p.t=Math.min(1,p.t+p.sp);p.s.position.copy(p.cu.getPoint(p.t));p.s.material.opacity=Math.sin(p.t*Math.PI)}
+  if(shopG){const g=shopG;g.userData.t=Math.min(1,g.userData.t+dt*(g.userData.out?-3:1.4));const o=Math.max(0,g.userData.t);g.children.forEach(c=>{if(c.material&&c!==txG){const own=shopIdx>=0&&shops[shopIdx]&&(c===shops[shopIdx].g||c===shops[shopIdx].core);const k=level===2&&!own?.15:1;if(c.isLineSegments)c.material.opacity=.5*o*k;else c.material.opacity=o*k}});
+    if(txG){txG.userData.t+=dt;txG.children.forEach(m=>{const k=Math.max(0,Math.min(1,(txG.userData.t-m.userData.delay)*3));m.material.opacity=k*(.75+.25*Math.sin(now/300+m.userData.delay*20))})}}
+  R.render(scene,cam);place();requestAnimationFrame(frame)}
+addEventListener('resize',size);
+size();choose(CUR.start);
+const t0=performance.now();renderMonths();
+$('#load').style.opacity=0;requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
