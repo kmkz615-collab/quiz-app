@@ -823,7 +823,7 @@ const CARD=new Set(['SMBC','家族','ETC']);
 const KW=[[/セブン|ローソン|LAWSON|ファミリーマート|FAMILYMART|ミニストップ|NEWDAYS|デイリーヤマザキ/i,'コンビニ'],[/ライフ|イオン|東急ストア|TOKYUSTORE|成城石井|OKストア|西友|まいばすけっと|サミット|業務スーパー/i,'食費'],[/マクドナルド|スターバックス|STARBUCKS|スシロー|SUSHIRO|ガスト|サイゼ|吉野家|すき家|松屋|ドトール|タリーズ|コメダ|珈琲|COFFEE|CAFE|カフェ|ラーメン|RAMEN|食堂|酒場|居酒屋|UBER|焼肉|YAKINIKU|BRONCO/i,'外食'],[/WELCIA|ウエルシア|マツモトキヨシ|ココカラ|サンドラッグ|ツルハ|MUJI|無印|ダイソー|DAISO|ニトリ|AMAZON/i,'日用品'],[/ENEOS|出光|コスモ|オートバックス|タイムズ|TIMES|PARKING|駐車|ETC|NEXCO/i,'自動車'],[/PASMO|SUICA|JR|鉄道|バス|タクシー/i,'交通費'],[/APPLE\.COM|楽天マガジン|NETFLIX|SPOTIFY|YOUTUBE|シネマ|NINTENDO|PLAYSTATION/i,'趣味・娯楽'],[/クリニック|医院|病院|薬局|歯科/i,'健康・医療'],[/楽天トラベル|じゃらん|ホテル|HOTEL|旅館|JAL|ANA|航空|新幹線/i,'旅行・特別費'],[/ユニクロ|UNIQLO|ZARA|美容|HAIR/i,'衣服・美容'],[/税|納税|市役所|区役所|県税|TAX AGENCY/i,'税・特別']];
 const DEF={income:553291,rtax:26275,rtaxFrom:'2027-01-11',fixed:198630,nisa:30000,pocket:15000,names:{a:'夫',b:'妻'},rules:{},kindRules:{},plan:null};
 const clone=o=>JSON.parse(JSON.stringify(o));
-let TX=new Map(),GOALS=new Map(),EVENTS=new Map(),INCOME=new Map(),MEETS=new Map(),SET=clone(DEF),SYNC={},MUR={items:[]},DB=null,MCP=null,SAMPLE=null,ready=false;
+let TX=new Map(),GOALS=new Map(),EVENTS=new Map(),INCOME=new Map(),MEETS=new Map(),SET=clone(DEF),SYNC={},DB=null,MCP=null,SAMPLE=null,ready=false;
 const norm=s=>String(s||'').toUpperCase().replace(/[\s　]+/g,'').replace(/[／/](NFC|AP|ＮＦＣ|ＡＰ)$/,'');
 let RULES={};
 function learn(){const cnt={};for(const t of TX.values()){if(!t.content||t.category==='その他・未分類')continue;const k=norm(t.content);(cnt[k]=cnt[k]||{})[t.category]=(cnt[k][t.category]||0)+1}RULES={};for(const k in cnt)RULES[k]=Object.entries(cnt[k]).sort((a,b)=>b[1]-a[1])[0][0];Object.assign(RULES,SET.rules||{})}
@@ -1247,7 +1247,7 @@ function renderLook(){const cys=cycles().slice(-7);if(!LC||!cys.find(c=>c.start=
     <div class="cmb"><i class="c1" style="width:${pc(x.a)}%"></i>${prev&&x.p?`<u class="c2" style="left:${pc(x.p)}%" title="先月 ${esc(Y(x.p))}"></u>`:''}${avgC.length&&x.av?`<u class="c3" style="left:${pc(x.av)}%" title="平均 ${esc(Y(x.av))}"></u>`:''}</div>
     <small>先月 ${prev?Y(x.p):'—'} ・ 平均 ${avgC.length?Y(x.av):'—'}</small></div>`}).join('')||'<p class="empty">比べるデータがまだありません</p>';
   /* AI */
-  const key=c.start;$('#aiT').innerHTML=AIC[key]?esc(AIC[key]):(live&&MUR.items&&MUR.items.length?esc(MUR.items.map(x=>'・'+x.text).join('\n')):`<span style="color:var(--mute)">「解説してもらう」を押すと、${c.m}月の使い方の理由をAIがまとめます。</span>`);
+  const key=c.start;$('#aiT').innerHTML=AIC[key]?esc(AIC[key]):`<span style="color:var(--mute)">「解説してもらう」を押すと、${c.m}月の使い方の理由をAIがまとめます。</span>`;
   $('#aiGo').hidden=!SAMPLE;$('#aiGo').onclick=async()=>{$('#aiT').textContent='考えています…';try{const r=await SAMPLE(`夫婦の家計の振り返り。なぜこの月はこう使ったのかを、日本語150字以内で、責めずに具体的に。数字はデータのものだけ。最後に一番効く改善をひとつ。
 区切り:${c.start}〜${c.end}${live?'（途中）':''} 日常:${cs.by.日常}円（予算${Math.round(B*f)}円） 特別:${cs.by.特別}円 税:${cs.by.税}円
 原因上位:${causes.map(x=>`${x.k} +${Math.round(x.d)}円（${x.top?x.top.n+' '+x.top.c+'回':''}）`).join('、')||'なし'}
@@ -1673,7 +1673,6 @@ if(C&&typeof C.use==='function'){
     db.collection('meetings').onSnapshot(s=>{mapSnap(s,MEETS);refresh()},()=>{});
     db.collection('meta').doc('settings').onSnapshot(s=>{if(s.exists){SET=Object.assign(clone(DEF),s.data());refresh()}},()=>{});
     db.collection('meta').doc('sync').onSnapshot(s=>{if(s.exists){SYNC={...s.data()};updSync()}},()=>{});
-    db.collection('meta').doc('murmurs').onSnapshot(s=>{if(s.exists){MUR={...s.data()};if(cv==='look')renderLook()}},()=>{});
   }).catch(()=>{});
   C.use('mcp').then(m=>{MCP=m}).catch(()=>{});
   C.use('sample').then(async s=>{SAMPLE=s;try{IMG_OK=!!(s&&s.limits&&(await s.limits()).images)}catch(e){}autoSort();if(cv==='look')renderLook()}).catch(()=>{});
