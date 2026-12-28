@@ -1192,11 +1192,13 @@ function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})
   ${grp('毎月決まって出るお金','','−',gT(fixG),fixG.map(row).join(''),'var(--ink)')}
   ${grp('使うお金','締めまでの見込み','−',gT(useG),useG.map(row).join(''),'var(--ink)')}`;
   renderFix()}
+let FXO=false;
 function renderFix(){const l=(SET.fixItems||[]).slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)),tot=+SET.fixed||0,cut=l.filter(x=>x.cut),cv=sum(cut),cc=cycleOf(TODAY),act={};
   for(const t of all())if(inC(t,cc)&&kindOf(t)==='固定'){const f=fixOf(t);if(f)act[f.id]=(act[f.id]||0)+(+t.amount||0)}
   $('#fix').innerHTML=!l.length?`<p class="empty" style="text-align:left;padding:4px 0 10px">今は固定費の合計 <b>${Y(tot)}</b> だけが入っています。家賃・保険・通信・サブスクなどに分けると、見直す所が見つけやすくなります。</p><button class="btn g" id="fxStart">内訳を入れはじめる</button>`:
+   !FXO?`<button class="li" id="fxT" aria-expanded="false"><span><b>合計 ${l.length}件</b><small>${l.slice(0,3).map(x=>esc(x.name.replace(/（.*$/,''))).join('・')} など${cut.length?` ・ 見直し候補 ${cut.length}件`:''}${l.some(x=>x.due)?' ・ 期限あり':''} ・ 押して内訳を見る・直す</small></span><b class="n">${Y(tot)} ›</b></button>`:
    l.map(x=>`<button class="li" data-fx="${esc(x.id)}"><span>${esc(x.name)}${x.cut?' <span class="tag" style="background:light-dark(#fff3e0,#3a2a10);color:var(--warn)">見直し候補</span>':''}${x.due?` <span class="tag" style="background:light-dark(#eaf2ff,#14263f);color:var(--ai)">期限 ${x.due.slice(5).replace('-','/')}</span>`:''}<small>${x.kw?(act[x.id]!=null?`カード ${esc(x.kw)} 今月 ${Y(act[x.id])} ・ `:`カード ${esc(x.kw)} 今月まだ ・ `):''}${x.memo?esc(x.memo)+' ・ ':''}${Math.round((+x.amount||0)/Math.max(1,tot)*100)}% ・ 年 ${Y((+x.amount||0)*12)}</small></span><b class="n">${Y(x.amount)}</b></button>`).join('')+
-   `<div class="li" style="border:0"><span><b>合計</b><small>この額が毎月の固定費になります</small></span><b class="n">${Y(tot)}</b></div>`+
+   `<button class="li" id="fxT" aria-expanded="true" style="border:0"><span><b>合計</b><small>この額が毎月の固定費になります ・ 押して閉じる</small></span><b class="n">${Y(tot)}</b></button>`+
    (cv?`<p class="lead" style="margin:4px 0 0">見直し候補をやめると <b>月 ${Y(cv)}・年 ${Y(cv*12)}</b> 浮きます。浮いた分は使えるお金に入ります。</p>`:`<p class="lead" style="margin:4px 0 0">見直したい項目は、押して「見直し候補」に印をつけられます。</p>`)}
 function openPay(k){const c=cycleOf(k),cur=(SET.pays||{})[c.start];
   sheet(`<div class="shd"><h2>${c.m}月期の手取り</h2>${X}</div><p class="lead" style="margin:-4px 0 12px">${md(c.start)}〜${md(c.end)}の区切りに入った給与の手取り。ボーナスや残業で変わった月だけ入れてください。</p>
@@ -1220,7 +1222,7 @@ function openFix(id){const l=(SET.fixItems||[]).slice(),it=l.find(x=>x.id===id),
     if(isNew){if(!n.length){const r=Math.max(0,(+SET.fixed||0)-amount);if(r>0)n.push({id:'fx-rest',name:'まだ分けていない分',amount:r,memo:'',cut:false})}else{const r=n.find(z=>z.id==='fx-rest');if(r){r.amount=Math.max(0,(+r.amount||0)-amount);if(!r.amount)n=n.filter(z=>z!==r)}}n.push(y)}else n=n.map(z=>z.id===y.id?y:z);
     fin(n,`「${name}」を保存しました`)};
   if($('#xd'))$('#xd').onclick=()=>fin(l.filter(z=>z.id!==x.id),`「${x.name}」を消しました`)}
-$('#v-wallet').addEventListener('click',e=>{const b=e.target.closest('[data-pay],[data-fx],#fxAdd,#fxStart');if(!b)return;if(b.dataset.pay)openPay(b.dataset.pay);else if(b.dataset.fx)openFix(b.dataset.fx);else openFix(null)});
+$('#v-wallet').addEventListener('click',e=>{const b=e.target.closest('[data-pay],[data-fx],#fxAdd,#fxStart,#fxT');if(!b)return;if(b.id==='fxT'){FXO=!FXO;renderFix();if(!FXO)$('#fix').scrollIntoView({block:'nearest'});return}if(b.dataset.pay)openPay(b.dataset.pay);else if(b.dataset.fx)openFix(b.dataset.fx);else openFix(null)});
 function openInc(i){const isNew=!i;i=i||{amount:'',date:TODAY,memo:'',to:'save'};let to=i.to==='life'?'life':'save';
   sheet(`<div class="shd"><h2>${isNew?'臨時収入を入れる':'臨時収入'}</h2>${X}</div>
   <div class="two"><div class="fld"><label for="ia">金額</label><input id="ia" type="number" inputmode="numeric" value="${esc(i.amount)}"></div><div class="fld"><label for="idt">入った日</label><input id="idt" type="date" value="${esc(i.date)}"></div></div>
