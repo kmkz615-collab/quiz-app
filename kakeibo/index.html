@@ -847,8 +847,10 @@ const inC=(t,c)=>inR(t,c.start,c.end);
 const sum=a=>a.reduce((s,t)=>s+(+t.amount||0),0);
 const pastFull=()=>{const c=cycleOf(TODAY);return cycles().filter(x=>x.end<c.start)};
 const rtaxOn=k=>!!(SET.rtaxFrom&&(k||TODAY)>=cycleOf(SET.rtaxFrom).start&&+SET.rtax>0);
-const payOf=k=>{const p=(SET.pays||{})[cycleOf(k||TODAY).start];return p!=null?+p:+SET.income};
+const payOf=k=>{const p=(SET.pays||{})[cycleOf(k||TODAY).start];return p!=null?+p:incAt(k)};
 /* 固定費の履歴：fixHist{締めの開始日:額} はその締めから。それより前は fixBase（履歴を残し始める前の額） */
+/* 手取りの履歴：incHist{締めの開始日:額} はその締めから（先の日付も可）。それより前は incBase */
+const incAt=k=>{const h=SET.incHist||{},ks=Object.keys(h).sort();if(!ks.length)return +SET.income||0;const st=cycleOf(k||TODAY).start,p=ks.filter(x=>x<=st);return p.length?+h[p[p.length-1]]:+(SET.incBase??SET.income)};
 const fixAt=k=>{const h=SET.fixHist||{},ks=Object.keys(h).sort();if(!ks.length)return +SET.fixed||0;const st=cycleOf(k||TODAY).start,p=ks.filter(x=>x<=st);return p.length?+h[p[p.length-1]]:+(SET.fixBase??SET.fixed)};
 const recFix=before=>{const h=SET.fixHist=SET.fixHist||{};if(!Object.keys(h).length)SET.fixBase=before;h[cycleOf(TODAY).start]=+SET.fixed||0};
 const AVAIL=k=>payOf(k)-(rtaxOn(k)?+SET.rtax:0)-fixAt(k)-(+SET.nisa)-(+SET.pocket);
@@ -1119,7 +1121,7 @@ function defDate(when){if(!when)return TODAY;const c=cycleOf(TODAY);const d=from
 
 /* ================= WALLET ================= */
 function renderWallet(){const s=state(),cs=s.cs,P=pool();renderFlow(s);
-  const nx=addD(s.c.end,1);$('#wLead').textContent=`${ms(s.c.start)}〜${ms(s.c.end)} の区切り ・ 使えるお金 ${Y(AVAIL())}`+(!rtaxOn()&&rtaxOn(nx)?` → ${ms(nx)}からは住民税の天引きで ${Y(AVAIL(nx))}`:'');
+  const nx=addD(s.c.end,1);$('#wLead').textContent=`${ms(s.c.start)}〜${ms(s.c.end)} の区切り ・ 使えるお金 ${Y(AVAIL())}`+(AVAIL(nx)!==AVAIL()?` → ${ms(nx)}からは ${Y(AVAIL(nx))}${!rtaxOn()&&rtaxOn(nx)?'（住民税の天引きも始まる）':''}`:'');
   const unpaid=all().filter(t=>kindOf(t)==='立替'&&!t.settled);
   const ex=taxEx();
   const p12=pastFull().slice(-12),taxP=p12.reduce((a,c)=>a+cstat(c).by.税,0),taxM=p12.filter(c=>cstat(c).by.税>0),sv=c=>cstat(c).saved,PV=P;
@@ -1611,7 +1613,7 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
   <div class="two"><div class="fld"><label for="f5">住民税の給与天引き（月）</label><input id="f5" type="number" inputmode="numeric" value="${esc(SET.rtax||0)}"></div><div class="fld"><label for="f6">天引きが始まる日</label><input id="f6" type="date" value="${esc(SET.rtaxFrom||'')}"></div></div>
   <p class="lead" style="margin:0 0 14px">使えるお金 ＝ 手取り − 固定費 − NISA・iDeCo − お小遣い${rtaxOn()?' − 住民税':''} ＝ <b class="n">${Y(AVAIL())}</b>。${!rtaxOn()&&SET.rtaxFrom&&+SET.rtax>0?`${ms(cycleOf(SET.rtaxFrom).start)}の区切りからは住民税 ${Y(SET.rtax)} を引いて <b class="n">${Y(AVAIL(SET.rtaxFrom))}</b>。`:''}毎月11日〜翌月10日の利用分が1区切り。日常の予算は ${Y(budget())}${rough()?'（目安）':''}、ふたり会議で決め直します。</p>
   <button class="btn" id="fsv">保存</button><p class="lead" style="margin:14px 0 0">自動取り込み：毎日 7・11・15・19・23時ごろ ・ 最終 ${esc(agoText())}</p>`);
-  $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};const fb=+SET.fixed||0;['income','fixed','nisa','pocket','rtax'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});if(+SET.fixed!==fb)recFix(fb);SET.rtaxFrom=$('#f6').value||'';SET.commute=Math.max(0,Math.round(+$('#f7').value||0));saveSet();close();refresh();toast('保存しました')}};
+  $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};const fb=+SET.fixed||0,ib=+SET.income||0;['income','fixed','nisa','pocket','rtax'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});if(+SET.fixed!==fb)recFix(fb);if(+SET.income!==ib){const h=SET.incHist=SET.incHist||{};if(!Object.keys(h).length)SET.incBase=ib;h[cycleOf(TODAY).start]=+SET.income}SET.rtaxFrom=$('#f6').value||'';SET.commute=Math.max(0,Math.round(+$('#f7').value||0));saveSet();close();refresh();toast('保存しました')}};
 
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
