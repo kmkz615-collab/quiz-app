@@ -81,6 +81,16 @@ button:active:not(:disabled){scale:.97}
 .askb{width:100%;margin-top:10px;height:54px;border-radius:18px;border:0;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:15px}
 .askb svg{width:20px;height:20px;color:var(--ai)}
 .askb span{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
+.ntf{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.ntf:empty{display:none}
+.nt{display:flex;align-items:stretch;background:var(--card);border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.10),0 0 0 1px var(--line);overflow:hidden;animation:ntIn .35s cubic-bezier(.2,.9,.3,1.2) both;transition:opacity .2s,transform .2s}
+.nt.out{opacity:0;transform:translateY(-8px) scale(.98)}
+@keyframes ntIn{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+.ntb{flex:1;display:flex;gap:12px;align-items:flex-start;padding:12px 4px 12px 14px;background:none;border:0;color:inherit;text-align:left;font:inherit;min-width:0}
+.nti{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:900 16px var(--num);font-style:normal;color:#fff;background:var(--bad);margin-top:1px}
+.nt.warn .nti{background:var(--warn)}
+.ntb b{display:block;font-size:14px;line-height:1.35}.ntb small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;line-height:1.4}.ntb em{display:block;font-style:normal;font-size:12px;font-weight:800;color:var(--ai);margin-top:4px}
+.ntx{flex:none;width:40px;background:none;border:0;color:var(--mute);font-size:18px}
+@media (prefers-reduced-motion:reduce){.nt{animation:none}}
 .alert{margin-top:10px;display:flex;gap:10px;align-items:center;font-size:13px;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--bad) 10%,transparent);border:0;width:100%;text-align:left}
 .alert b{color:var(--bad)}
 /* inbox */
@@ -703,13 +713,12 @@ td:first-child{font-family:var(--jp);font-weight:700}
   <div class="err" id="err" hidden></div>
 
   <section class="view" id="v-home">
+    <div class="ntf" id="ntf" aria-live="polite"></div>
     <button class="banner" id="meetB" hidden></button>
     <button class="banner" id="wkB" hidden></button>
     <div class="deck" id="deck" role="region" tabindex="0" aria-label="使える額。横にスワイプで今日・今週・今月"></div>
     <div class="dots" id="dots"><button aria-label="今日"></button><button aria-label="今週"></button><button aria-label="今月"></button></div>
     <button class="askb" id="askB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>これやっていい？<span>旅行・買い物を判定</span></button>
-    <button class="alert" id="alert" hidden></button>
-    <button class="alert" id="pasA" hidden></button>
     <div class="sec" id="inSec"><button class="sortgo" id="sortGo"></button></div>
     <div class="sec" id="evLink" hidden></div>
     <div class="sec" id="recSec"><h2 class="sh3">最近の明細<small>タップして直せます</small><button class="r" id="recAll">すべて</button></h2><div class="rows" id="rec"></div></div>
@@ -900,8 +909,8 @@ function renderHome(){const s=state();
   const col=p=>p>1?'var(--bad)':p>.85?'var(--warn)':'var(--good)';
   $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div>${c.wk?wkStrip():''}${c.mp?`<button class="wks" data-mp style="display:block"><em style="display:block">今日までを反映した月の計画 →</em></button>`:''}<div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
   onDeck();
-  const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];{const lim=+SET.commute||0,pz=pasmoOf(s.c),on=lim>0&&pz.v+3000>lim;$('#pasA').hidden=!on;if(on)$('#pasA').innerHTML=pz.v>lim?`<span>⚠︎</span><span>PASMOのチャージが定期代を <b>${Y(pz.v-lim)}</b> 超えています（今期 ${Y(pz.v)} ／ 定期代 ${Y(lim)}）</span>`:`<span>⚠︎</span><span>PASMOは定期代まであと ${Y(lim-pz.v)}。次の3,000円チャージで <b>超えます</b></span>`}
-  $('#alert').hidden=!ov;if(ov)$('#alert').innerHTML=`<span>⚠︎</span><span><b>${esc(ov.k)}</b> が予算のペースより ${Y(ov.av-ov.pv)} 多め</span>`;
+  const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];const NT=[];if(ov)NT.push({id:'cat-'+ov.k,go:'look',lv:'bad',t:`${esc(ov.k)}が多め`,m:`予算のペースより ${Y(ov.av-ov.pv)} 多い`,a:'原因を見る'});{const lim=+SET.commute||0,pz=pasmoOf(s.c),on=lim>0&&pz.v+3000>lim;if(on)NT.push(pz.v>lim?{id:'pas-over',go:'wallet',lv:'bad',t:`PASMOが定期代を ${Y(pz.v-lim)} 超えました`,m:`今期 ${Y(pz.v)} ／ 定期代 ${Y(lim)}`,a:'くわしく'}:{id:'pas-near',go:'wallet',lv:'warn',t:'PASMOがもうすぐ定期代を超えます',m:`定期代まであと ${Y(lim-pz.v)}。次の3,000円チャージで超えます`,a:'くわしく'})}
+  drawNtf(NT);
   drawInbox()}
 function weekDays(){const s=state(),c=s.c,dow=fromKey(TODAY).getDay(),mon=addD(TODAY,-(dow===0?6:dow-1)),out=[];
   for(let i=0;i<7;i++){const k=addD(mon,i),inCy=k>=c.start&&k<=c.end,fut=k>TODAY,v=sum(s.cs.daily.filter(t=>dOf(t)===k)),fix=dayLim(c,s.B,k),lim=k===TODAY?s.todayB:fut?(s.recU!=null?Math.max(0,s.recU):s.unit)*dayW(k):s.unit*dayW(k);out.push({k,inCy,fut,v,lim,fix,ov:!fut&&v>lim})}return out}
@@ -937,7 +946,9 @@ const deck=$('#deck'),dotB=[...document.querySelectorAll('#dots button')];
 function onDeck(){const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth));dotB.forEach((d,j)=>d.classList.toggle('on',j===i))}
 deck.addEventListener('scroll',onDeck,{passive:true});
 dotB.forEach((d,i)=>d.onclick=()=>deck.children[i]&&deck.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'}));
-$('#alert').onclick=()=>location.hash='look';$('#pasA').onclick=()=>location.hash='wallet';
+const ntSeen=()=>{try{return JSON.parse(localStorage.getItem('fk.ntx')||'{}')}catch(e){return{}}};
+function drawNtf(L){const x=ntSeen(),l=L.filter(n=>x[n.id]!==TODAY+'|'+n.t);$('#ntf').innerHTML=l.map(n=>`<div class="nt ${n.lv}" role="alert"><button class="ntb" data-go="${n.go}"><i class="nti" aria-hidden="true">!</i><span><b>${n.t}</b><small>${n.m}</small><em>${n.a} ›</em></span></button><button class="ntx" data-nx="${esc(n.id)}" data-nt="${esc(TODAY+'|'+n.t)}" aria-label="今日は閉じる">×</button></div>`).join('')}
+$('#ntf').addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){const m=ntSeen();m[x.dataset.nx]=x.dataset.nt;try{localStorage.setItem('fk.ntx',JSON.stringify(m))}catch(er){}const c=x.closest('.nt');c.classList.add('out');setTimeout(()=>c.remove(),220);return}const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
 $('#meetB').onclick=$('#meetB2').onclick=()=>openMeeting();
 const recoup=x=>Math.max(1,Math.ceil(x/Math.max(10000,AVAIL()-budget())));
 
