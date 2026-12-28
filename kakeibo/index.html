@@ -848,7 +848,10 @@ const sum=a=>a.reduce((s,t)=>s+(+t.amount||0),0);
 const pastFull=()=>{const c=cycleOf(TODAY);return cycles().filter(x=>x.end<c.start)};
 const rtaxOn=k=>!!(SET.rtaxFrom&&(k||TODAY)>=cycleOf(SET.rtaxFrom).start&&+SET.rtax>0);
 const payOf=k=>{const p=(SET.pays||{})[cycleOf(k||TODAY).start];return p!=null?+p:+SET.income};
-const AVAIL=k=>payOf(k)-(rtaxOn(k)?+SET.rtax:0)-(+SET.fixed)-(+SET.nisa)-(+SET.pocket);
+/* 固定費の履歴：fixHist{締めの開始日:額} はその締めから。それより前は fixBase（履歴を残し始める前の額） */
+const fixAt=k=>{const h=SET.fixHist||{},ks=Object.keys(h).sort();if(!ks.length)return +SET.fixed||0;const st=cycleOf(k||TODAY).start,p=ks.filter(x=>x<=st);return p.length?+h[p[p.length-1]]:+(SET.fixBase??SET.fixed)};
+const recFix=before=>{const h=SET.fixHist=SET.fixHist||{};if(!Object.keys(h).length)SET.fixBase=before;h[cycleOf(TODAY).start]=+SET.fixed||0};
+const AVAIL=k=>payOf(k)-(rtaxOn(k)?+SET.rtax:0)-fixAt(k)-(+SET.nisa)-(+SET.pocket);
 const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
 /* fixed daily target: the cycle budget spread over its days, weekends 1.6x (sums to the budget) */
 const dayBase=(c,B)=>{let W=0;for(let i=0;i<c.days;i++)W+=dayW(addD(c.start,i));return B/(W||1)},dayLim=(c,B,k)=>dayBase(c,B)*dayW(k);
@@ -1152,7 +1155,7 @@ $('#inc').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if
 $('#inc').addEventListener('keydown',e=>{const b=e.target.closest('[data-inc]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInc(INCOME.get(b.dataset.inc))}});
 /* ================= お金の流れ：収入 → 固定費など → 日常・特別 → 残り ================= */
 function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})[c.start]!=null,inc=incOf(c),rt=rtaxOn(c.start)?+SET.rtax:0,tax=taxEx()?0:cs.by.税,sp=cs.by.特別+s.evS,top=pay+inc;
-  const out=[['固定費',+SET.fixed||0,'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で'],['NISA・iDeCo',+SET.nisa||0,'#34c759',''],['お小遣い',+SET.pocket||0,'#ffcc00',''],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
+  const out=[['固定費',fixAt(c.start),'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で'],['NISA・iDeCo',+SET.nisa||0,'#34c759',''],['お小遣い',+SET.pocket||0,'#ffcc00',''],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
     ['日常',s.land,KCOL.日常,`いま ${Y(cs.by.日常)} 使った ・ 予算 ${Y(s.B)}`],['特別',sp,KCOL.特別,`使った ${Y(cs.by.特別)}${s.evS?` ＋ 予定 ${Y(s.evS)}`:''}`],...(tax?[['税',tax,KCOL.税,'住民税などの支払い']]:[])];
   const rest=s.save,W=Math.max(1,top,out.reduce((a,o)=>a+o[1],0));
   $('#flS').textContent=`${c.m}月期 ・ ${md(c.end)}締め`;
@@ -1188,7 +1191,7 @@ function openFix(id){const l=(SET.fixItems||[]).slice(),it=l.find(x=>x.id===id),
   <label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0 14px;font-weight:700"><input type="checkbox" id="xc" ${x.cut?'checked':''}>見直し候補（やめる・安くするか考え中）</label>
   ${isNew&&!l.length?`<p class="lead" style="margin:0 0 14px">最初の1件を入れると、残り（${Y(SET.fixed)} − この額）は「まだ分けていない分」として残ります。分けて入れるほど、そこから引かれます。合計は変わりません。</p>`:isNew&&l.some(y=>y.id==='fx-rest')?`<p class="lead" style="margin:0 0 14px">この額は「まだ分けていない分」から引きます。合計は変わりません。</p>`:''}
   <div class="two"><button class="btn" id="xs">保存</button>${isNew?'<button class="btn g" data-x>やめる</button>':'<button class="btn g" id="xd">削除（やめた）</button>'}</div>`);
-  const fin=(l,msg)=>{const before=+SET.fixed||0;SET.fixItems=l;SET.fixed=l.reduce((a,y)=>a+(+y.amount||0),0);saveSet();close();refresh();const d=SET.fixed-before;toast(d<0?`${msg}。固定費が月 ${Y(-d)} 減りました`:d>0?`${msg}。固定費が月 ${Y(d)} 増えました`:msg)};
+  const fin=(l,msg)=>{const before=+SET.fixed||0;SET.fixItems=l;SET.fixed=l.reduce((a,y)=>a+(+y.amount||0),0);if(SET.fixed!==before)recFix(before);saveSet();close();refresh();const d=SET.fixed-before;toast(d<0?`${msg}。固定費が月 ${Y(-d)} 減りました`:d>0?`${msg}。固定費が月 ${Y(d)} 増えました`:msg)};
   $('#xs').onclick=()=>{const name=$('#xn').value.trim(),amount=Math.max(0,Math.round(+$('#xa').value||0));if(!name){toast('項目の名前を入れてください');return}
     const y={id:x.id||'fx-'+Date.now().toString(36),name,amount,memo:$('#xm').value.trim(),kw:$('#xk').value.trim(),due:$('#xdd').value||'',todo:$('#xt').value.trim(),cut:$('#xc').checked};let n=l.slice();
     if(isNew){if(!n.length){const r=Math.max(0,(+SET.fixed||0)-amount);if(r>0)n.push({id:'fx-rest',name:'まだ分けていない分',amount:r,memo:'',cut:false})}else{const r=n.find(z=>z.id==='fx-rest');if(r){r.amount=Math.max(0,(+r.amount||0)-amount);if(!r.amount)n=n.filter(z=>z!==r)}}n.push(y)}else n=n.map(z=>z.id===y.id?y:z);
@@ -1653,7 +1656,7 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
   <div class="two"><div class="fld"><label for="f5">住民税の給与天引き（月）</label><input id="f5" type="number" inputmode="numeric" value="${esc(SET.rtax||0)}"></div><div class="fld"><label for="f6">天引きが始まる日</label><input id="f6" type="date" value="${esc(SET.rtaxFrom||'')}"></div></div>
   <p class="lead" style="margin:0 0 14px">使えるお金 ＝ 手取り − 固定費 − NISA・iDeCo − お小遣い${rtaxOn()?' − 住民税':''} ＝ <b class="n">${Y(AVAIL())}</b>。${!rtaxOn()&&SET.rtaxFrom&&+SET.rtax>0?`${ms(cycleOf(SET.rtaxFrom).start)}の区切りからは住民税 ${Y(SET.rtax)} を引いて <b class="n">${Y(AVAIL(SET.rtaxFrom))}</b>。`:''}毎月11日〜翌月10日の利用分が1区切り。日常の予算は ${Y(budget())}${rough()?'（目安）':''}、ふたり会議で決め直します。</p>
   <button class="btn" id="fsv">保存</button><p class="lead" style="margin:14px 0 0">自動取り込み：毎日 7・11・15・19・23時ごろ ・ 最終 ${esc(agoText())}</p>`);
-  $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};['income','fixed','nisa','pocket','rtax'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});SET.rtaxFrom=$('#f6').value||'';SET.commute=Math.max(0,Math.round(+$('#f7').value||0));saveSet();close();refresh();toast('保存しました')}};
+  $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};const fb=+SET.fixed||0;['income','fixed','nisa','pocket','rtax'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});if(+SET.fixed!==fb)recFix(fb);SET.rtaxFrom=$('#f6').value||'';SET.commute=Math.max(0,Math.round(+$('#f7').value||0));saveSet();close();refresh();toast('保存しました')}};
 
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
