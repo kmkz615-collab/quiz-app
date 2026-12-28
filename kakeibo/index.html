@@ -1581,7 +1581,7 @@ $('#fab').onclick=()=>{let me='a';try{me=localStorage.getItem('fk.me')||'a'}catc
   <div class="fld"><label for="na">金額</label><input id="na" type="number" inputmode="numeric" placeholder="0" style="font:700 28px var(--num);height:60px"></div>
   <div class="fld"><label for="nc">内容・お店</label><input id="nc" maxlength="40" placeholder="例：八百屋"></div>
   <div class="seg" id="nkd">${KINDS.map(k=>`<button data-k="${k}" class="${k===kind?'on':''}">${k}</button>`).join('')}</div>
-  <div class="two"><div class="fld"><label for="nmt">支払い方法</label><select id="nmt">${['現金','PayPay','SMBC','家族','SBIデビット','ETC','その他'].map(m=>`<option>${m}</option>`).join('')}</select></div><div class="fld"><label for="nd">日付</label><input id="nd" type="date" value="${TODAY}"></div></div>
+  <div class="two"><div class="fld"><label for="nmt">支払い方法</label><select id="nmt">${['現金','PayPay','SMBC','家族','SBIデビット','楽天','楽天プレミアム','ETC','その他'].map(m=>`<option>${m}</option>`).join('')}</select></div><div class="fld"><label for="nd">日付</label><input id="nd" type="date" value="${TODAY}"></div></div>
   <div class="fld"><label for="nk">カテゴリ</label><select id="nk">${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div>
   <button class="btn" id="ns">記録する</button>`);
   $('#nw').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;try{localStorage.setItem('fk.me',who)}catch(er){}[...$('#nw').children].forEach(x=>x.classList.toggle('on',x===b))};
@@ -1603,7 +1603,7 @@ async function ocrRun(files,who){sheet(`<div class="shd"><h2>読み取り中…<
   if(!items.length){sheet(`<div class="shd"><h2>支払いが見つかりませんでした</h2>${X}</div><p class="lead">金額が写っている画像か確認してください。</p>`);return}
   const dupOf=x=>all().some(t=>Math.abs(+t.amount)===Math.round(+x.amount)&&String(t.date).slice(0,10)===x.date);
   items=items.map(x=>({date:/^\d{4}-\d\d-\d\d$/.test(x.date||'')?x.date:TODAY,content:(String(x.store||'').trim()||'レシート').slice(0,30)+(x.liters>0?`（${(+x.liters).toFixed(2)}L）`:''),amount:Math.round(+x.amount),category:CATS.includes(x.category)?x.category:guessCat(x.store||''),gas:x.liters>0}));
-  const M=['SMBC','家族','現金','PayPay','SBIデビット','その他'];
+  const M=['SMBC','家族','現金','PayPay','SBIデビット','楽天','楽天プレミアム','その他'];
   sheet(`<div class="shd"><h2>読み取り結果</h2>${X}</div><p class="lead" style="margin:-4px 0 12px">内容を確かめて、違うところは直してから記録してください。</p>
   <div class="ocr">${items.map((x,i)=>{const d=dupOf(x);return`<div class="row"><input type="checkbox" id="oc${i}" ${d?'':'checked'} aria-label="${esc(x.content)}を記録する"><input class="w" id="on${i}" value="${esc(x.content)}" maxlength="40" aria-label="内容" style="grid-column:2"><span></span><div class="f"><input id="oa${i}" type="number" inputmode="numeric" value="${x.amount}" aria-label="金額"><input id="od${i}" type="date" value="${x.date}" aria-label="日付"><select id="ok${i}" aria-label="カテゴリ">${CATS.map(c=>`<option${c===x.category?' selected':''}>${c}</option>`).join('')}</select><select id="om${i}" aria-label="支払い方法">${M.map(m=>`<option>${m}</option>`).join('')}</select></div>${d?'<span></span><div class="dup">同じ日・同じ金額の明細がもうあります</div>':''}</div>`}).join('')}</div>
   <button class="btn" id="oS">チェックしたものを記録</button>`);
