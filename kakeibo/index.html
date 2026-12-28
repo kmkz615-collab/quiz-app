@@ -867,7 +867,8 @@ function propose(cut,tag){return memo('prop'+tag,()=>{const pf=pastFull().slice(
   const tot=Object.values(out).reduce((a,b)=>a+b,0),lim=AVAIL()*.95;if(tot>lim&&tot>0){const f=lim/tot;for(const k in out)out[k]=Math.round(out[k]*f/500)*500}return out})}
 function proposal(){return propose(null,'')}
 const rough=()=>pastFull().length<4;
-const plan=()=>memo('plan',()=>{const p=SET.plan&&Object.keys(SET.plan).length?SET.plan:proposal(),o={};for(const it of ITEMS)o[it.k]=+p[it.k]||0;return o});
+/* planNext{from,plan}：from の日から使う予算（会議で計画を決めたら消える） */
+const plan=()=>memo('plan',()=>{const n=SET.planNext,p=n&&n.from&&TODAY>=n.from?n.plan:SET.plan&&Object.keys(SET.plan).length?SET.plan:proposal(),o={};for(const it of ITEMS)o[it.k]=+p[it.k]||0;return o});
 const budget=()=>Object.values(plan()).reduce((a,b)=>a+b,0);
 /* 臨時収入: to='life' はその月の日常の予算に足す、それ以外は貯金に回す */
 const incOf=(c,to)=>[...INCOME.values()].filter(i=>i.date>=c.start&&i.date<=c.end&&(!to||(to==='life')===(i.to==='life'))).reduce((a,i)=>a+(+i.amount||0),0),Bc=c=>budget()+incOf(c,'life');
@@ -1398,7 +1399,7 @@ function openPlan(mid){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY)
     const ns=SH.querySelector('.pscroll');ns.scrollTop=y;
     $('#shX').onclick=closeShow;
     ns.onclick=e=>{const p=e.target.closest('[data-p]'),l=e.target.closest('[data-l]'),s=e.target.closest('[data-d]');if(p){st.sel=p.dataset.p;st.touched=true;draw()}else if(l){const id=l.dataset.l;st.lev.has(id)?st.lev.delete(id):st.lev.add(id);draw()}else if(s){st.adj[s.dataset.k]=(st.adj[s.dataset.k]||0)+(+s.dataset.d);draw()}else if(e.target.id==='fine'){st.fine=!st.fine;draw()}};
-    $('#plOK').onclick=async e=>{e.target.disabled=true;const f=final();SET.plan=f;await saveSet();let moved=0;
+    $('#plOK').onclick=async e=>{e.target.disabled=true;const f=final();SET.plan=f;delete SET.planNext;await saveSet();let moved=0;
       if(pending){const gs=[...GOALS.values()].filter(g=>!g.done);if(cs.saved>0&&gs.length){const need=gs.map(g=>Math.max(1,(g.target-(g.saved||0))/monthsTo(g.date))),T=need.reduce((a,b)=>a+b,0);for(let j=0;j<gs.length;j++){const add=Math.round(cs.saved*need[j]/T),saved=(+gs[j].saved||0)+add;moved+=add;await putC('goals',gs[j].id,{...gs[j],saved,done:saved>=gs[j].target},GOALS)}}
         await putC('meetings',c.end,{saved:Math.round(cs.saved),plan:f,pick:st.sel,at:new Date().toISOString(),toGoals:moved,summary:me.ai||me.local||''},MEETS)}
       closeShow();refresh();toast(moved?`計画を確定。${Y(moved)}を目標へ`:`${SHOW&&SHOW.mid?'今月から':'来月'}の予算を${Y(tot(f))}に決めました`)}};
