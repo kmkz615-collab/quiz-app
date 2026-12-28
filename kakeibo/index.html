@@ -74,14 +74,15 @@ button:active:not(:disabled){scale:.97}
 .xfr:last-child{border-bottom:0}.xfr>i{width:10px;height:10px;border-radius:3px}.xfr small{display:block;font-size:11.5px;color:var(--mute);font-weight:500;margin-top:1px}
 .xfr em{font-style:normal;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}.xfr b{font:700 15px var(--num);white-space:nowrap;min-width:84px;text-align:right}
 button.fr span::after{content:' ›';color:var(--mute)}
-.xpk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.xpk div{background:var(--bg);border-radius:14px;padding:10px 12px}.xpk span{display:block;font-size:12px;color:var(--mute);font-weight:700}.xpk b{font:800 22px var(--num)}
-.xplg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute);margin-bottom:4px}.xplg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:0}
-.xplg i.xpin{width:2px;height:10px;border-radius:0;background:var(--ink);vertical-align:-1px}
-.xpr{display:grid;grid-template-columns:1fr auto;gap:4px 8px;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit}
-.xpr:last-of-type{border-bottom:0}.xpm{font-weight:800;font-size:14px}.xpm em{font-style:normal;font-size:11px;color:var(--ai);margin-left:6px}.xpr>b{font:800 15px var(--num)}
-.xpb{grid-column:1/-1;position:relative;height:12px;border-radius:6px;background:var(--card2)}.xpb i{position:absolute;top:0;bottom:0}.xpb i:first-child{border-radius:6px 0 0 6px}
-.xpb i.xpo{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,transparent 3px 6px)!important}.xpb i.xpin{width:2px;top:-3px;bottom:-3px;background:var(--ink);border-radius:1px}
-.xpr small{grid-column:1/-1;font-size:11.5px;color:var(--mute)}.flh span{font-size:13px;font-weight:800;color:var(--mute)}.flh b{font:800 40px/1.1 var(--num);letter-spacing:-.02em}.flh small{font-size:12px;color:var(--mute)}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.xph{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute);font-weight:700;margin-bottom:14px}.xph b{display:block;font:800 22px var(--num);margin-top:2px}.xph span:last-child{text-align:right}
+.xch{display:flex;align-items:flex-end;gap:6px;height:190px}
+.xcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;padding:0;border:0;background:none;color:inherit;font:inherit}
+.xcol em{font-style:normal;font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap}.xcol.over em{color:var(--bad)}
+.xbar{position:relative;flex:1;width:100%;max-width:38px}.xbar i{position:absolute;left:0;right:0;bottom:0;border-radius:7px 7px 3px 3px;background:light-dark(#b9b9bf,#5a5a60)}
+.xcol.over .xbar i{background:var(--bad)}.xcol.cur .xbar i{opacity:.55}
+.xbar b{position:absolute;left:-4px;right:-4px;height:2.5px;border-radius:2px;background:var(--ink);transform:translateY(50%)}
+.xcol small{font-size:12px;color:var(--mute);font-weight:700;line-height:1.2;text-align:center;min-height:2.4em}.xcol.cur small{color:var(--ink)}
+.xnote{margin:10px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}.flh span{font-size:13px;font-weight:800;color:var(--mute)}.flh b{font:800 40px/1.1 var(--num);letter-spacing:-.02em}.flh small{font-size:12px;color:var(--mute)}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .wkr{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card2);font-size:14px}.wkr small{display:block;color:var(--mute);font-size:12px}.wkr b{font:700 15px var(--num)}.wkr .ok{color:var(--good)}.wkr .ov{color:var(--bad)}.wkr .fu{color:var(--mute)}
 .meter{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 12px;position:relative;overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
@@ -1171,17 +1172,14 @@ function renderWallet(){const s=state(),cs=s.cs;renderFlow(s);
   const ic=[...INCOME.values()].filter(i=>i.date>=addD(TODAY,-90)).sort((a,b)=>a.date<b.date?1:-1);
   $('#inc').innerHTML=ic.length?ic.map(i=>`<div class="li" data-inc="${esc(i.id)}" role="button" tabindex="0"><span>${esc(i.memo||'臨時収入')}<span class="tag">${i.to==='life'?'生活費に足す':'貯金に回す'}</span><small>${esc(md(i.date))}</small></span><b style="color:var(--good)">+${Y(+i.amount||0)}</b></div>`).join(''):'<p class="empty">ボーナスや副収入、お祝いなど、毎月の手取り以外のお金はここに入れます。</p>'}
 
-/* 月ごとの収入と支出：入るお金の長さに対して、出たお金を色分けで重ね、残りを右に */
+/* 月ごとの収入と支出：棒＝出たお金、横線＝入ったお金。線を超えた月は赤 */
 function renderPool(){const s=state(),ex=taxEx(),cs6=pastFull().slice(-6),P=cs6.reduce((a,c)=>a+cstat(c).saved,0),taxP=cs6.reduce((a,c)=>a+cstat(c).by.税,0);
-  const M=[...cs6,s.c].map(c=>{const cur=c===s.c,st=cstat(c),inn=payOf(c.start)+incOf(c),fx=fixAt(c.start)+nisaAt(c.start)+(+SET.pocket||0)+(rtaxOn(c.start)?+SET.rtax:0),
-    d=cur?s.land:st.by.日常+(fixOld(c.start)?st.by.固定:0),sp=cur?st.by.特別+s.evS:st.by.特別,tx=ex?0:st.by.税,v=cur?s.save:st.saved;return{c,cur,inn,parts:[fx,d,sp,tx],out:fx+d+sp+tx,v}});
-  const W=Math.max(1,...M.map(m=>Math.max(m.inn,m.out))),COL=['#8e8e93',KCOL.日常,KCOL.特別,KCOL.税];
-  $('#pool').innerHTML=`<div class="xpk"><div><span>締めた${cs6.length}か月の貯金</span><b class="n" style="color:${P>=0?'var(--good)':'var(--bad)'}">${SY(P)}</b></div><div><span>今月の見込み</span><b class="n" style="color:${s.save>=0?'var(--good)':'var(--bad)'}">${SY(s.save)}</b></div></div>
-    <div class="xplg"><span><i style="background:#8e8e93"></i>固定費など</span><span><i style="background:${KCOL.日常}"></i>日常</span><span><i style="background:${KCOL.特別}"></i>特別</span>${ex?'':`<span><i style="background:${KCOL.税}"></i>税</span>`}<span><i class="xpin"></i>入るお金</span></div>
-    ${M.map(m=>{let x=0;const seg=m.parts.map((v,i)=>{const w=v/W*100,h=v>0?`<i style="left:${(x/W*100).toFixed(2)}%;width:${w.toFixed(2)}%;background:${COL[i]}"></i>`:'';x+=v;return h}).join('');
-      return`<button class="xpr" data-pay="${m.c.start}"><span class="xpm">${m.c.m}月期${m.cur?'<em>いま</em>':''}</span><b class="n" style="color:${m.v>=0?'var(--good)':'var(--bad)'}">${SY(m.v)}</b>
-      <span class="xpb" aria-hidden="true">${seg}${m.out>m.inn?`<i class="xpo" style="left:${(m.inn/W*100).toFixed(2)}%;width:${((m.out-m.inn)/W*100).toFixed(2)}%"></i>`:''}<i class="xpin" style="left:${(m.inn/W*100).toFixed(2)}%"></i></span>
-      <small>入る ${Y(m.inn)} ・ 出る ${Y(m.out)}${m.cur?'（見込み）':''}</small></button>`}).join('')}
+  const M=[...cs6,s.c].map(c=>{const cur=c===s.c,st=cstat(c),inn=payOf(c.start)+incOf(c),v=cur?s.save:st.saved;return{c,cur,inn,out:inn-v,v}});
+  const W=Math.max(1,...M.map(m=>Math.max(m.inn,m.out)))*1.08;
+  $('#pool').innerHTML=`<div class="xph"><span>締めた${cs6.length}か月の貯金 <b class="n" style="color:${P>=0?'var(--ink)':'var(--bad)'}">${SY(P)}</b></span><span>今月の見込み <b class="n" style="color:${s.save>=0?'var(--ink)':'var(--bad)'}">${SY(s.save)}</b></span></div>
+    <div class="xch">${M.map(m=>{const over=m.out>m.inn;return`<button class="xcol${over?' over':''}${m.cur?' cur':''}" data-pay="${m.c.start}" aria-label="${m.c.m}月期 入った${Y(m.inn)} 出た${Y(m.out)} 残り${SY(m.v)}">
+      <em class="n">${SY(m.v).replace('¥','')}</em><span class="xbar"><i style="height:${(Math.max(0,m.out)/W*100).toFixed(1)}%"></i><b style="bottom:${(m.inn/W*100).toFixed(1)}%"></b></span><small>${m.c.m}月${m.cur?'<br>いま':''}</small></button>`}).join('')}</div>
+    <p class="xnote">棒＝出たお金　横線＝入ったお金　<span style="color:var(--bad)">赤</span>＝入ったより多く使った月　上の数字＝残り（押すと手取りを直せる）</p>
     ${taxP?`<div class="seg" id="poolx" style="margin-top:10px"><button class="${ex?'':'on'}" data-px="0">税も入れる</button><button class="${ex?'on':''}" data-px="1">税を除く</button></div>`:''}`}
 $('#pool').addEventListener('click',e=>{const x=e.target.closest('[data-px]');if(x){try{localStorage.setItem('fk.poolx',x.dataset.px)}catch(er){}invalidate();render();return}const b=e.target.closest('[data-pay]');if(b)openPay(b.dataset.pay)});
 $('#tk').addEventListener('click',async e=>{const b=e.target.closest('[data-settle]');if(!b)return;const t=TX.get(b.dataset.settle);if(!t)return;await put(t.id,{...t,settled:true,settledAt:TODAY,reviewed:true});refresh();toast(`${t.content} を精算済みにしました`)});
