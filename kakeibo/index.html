@@ -719,7 +719,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <h2 class="h2">お金の流れ</h2><p class="lead" id="wLead"></p>
     <div class="sec"><h3 class="sh3">今月の収入と支出<small id="flS"></small></h3><div class="card" id="flow"></div></div>
     <div class="sec"><h3 class="sh3">固定費の内訳<button class="r" id="fxAdd">＋ 追加</button></h3><div class="card" id="fix"></div></div>
-    <div class="sec"><h3 class="sh3">月ごとの残りと貯金<small>押すとその月の手取りを直せます</small></h3><div class="card" id="pool"></div></div>
+    <div class="sec"><h3 class="sh3">月ごとの残りと貯金<small>押して手取りを直す</small></h3><div class="card" id="pool"></div></div>
     <div class="sec"><h3 class="sh3">臨時収入<button class="r" id="incAdd">＋ 追加</button></h3><div class="card" id="inc"></div></div>
     <div class="sec"><h3 class="sh3">これからの予定<small>取り分け済み</small></h3><div class="card" id="evs"></div></div>
     <div class="sec"><h3 class="sh3">ふたりの目標<button class="r" id="gAdd">＋ 追加</button></h3><div id="goals"></div></div>
@@ -1144,7 +1144,7 @@ function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})
   const outT=out.reduce((a,o)=>a+o[1],0);
   const fixG=out.slice(0,rt?4:3),useG=out.slice(rt?4:3),gT=l=>l.reduce((a,o)=>a+o[1],0),il=incOf(c,'life'),isv=inc-il;
   const row=(o)=>`<div class="flr"><span><i class="fld0" style="background:${o[2]}"></i>${o[0]}${o[3]?`<small>${o[3]}</small>`:''}</span><b class="n">${Y(o[1])}</b></div>`;
-  const grp=(t,sub,sign,tot,body,col)=>`<div class="flg"><div class="flgh"><span>${t}<small>${sub}</small></span><b class="n" style="color:${col}">${sign}${Y(tot)}</b></div>${body}</div>`;
+  const grp=(t,sub,sign,tot,body,col)=>`<div class="flg"><div class="flgh"><span>${t}<small>${sub}</small></span><b class="n" style="color:${col}">${tot?sign:''}${Y(tot)}</b></div>${body}</div>`;
   $('#flow').innerHTML=`<div class="flh"><span>残り（貯金の見込み）</span><b class="n" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${rest>=0?'':'−'}${Y(Math.abs(rest))}</b><small>入るお金 ${Y(top)} − 出るお金 ${Y(outT)}（締めまでの見込み）</small></div>
   <div class="flb" aria-hidden="true">${out.map(o=>`<i style="width:${(o[1]/W*100).toFixed(2)}%;background:${o[2]}"></i>`).join('')}${rest>0?`<i style="width:${(rest/W*100).toFixed(2)}%;background:repeating-linear-gradient(135deg,var(--good) 0 3px,transparent 3px 6px)"></i>`:''}</div>
   ${grp('入るお金','',' ',top,`<button class="flr" data-pay="${c.start}"><span>手取り<small>${own?'この月の実際の額':'ふだんの額'} ・ 押して直す ›</small></span><b class="n">${Y(pay)}</b></button>${inc?`<div class="flr"><span>臨時収入<small>${[il?`生活費に足す ${Y(il)}`:'',isv?`貯金に回す ${Y(isv)}`:''].filter(Boolean).join(' ・ ')}</small></span><b class="n">${Y(inc)}</b></div>`:''}`,'var(--ink)')}
