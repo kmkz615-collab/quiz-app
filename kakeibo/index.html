@@ -1389,7 +1389,7 @@ function runAnim(root){root.querySelectorAll('[data-reel]').forEach(e=>{const to
 function typeAI(){const el=$('#aiS');if(!el||!SHOW)return;const txt=SHOW.ai||(SAMPLE?null:SHOW.local);if(txt==null){el.textContent='AIが総評を書いています…';return}clearInterval(SHOW.tm);if(reduce){el.textContent=txt;return}let k=0;el.classList.add('typing');SHOW.tm=setInterval(()=>{k+=2;el.textContent=txt.slice(0,k);if(k>=txt.length){clearInterval(SHOW.tm);setTimeout(()=>el.classList.remove('typing'),1500)}},35)}
 
 /* ---------- 来期の計画（AIの3プラン＋減らせる所） ---------- */
-function openPlan(mid){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SHOW={c,cs:cstat(c),pending:false};showOpen()}clearInterval(SHOW.tm);SHOW.mode='plan';if(mid)SHOW.mid=1;
+function openPlan(mid){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SHOW={c,cs:cstat(c),pending:false};showOpen()}clearInterval(SHOW.tm);SHOW.mode='plan';if(mid)SHOW.mid=1;SH.dataset.theme=SHOW.th==='cine'?'cine':'mini';SH.dataset.i=0;/* この画面は暗い背景用。明るいテーマだと文字が消えるので暗いテーマで出す */
   const c=SHOW.c,cs=SHOW.cs,pending=SHOW.pending,cur=plan(),PL={};for(const k in PLANCUT)PL[k]=propose(PLANCUT[k],k==='ふつう'?'':k);
   const ideas=cutIdeas().slice(0,6),subs=detectSubs(),goal=[...GOALS.values()].filter(g=>!g.done).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1)[0];
   const over=ITEMS.map(it=>({k:it.k,d:(cs.cat[it.k]||0)-cur[it.k]})).filter(x=>x.d>1000).sort((a,b)=>b.d-a.d);
