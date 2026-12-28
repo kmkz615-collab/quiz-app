@@ -616,7 +616,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 .kmain i,.kalt i{width:12px;height:12px;border-radius:50%;flex:none}
 .kmain span{flex:1;min-width:0}.kmain b{display:block;font:900 20px var(--jp)}.kmain small{font-size:12px;opacity:.7}
 .kmain em{font-style:normal;font-size:11px;font-weight:800;border:1px solid currentColor;border-radius:99px;padding:3px 9px;opacity:.8;white-space:nowrap}
-.kalt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kalt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kalt button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;border:0;border-radius:16px;background:var(--card);box-shadow:var(--shadow);color:var(--ink);min-height:84px}
 .kalt b{font:800 15px var(--jp)}.kalt small{font-size:10.5px;color:var(--mute);line-height:1.3;text-align:center}
 .toast.act{white-space:nowrap}
@@ -817,8 +817,8 @@ const err=s=>{$('#err').hidden=!s;$('#err').textContent=s||''};
 const CATS=['食費','外食','コンビニ','日用品','自動車','交通費','趣味・娯楽','衣服・美容','健康・医療','教養・教育','その他・未分類','旅行・特別費','税・特別','立替・還元待ち'];
 const ITEMS=[{k:'食費',c:['食費']},{k:'外食',c:['外食'],cut:.88},{k:'コンビニ',c:['コンビニ'],cut:.85},{k:'日用品',c:['日用品']},{k:'自動車',c:['自動車']},{k:'交通費',c:['交通費']},{k:'趣味・娯楽',c:['趣味・娯楽'],cut:.9},{k:'衣服・美容',c:['衣服・美容'],cut:.97},{k:'健康・医療',c:['健康・医療']},{k:'その他',c:['その他・未分類','教養・教育','旅行','旅行・特別費','税・特別','立替・還元待ち']}];
 const itemOf=c=>ITEMS.find(i=>i.c.includes(c))||ITEMS[ITEMS.length-1];
-const KINDS=['日常','特別','税','立替'];
-const KCOL={日常:'var(--good)',特別:'var(--ai)',税:'var(--warn)',立替:'var(--wife)'};
+const KINDS=['日常','特別','税','立替','固定'];
+const KCOL={日常:'var(--good)',特別:'var(--ai)',税:'var(--warn)',立替:'var(--wife)',固定:'#8e8e93'};
 const CARD=new Set(['SMBC','家族','ETC']);
 const KW=[[/セブン|ローソン|LAWSON|ファミリーマート|FAMILYMART|ミニストップ|NEWDAYS|デイリーヤマザキ/i,'コンビニ'],[/ライフ|イオン|東急ストア|TOKYUSTORE|成城石井|OKストア|西友|まいばすけっと|サミット|業務スーパー/i,'食費'],[/マクドナルド|スターバックス|STARBUCKS|スシロー|SUSHIRO|ガスト|サイゼ|吉野家|すき家|松屋|ドトール|タリーズ|コメダ|珈琲|COFFEE|CAFE|カフェ|ラーメン|RAMEN|食堂|酒場|居酒屋|UBER|焼肉|YAKINIKU|BRONCO/i,'外食'],[/WELCIA|ウエルシア|マツモトキヨシ|ココカラ|サンドラッグ|ツルハ|MUJI|無印|ダイソー|DAISO|ニトリ|AMAZON/i,'日用品'],[/ENEOS|出光|コスモ|オートバックス|タイムズ|TIMES|PARKING|駐車|ETC|NEXCO/i,'自動車'],[/PASMO|SUICA|JR|鉄道|バス|タクシー/i,'交通費'],[/APPLE\.COM|楽天マガジン|NETFLIX|SPOTIFY|YOUTUBE|シネマ|NINTENDO|PLAYSTATION/i,'趣味・娯楽'],[/クリニック|医院|病院|薬局|歯科/i,'健康・医療'],[/楽天トラベル|じゃらん|ホテル|HOTEL|旅館|JAL|ANA|航空|新幹線/i,'旅行・特別費'],[/ユニクロ|UNIQLO|ZARA|美容|HAIR/i,'衣服・美容'],[/税|納税|市役所|区役所|県税|TAX AGENCY/i,'税・特別']];
 const DEF={income:553291,rtax:26275,rtaxFrom:'2027-01-11',fixed:198630,nisa:30000,pocket:15000,names:{a:'夫',b:'妻'},rules:{},kindRules:{},plan:null};
@@ -829,7 +829,9 @@ let RULES={};
 function learn(){const cnt={};for(const t of TX.values()){if(!t.content||t.category==='その他・未分類')continue;const k=norm(t.content);(cnt[k]=cnt[k]||{})[t.category]=(cnt[k][t.category]||0)+1}RULES={};for(const k in cnt)RULES[k]=Object.entries(cnt[k]).sort((a,b)=>b[1]-a[1])[0][0];Object.assign(RULES,SET.rules||{})}
 function guessCat(c){const k=norm(c);if(RULES[k])return RULES[k];for(const[re,x]of KW)if(re.test(c))return x;return'その他・未分類'}
 /* kind: saved choice → learned per shop → category → big one-off purchases */
-function autoKind(t){const kr=(SET.kindRules||{})[norm(t.content)];if(kr)return kr;const c=t.category||'';
+/* カードで払う固定費：内訳の「明細の名前」を含み、金額が近い（±15%）ものは固定費に入っている分 */
+const fixOf=t=>{const n=norm(t.content),a=+t.amount||0;return(SET.fixItems||[]).find(x=>x.kw&&n.includes(norm(x.kw))&&(!+x.amount||Math.abs(a-x.amount)<=x.amount*.15))};
+function autoKind(t){if(fixOf(t))return'固定';const kr=(SET.kindRules||{})[norm(t.content)];if(kr)return kr;const c=t.category||'';
   if(/立替|還元/.test(c))return'立替';if(/税/.test(c))return /税|納税|役所|TAX/i.test(t.content||'')?'税':'特別';if(/TAX AGENCY|納税|県税|市税|区税/i.test(t.content||''))return'税';if(/旅行|特別費/.test(c))return'特別';
   if(+t.amount>=30000&&!['食費','外食','コンビニ'].includes(c))return'特別';return'日常'}
 const kindOf=t=>t.kind||autoKind(t);
@@ -864,7 +866,7 @@ const plan=()=>memo('plan',()=>{const p=SET.plan&&Object.keys(SET.plan).length?S
 const budget=()=>Object.values(plan()).reduce((a,b)=>a+b,0);
 /* 臨時収入: to='life' はその月の日常の予算に足す、それ以外は貯金に回す */
 const incOf=(c,to)=>[...INCOME.values()].filter(i=>i.date>=c.start&&i.date<=c.end&&(!to||(to==='life')===(i.to==='life'))).reduce((a,i)=>a+(+i.amount||0),0),Bc=c=>budget()+incOf(c,'life');
-function cstat(c){return memo('cs'+c.start,()=>{const tx=all().filter(t=>inC(t,c)),by={日常:0,特別:0,税:0,立替:0};for(const t of tx)by[kindOf(t)]+=+t.amount||0;
+function cstat(c){return memo('cs'+c.start,()=>{const tx=all().filter(t=>inC(t,c)),by={日常:0,特別:0,税:0,立替:0,固定:0};for(const t of tx)by[kindOf(t)]+=+t.amount||0;
   const daily=tx.filter(t=>kindOf(t)==='日常'),cat={};for(const t of daily){const k=itemOf(t.category).k;cat[k]=(cat[k]||0)+(+t.amount)}
   return{c,tx,daily,by,cat,saved:AVAIL(c.start)+incOf(c)-by.日常-by.特別-(taxEx()?0:by.税),savedAll:AVAIL(c.start)+incOf(c)-by.日常-by.特別-by.税}})}
 const taxEx=()=>{try{return localStorage.getItem('fk.poolx')!=='0'}catch(e){return true}};
@@ -980,7 +982,7 @@ $('#evLink').addEventListener('click',e=>{const y=e.target.closest('[data-evy]')
 function openEv(id){const e=EVENTS.get(id);if(!e)return;const L=all().filter(t=>t.ev===id).sort((a,b)=>a.date<b.date?-1:1),u=sum(L),A=+e.amount||0;
   sheet(`<div class="shd"><h2>${esc(e.title)}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${esc(md(e.date))} ・ 取り分け ${Y(A)} ・ 使った ${Y(u)} ・ ${u>A?`${Y(u-A)} オーバー`:`残り ${Y(A-u)}`}</p>${L.length?`<div class="rows">${L.map(rowHTML).join('')}</div><p class="lead" style="margin:10px 2px 0">明細をタップして「この予定から外す」こともできます。</p>`:'<p class="empty">まだ明細が入っていません。カードの明細が届くと、ホームで「この予定の分？」と聞きます。</p>'}`)}
 /* ---------- 仕分け：AIが自動で決めて、迷ったものだけ聞く ---------- */
-const KHINT={日常:'ふだんの買い物',特別:'旅行・大きな買い物',税:'税金・役所',立替:'あとで戻るお金'};
+const KHINT={日常:'ふだんの買い物',特別:'旅行・大きな買い物',税:'税金・役所',立替:'あとで戻るお金',固定:'固定費に入っている支払い'};
 const AIQ=new Map(),BUSY=new Set();let aiRun=false;
 function judgeKind(t){const key=norm(t.content),k=autoKind(t),a=+t.amount||0,c=t.category||'';
   if((SET.kindRules||{})[key])return{kind:k,sure:true};
@@ -1162,9 +1164,10 @@ function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})
   ${grp('毎月決まって出るお金','','−',gT(fixG),fixG.map(row).join(''),'var(--ink)')}
   ${grp('使うお金','締めまでの見込み','−',gT(useG),useG.map(row).join(''),'var(--ink)')}`;
   renderFix()}
-function renderFix(){const l=(SET.fixItems||[]).slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)),tot=+SET.fixed||0,cut=l.filter(x=>x.cut),cv=sum(cut);
+function renderFix(){const l=(SET.fixItems||[]).slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)),tot=+SET.fixed||0,cut=l.filter(x=>x.cut),cv=sum(cut),cc=cycleOf(TODAY),act={};
+  for(const t of all())if(inC(t,cc)&&kindOf(t)==='固定'){const f=fixOf(t);if(f)act[f.id]=(act[f.id]||0)+(+t.amount||0)}
   $('#fix').innerHTML=!l.length?`<p class="empty" style="text-align:left;padding:4px 0 10px">今は固定費の合計 <b>${Y(tot)}</b> だけが入っています。家賃・保険・通信・サブスクなどに分けると、見直す所が見つけやすくなります。</p><button class="btn g" id="fxStart">内訳を入れはじめる</button>`:
-   l.map(x=>`<button class="li" data-fx="${esc(x.id)}"><span>${esc(x.name)}${x.cut?' <span class="tag" style="background:light-dark(#fff3e0,#3a2a10);color:var(--warn)">見直し候補</span>':''}<small>${x.memo?esc(x.memo)+' ・ ':''}${Math.round((+x.amount||0)/Math.max(1,tot)*100)}% ・ 年 ${Y((+x.amount||0)*12)}</small></span><b class="n">${Y(x.amount)}</b></button>`).join('')+
+   l.map(x=>`<button class="li" data-fx="${esc(x.id)}"><span>${esc(x.name)}${x.cut?' <span class="tag" style="background:light-dark(#fff3e0,#3a2a10);color:var(--warn)">見直し候補</span>':''}<small>${x.kw?(act[x.id]!=null?`カード ${esc(x.kw)} 今月 ${Y(act[x.id])} ・ `:`カード ${esc(x.kw)} 今月まだ ・ `):''}${x.memo?esc(x.memo)+' ・ ':''}${Math.round((+x.amount||0)/Math.max(1,tot)*100)}% ・ 年 ${Y((+x.amount||0)*12)}</small></span><b class="n">${Y(x.amount)}</b></button>`).join('')+
    `<div class="li" style="border:0"><span><b>合計</b><small>この額が毎月の固定費になります</small></span><b class="n">${Y(tot)}</b></div>`+
    (cv?`<p class="lead" style="margin:4px 0 0">見直し候補をやめると <b>月 ${Y(cv)}・年 ${Y(cv*12)}</b> 浮きます。浮いた分は使えるお金に入ります。</p>`:`<p class="lead" style="margin:4px 0 0">見直したい項目は、押して「見直し候補」に印をつけられます。</p>`)}
 function openPay(k){const c=cycleOf(k),cur=(SET.pays||{})[c.start];
@@ -1174,16 +1177,17 @@ function openPay(k){const c=cycleOf(k),cur=(SET.pays||{})[c.start];
   <div class="two"><button class="btn" id="pys">保存</button>${cur!=null?'<button class="btn g" id="pyd">ふだんの額に戻す</button>':'<button class="btn g" data-x>やめる</button>'}</div>`);
   $('#pys').onclick=()=>{const v=$('#py').value;const p={...(SET.pays||{})};if(v==='')delete p[c.start];else p[c.start]=Math.max(0,Math.round(+v));SET.pays=p;saveSet();close();refresh();toast(`${c.m}月期の手取りを保存しました`)};
   if($('#pyd'))$('#pyd').onclick=()=>{const p={...(SET.pays||{})};delete p[c.start];SET.pays=p;saveSet();close();refresh();toast('ふだんの額に戻しました')}}
-function openFix(id){const l=(SET.fixItems||[]).slice(),it=l.find(x=>x.id===id),isNew=!it,x=it||{name:'',amount:'',memo:'',cut:false};
+function openFix(id){const l=(SET.fixItems||[]).slice(),it=l.find(x=>x.id===id),isNew=!it,x=it||{name:'',amount:'',memo:'',kw:'',cut:false};
   sheet(`<div class="shd"><h2>${isNew?'固定費を追加':'固定費'}</h2>${X}</div>
   <div class="two"><div class="fld"><label for="xn">項目</label><input id="xn" maxlength="20" value="${esc(x.name)}" placeholder="例：家賃、スマホ、保険"></div><div class="fld"><label for="xa">金額（月）</label><input id="xa" type="number" inputmode="numeric" value="${esc(x.amount)}"></div></div>
   <div class="fld"><label for="xm">メモ</label><input id="xm" maxlength="30" value="${esc(x.memo||'')}" placeholder="例：年払い3.6万÷12、2年縛り 2027/4まで"></div>
+  <div class="fld"><label for="xk">カードの明細に出る名前（カード払いのときだけ）</label><input id="xk" maxlength="30" value="${esc(x.kw||'')}" placeholder="例：AHAMO、APPLE.COM"><small style="display:block;color:var(--mute);font-size:12px;margin-top:4px">入れると、この名前で金額が近い明細は「固定」になり、日常の予算から引かれません（固定費で払う分なので）。</small></div>
   <label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0 14px;font-weight:700"><input type="checkbox" id="xc" ${x.cut?'checked':''}>見直し候補（やめる・安くするか考え中）</label>
   ${isNew&&!l.length?`<p class="lead" style="margin:0 0 14px">最初の1件を入れると、残り（${Y(SET.fixed)} − この額）は「まだ分けていない分」として残ります。分けて入れるほど、そこから引かれます。合計は変わりません。</p>`:isNew&&l.some(y=>y.id==='fx-rest')?`<p class="lead" style="margin:0 0 14px">この額は「まだ分けていない分」から引きます。合計は変わりません。</p>`:''}
   <div class="two"><button class="btn" id="xs">保存</button>${isNew?'<button class="btn g" data-x>やめる</button>':'<button class="btn g" id="xd">削除（やめた）</button>'}</div>`);
   const fin=(l,msg)=>{const before=+SET.fixed||0;SET.fixItems=l;SET.fixed=l.reduce((a,y)=>a+(+y.amount||0),0);saveSet();close();refresh();const d=SET.fixed-before;toast(d<0?`${msg}。固定費が月 ${Y(-d)} 減りました`:d>0?`${msg}。固定費が月 ${Y(d)} 増えました`:msg)};
   $('#xs').onclick=()=>{const name=$('#xn').value.trim(),amount=Math.max(0,Math.round(+$('#xa').value||0));if(!name){toast('項目の名前を入れてください');return}
-    const y={id:x.id||'fx-'+Date.now().toString(36),name,amount,memo:$('#xm').value.trim(),cut:$('#xc').checked};let n=l.slice();
+    const y={id:x.id||'fx-'+Date.now().toString(36),name,amount,memo:$('#xm').value.trim(),kw:$('#xk').value.trim(),cut:$('#xc').checked};let n=l.slice();
     if(isNew){if(!n.length){const r=Math.max(0,(+SET.fixed||0)-amount);if(r>0)n.push({id:'fx-rest',name:'まだ分けていない分',amount:r,memo:'',cut:false})}else{const r=n.find(z=>z.id==='fx-rest');if(r){r.amount=Math.max(0,(+r.amount||0)-amount);if(!r.amount)n=n.filter(z=>z!==r)}}n.push(y)}else n=n.map(z=>z.id===y.id?y:z);
     fin(n,`「${name}」を保存しました`)};
   if($('#xd'))$('#xd').onclick=()=>fin(l.filter(z=>z.id!==x.id),`「${x.name}」を消しました`)}
