@@ -65,7 +65,8 @@ button:active:not(:disabled){scale:.97}
 .pc .of b{color:var(--ink);font:600 13px var(--num)}
 .wks{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;width:100%;border:0;background:none;padding:0;color:inherit}.wks span{display:grid;gap:3px;justify-items:center;font-size:11px;color:var(--mute);font-weight:700}.wks i{width:100%;height:22px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff}.wks i.ok{background:var(--good)}.wks i.ov{background:var(--bad)}.wks i.fut{background:none;border:1.5px dashed var(--line,rgba(127,127,127,.35));color:var(--mute)}.wks em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--ai);font-weight:800;text-align:right}
 .flb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--card2);margin:2px 0 8px}.flb i{display:block;height:100%}
-.li.fl{padding:8px 0;font-size:13px}.li.fl small{white-space:normal;font-size:11px}.li.fl b.n{font-size:14px}.li.fl:last-child{border:0}
+.flg{background:var(--bg);border-radius:14px;padding:4px 12px;margin-top:10px}.flgh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 0 7px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px}.flgh small{font-weight:600;font-size:11px;color:var(--mute);margin-left:6px}.flgh b{font:800 17px var(--num)}
+.flr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;color:inherit;text-align:left;font:inherit;font-size:14px}.flr:last-child{border-bottom:0}.flr small{display:block;font-size:11.5px;color:var(--mute);margin-top:1px}.flr b{font:700 15px var(--num);white-space:nowrap}
 .flh{display:flex;flex-direction:column;gap:2px;margin:0 0 12px}.flh span{font-size:13px;font-weight:800;color:var(--mute)}.flh b{font:800 40px/1.1 var(--num);letter-spacing:-.02em}.flh small{font-size:12px;color:var(--mute)}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .wkr{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card2);font-size:14px}.wkr small{display:block;color:var(--mute);font-size:12px}.wkr b{font:700 15px var(--num)}.wkr .ok{color:var(--good)}.wkr .ov{color:var(--bad)}.wkr .fu{color:var(--mute)}
 .meter{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 12px;position:relative;overflow:hidden}
@@ -718,8 +719,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <h2 class="h2">お金の流れ</h2><p class="lead" id="wLead"></p>
     <div class="sec"><h3 class="sh3">今月の収入と支出<small id="flS"></small></h3><div class="card" id="flow"></div></div>
     <div class="sec"><h3 class="sh3">固定費の内訳<button class="r" id="fxAdd">＋ 追加</button></h3><div class="card" id="fix"></div></div>
-    <div class="sec"><h3 class="sh3">月ごとの収入と残り<small>押すとその月の手取りを直せます</small></h3><div class="card" id="flowM"></div></div>
-    <div class="sec"><h3 class="sh3">貯金のプラス<small>締めた月の合計</small></h3><div class="card" id="pool"></div></div>
+    <div class="sec"><h3 class="sh3">月ごとの残りと貯金<small>押すとその月の手取りを直せます</small></h3><div class="card" id="pool"></div></div>
     <div class="sec"><h3 class="sh3">臨時収入<button class="r" id="incAdd">＋ 追加</button></h3><div class="card" id="inc"></div></div>
     <div class="sec"><h3 class="sh3">これからの予定<small>取り分け済み</small></h3><div class="card" id="evs"></div></div>
     <div class="sec"><h3 class="sh3">ふたりの目標<button class="r" id="gAdd">＋ 追加</button></h3><div id="goals"></div></div>
@@ -1100,10 +1100,13 @@ function renderWallet(){const s=state(),cs=s.cs,P=pool();renderFlow(s);
   const unpaid=all().filter(t=>kindOf(t)==='立替'&&!t.settled);
   const ex=taxEx();
   const p12=pastFull().slice(-12),taxP=p12.reduce((a,c)=>a+cstat(c).by.税,0),taxM=p12.filter(c=>cstat(c).by.税>0),sv=c=>cstat(c).saved,PV=P;
-  $('#pool').innerHTML=`${taxP?`<div class="seg" id="poolx" style="margin-bottom:12px"><button class="${ex?'':'on'}" data-px="0">そのまま</button><button class="${ex?'on':''}" data-px="1">住民税などを除く</button></div>`:''}<div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px"><b class="n" style="font:700 30px var(--num);color:${PV>=0?'var(--good)':'var(--bad)'}">${Y(PV)}</b><span class="lead">今月の見込み ${SY(s.save)}</span></div>
-    ${taxP?`<p class="lead" style="margin:4px 0 0">${ex?`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）を足し戻した数字です。先払いの住民税など、毎月は出ていかないお金を除いた実力です。`:`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）を払った後の数字です。`}</p>`:''}
-    <p class="lead" style="margin:4px 0 0">${PV>=0?'旅行などの特別費は、まずここから埋められます。':`マイナスです。今のペース（月${Y(Math.max(10000,AVAIL()-budget()))}の貯金）で約${recoup(-PV)}か月で取り戻せます。`}</p>
-    <p class="lead" style="margin:4px 0 0">月ごとの内訳は上の「月ごとの収入と残り」にあります。</p>`;
+  let run=0;const mrows=[...p12,s.c].map(c=>{const cur=c===s.c,v=cur?s.save:sv(c),own=(SET.pays||{})[c.start]!=null;if(!cur)run+=v;
+    return`<button class="flr" data-pay="${c.start}"><span>${c.m}月期${cur?'（いま・見込み）':''}<small>手取り ${Y(payOf(c.start))}${own?'（実額）':''}${incOf(c)?` ＋ 臨時 ${Y(incOf(c))}`:''}${cur?'':` ・ <span style="white-space:nowrap">ここまで ${SY(run)}</span>`}</small></span><b class="n" style="color:${v>=0?'var(--good)':'var(--bad)'}">${SY(v)}</b></button>`}).join('');
+  $('#pool').innerHTML=`${taxP?`<div class="seg" id="poolx" style="margin-bottom:12px"><button class="${ex?'':'on'}" data-px="0">そのまま</button><button class="${ex?'on':''}" data-px="1">住民税などを除く</button></div>`:''}
+    <div class="flh" style="margin-bottom:6px"><span>貯金のプラス（締めた月の合計）</span><b class="n" style="font-size:32px;color:${PV>=0?'var(--good)':'var(--bad)'}">${Y(PV)}</b><small>今月の見込み ${SY(s.save)} を足すと <span class="n" style="font-weight:800;color:var(--ink)">${Y(PV+s.save)}</span></small></div>
+    <div class="flg" style="margin-top:4px">${mrows||'<p class="empty">締めた月がまだありません</p>'}</div>
+    <p class="lead" style="margin:10px 0 0">${PV>=0?'旅行などの特別費は、まずここから埋められます。':`マイナスです。今のペース（月${Y(Math.max(10000,AVAIL()-budget()))}の貯金）で約${recoup(-PV)}か月で取り戻せます。`}${taxP?(ex?`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）は除いて計算しています。`:`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）を払った後の数字です。`):''}</p>
+    <p class="lead" style="margin:4px 0 0;font-size:11.5px">残り ＝ 手取り＋臨時収入 − 固定費・NISA・お小遣い − その月に使った額。固定費などは今の設定で計算しています。</p>`;
   $('#tkN').textContent=unpaid.length?`${unpaid.length}件 ${Y(sum(unpaid))}`:'';
   $('#tk').innerHTML=unpaid.length?unpaid.sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="li"><span>${esc(t.content)}<small>${esc(md(dOf(t)))} ・ ${esc(nm(whoOf(t)))}</small></span><span style="display:flex;align-items:center;gap:8px"><b>${Y(t.amount)}</b><button class="chip" data-settle="${esc(t.id)}">精算済み</button></span></div>`).join(''):'<p class="empty">精算待ちはありません。明細で「立替」にすると、ここに出ます。</p>';
   const ev=[...EVENTS.values()].filter(e=>e.date>=addD(TODAY,-30)||all().some(t=>t.ev===e.id&&dOf(t)>=addD(TODAY,-30))).sort((a,b)=>a.date<b.date?-1:1);
@@ -1129,27 +1132,25 @@ $('#inc').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if
 $('#inc').addEventListener('keydown',e=>{const b=e.target.closest('[data-inc]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInc(INCOME.get(b.dataset.inc))}});
 /* ================= お金の流れ：収入 → 固定費など → 日常・特別 → 残り ================= */
 function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})[c.start]!=null,inc=incOf(c),rt=rtaxOn(c.start)?+SET.rtax:0,tax=taxEx()?0:cs.by.税,sp=cs.by.特別+s.evS,top=pay+inc;
-  const out=[['固定費',+SET.fixed||0,'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で入れられます'],['NISA',+SET.nisa||0,'#34c759','積立'],['お小遣い',+SET.pocket||0,'#ffcc00','ふたり分'],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
-    ['日常',s.land,KCOL.日常,`使った ${Y(cs.by.日常)} ・ 予算 ${Y(s.B)} ・ 見込み`],['特別',sp,KCOL.特別,`使った ${Y(cs.by.特別)}${s.evS?` ＋ 予定 ${Y(s.evS)}`:''}`],...(tax?[['税',tax,KCOL.税,'住民税などの支払い']]:[])];
+  const out=[['固定費',+SET.fixed||0,'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で'],['NISA',+SET.nisa||0,'#34c759',''],['お小遣い',+SET.pocket||0,'#ffcc00',''],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
+    ['日常',s.land,KCOL.日常,`いま ${Y(cs.by.日常)} 使った ・ 予算 ${Y(s.B)}`],['特別',sp,KCOL.特別,`使った ${Y(cs.by.特別)}${s.evS?` ＋ 予定 ${Y(s.evS)}`:''}`],...(tax?[['税',tax,KCOL.税,'住民税などの支払い']]:[])];
   const rest=s.save,W=Math.max(1,top,out.reduce((a,o)=>a+o[1],0));
   $('#flS').textContent=`${c.m}月期 ・ ${md(c.end)}締め`;
   const outT=out.reduce((a,o)=>a+o[1],0);
-  $('#flow').innerHTML=`<div class="flh"><span>残り（貯金の見込み）</span><b class="n" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${rest>=0?'':'−'}${Y(Math.abs(rest))}</b><small>手取り ${Y(pay)}${inc?` ＋ 臨時収入 ${Y(inc)}`:''} − 支出 ${Y(outT)}（締めまでの見込み）</small></div>
+  const fixG=out.slice(0,rt?4:3),useG=out.slice(rt?4:3),gT=l=>l.reduce((a,o)=>a+o[1],0),il=incOf(c,'life'),isv=inc-il;
+  const row=(o)=>`<div class="flr"><span><i class="fld0" style="background:${o[2]}"></i>${o[0]}${o[3]?`<small>${o[3]}</small>`:''}</span><b class="n">${Y(o[1])}</b></div>`;
+  const grp=(t,sub,sign,tot,body,col)=>`<div class="flg"><div class="flgh"><span>${t}<small>${sub}</small></span><b class="n" style="color:${col}">${sign}${Y(tot)}</b></div>${body}</div>`;
+  $('#flow').innerHTML=`<div class="flh"><span>残り（貯金の見込み）</span><b class="n" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${rest>=0?'':'−'}${Y(Math.abs(rest))}</b><small>入るお金 ${Y(top)} − 出るお金 ${Y(outT)}（締めまでの見込み）</small></div>
   <div class="flb" aria-hidden="true">${out.map(o=>`<i style="width:${(o[1]/W*100).toFixed(2)}%;background:${o[2]}"></i>`).join('')}${rest>0?`<i style="width:${(rest/W*100).toFixed(2)}%;background:repeating-linear-gradient(135deg,var(--good) 0 3px,transparent 3px 6px)"></i>`:''}</div>
-  <button class="li fl" data-pay="${c.start}"><span>手取り<small>${own?'この月の実際の額':'ふだんの額（設定）'} ・ 押して直す</small></span><b class="n">${Y(pay)}</b></button>
-  ${inc?`<div class="li fl"><span>臨時収入<small>${incOf(c,'life')?`生活費に足す ${Y(incOf(c,'life'))}`:''}${incOf(c,'life')&&incOf(c)-incOf(c,'life')?' ・ ':''}${incOf(c)-incOf(c,'life')?`貯金に回す ${Y(incOf(c)-incOf(c,'life'))}`:''}</small></span><b class="n" style="color:var(--good)">+${Y(inc)}</b></div>`:''}
-  ${out.map(o=>`<div class="li fl"><span><i class="fld0" style="background:${o[2]}"></i>${o[0]}<small>${o[3]}</small></span><b class="n">−${Y(o[1])}</b></div>`).join('')}
-`;
-  renderFix();renderFlowM(s)}
+  ${grp('入るお金','',' ',top,`<button class="flr" data-pay="${c.start}"><span>手取り<small>${own?'この月の実際の額':'ふだんの額'} ・ 押して直す ›</small></span><b class="n">${Y(pay)}</b></button>${inc?`<div class="flr"><span>臨時収入<small>${[il?`生活費に足す ${Y(il)}`:'',isv?`貯金に回す ${Y(isv)}`:''].filter(Boolean).join(' ・ ')}</small></span><b class="n">${Y(inc)}</b></div>`:''}`,'var(--ink)')}
+  ${grp('毎月決まって出るお金','','−',gT(fixG),fixG.map(row).join(''),'var(--ink)')}
+  ${grp('使うお金','締めまでの見込み','−',gT(useG),useG.map(row).join(''),'var(--ink)')}`;
+  renderFix()}
 function renderFix(){const l=(SET.fixItems||[]).slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)),tot=+SET.fixed||0,cut=l.filter(x=>x.cut),cv=sum(cut);
   $('#fix').innerHTML=!l.length?`<p class="empty" style="text-align:left;padding:4px 0 10px">今は固定費の合計 <b>${Y(tot)}</b> だけが入っています。家賃・保険・通信・サブスクなどに分けると、見直す所が見つけやすくなります。</p><button class="btn g" id="fxStart">内訳を入れはじめる</button>`:
    l.map(x=>`<button class="li" data-fx="${esc(x.id)}"><span>${esc(x.name)}${x.cut?' <span class="tag" style="background:light-dark(#fff3e0,#3a2a10);color:var(--warn)">見直し候補</span>':''}<small>${x.memo?esc(x.memo)+' ・ ':''}${Math.round((+x.amount||0)/Math.max(1,tot)*100)}% ・ 年 ${Y((+x.amount||0)*12)}</small></span><b class="n">${Y(x.amount)}</b></button>`).join('')+
    `<div class="li" style="border:0"><span><b>合計</b><small>この額が毎月の固定費になります</small></span><b class="n">${Y(tot)}</b></div>`+
    (cv?`<p class="lead" style="margin:4px 0 0">見直し候補をやめると <b>月 ${Y(cv)}・年 ${Y(cv*12)}</b> 浮きます。浮いた分は使えるお金に入ります。</p>`:`<p class="lead" style="margin:4px 0 0">見直したい項目は、押して「見直し候補」に印をつけられます。</p>`)}
-function renderFlowM(s){const cs6=[...pastFull().slice(-5),s.c];
-  $('#flowM').innerHTML=cs6.map(c=>{const st=c===s.c?{saved:s.save}:cstat(c),own=(SET.pays||{})[c.start]!=null,cur=c===s.c;
-    return`<button class="li" data-pay="${c.start}"><span>${c.m}月期${cur?'（見込み）':''}<small>手取り ${Y(payOf(c.start))}${own?'（実額）':''}${incOf(c)?` ＋ 臨時 ${Y(incOf(c))}`:''}</small></span><b class="n" style="color:${st.saved>=0?'var(--good)':'var(--bad)'}">${st.saved>=0?'+':'−'}${Y(Math.abs(st.saved))}</b></button>`}).reverse().join('')+
-    `<p class="lead" style="margin:6px 0 0">残り ＝ 手取り＋臨時収入 − 固定費・NISA・お小遣い − その月に使った額。固定費などは今の設定で計算しています。</p>`}
 function openPay(k){const c=cycleOf(k),cur=(SET.pays||{})[c.start];
   sheet(`<div class="shd"><h2>${c.m}月期の手取り</h2>${X}</div><p class="lead" style="margin:-4px 0 12px">${md(c.start)}〜${md(c.end)}の区切りに入った給与の手取り。ボーナスや残業で変わった月だけ入れてください。</p>
   <div class="fld"><label for="py">手取り</label><input id="py" type="number" inputmode="numeric" value="${esc(cur!=null?cur:'')}" placeholder="${esc(SET.income)}"></div>
