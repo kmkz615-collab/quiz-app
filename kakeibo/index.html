@@ -912,6 +912,8 @@ function renderHome(){const s=state();
   $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div>${c.wk?wkStrip():''}${c.mp?`<button class="wks" data-mp style="display:block"><em style="display:block">今日までを反映した月の計画 →</em></button>`:''}<div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
   onDeck();
   const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];const NT=[];if(ov)NT.push({id:'cat-'+ov.k,go:'look',lv:'bad',t:`${esc(ov.k)}が多め`,m:`予算のペースより ${Y(ov.av-ov.pv)} 多い`,a:'原因を見る'});{const lim=+SET.commute||0,pz=pasmoOf(s.c),on=lim>0&&pz.v+3000>lim;if(on)NT.push(pz.v>lim?{id:'pas-over',go:'wallet',lv:'bad',t:`PASMOが定期代を ${Y(pz.v-lim)} 超えました`,m:`今期 ${Y(pz.v)} ／ 定期代 ${Y(lim)}`,a:'くわしく'}:{id:'pas-near',go:'wallet',lv:'warn',t:'PASMOがもうすぐ定期代を超えます',m:`定期代まであと ${Y(lim-pz.v)}。次の3,000円チャージで超えます`,a:'くわしく'})}
+  for(const x of SET.fixItems||[]){if(!x.due)continue;const n=dnum(x.due)-dnum(TODAY);if(n>14)continue;const md=x.due.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
+    NT.push({id:'due-'+x.id,go:'wallet',lv:n<=3?'bad':'warn',t:n<0?`${esc(x.name)}：期限を${-n}日過ぎています`:n===0?`${esc(x.name)}：今日が期限です`:`${esc(x.name)}：期限まであと${n}日`,m:`${x.todo?esc(x.todo)+' ・ ':''}${md}まで`,a:'終わったら固定費で期限を消す'})}
   drawNtf(NT);
   drawInbox()}
 function weekDays(){const s=state(),c=s.c,dow=fromKey(TODAY).getDay(),mon=addD(TODAY,-(dow===0?6:dow-1)),out=[];
@@ -1167,7 +1169,7 @@ function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})
 function renderFix(){const l=(SET.fixItems||[]).slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)),tot=+SET.fixed||0,cut=l.filter(x=>x.cut),cv=sum(cut),cc=cycleOf(TODAY),act={};
   for(const t of all())if(inC(t,cc)&&kindOf(t)==='固定'){const f=fixOf(t);if(f)act[f.id]=(act[f.id]||0)+(+t.amount||0)}
   $('#fix').innerHTML=!l.length?`<p class="empty" style="text-align:left;padding:4px 0 10px">今は固定費の合計 <b>${Y(tot)}</b> だけが入っています。家賃・保険・通信・サブスクなどに分けると、見直す所が見つけやすくなります。</p><button class="btn g" id="fxStart">内訳を入れはじめる</button>`:
-   l.map(x=>`<button class="li" data-fx="${esc(x.id)}"><span>${esc(x.name)}${x.cut?' <span class="tag" style="background:light-dark(#fff3e0,#3a2a10);color:var(--warn)">見直し候補</span>':''}<small>${x.kw?(act[x.id]!=null?`カード ${esc(x.kw)} 今月 ${Y(act[x.id])} ・ `:`カード ${esc(x.kw)} 今月まだ ・ `):''}${x.memo?esc(x.memo)+' ・ ':''}${Math.round((+x.amount||0)/Math.max(1,tot)*100)}% ・ 年 ${Y((+x.amount||0)*12)}</small></span><b class="n">${Y(x.amount)}</b></button>`).join('')+
+   l.map(x=>`<button class="li" data-fx="${esc(x.id)}"><span>${esc(x.name)}${x.cut?' <span class="tag" style="background:light-dark(#fff3e0,#3a2a10);color:var(--warn)">見直し候補</span>':''}${x.due?` <span class="tag" style="background:light-dark(#eaf2ff,#14263f);color:var(--ai)">期限 ${x.due.slice(5).replace('-','/')}</span>`:''}<small>${x.kw?(act[x.id]!=null?`カード ${esc(x.kw)} 今月 ${Y(act[x.id])} ・ `:`カード ${esc(x.kw)} 今月まだ ・ `):''}${x.memo?esc(x.memo)+' ・ ':''}${Math.round((+x.amount||0)/Math.max(1,tot)*100)}% ・ 年 ${Y((+x.amount||0)*12)}</small></span><b class="n">${Y(x.amount)}</b></button>`).join('')+
    `<div class="li" style="border:0"><span><b>合計</b><small>この額が毎月の固定費になります</small></span><b class="n">${Y(tot)}</b></div>`+
    (cv?`<p class="lead" style="margin:4px 0 0">見直し候補をやめると <b>月 ${Y(cv)}・年 ${Y(cv*12)}</b> 浮きます。浮いた分は使えるお金に入ります。</p>`:`<p class="lead" style="margin:4px 0 0">見直したい項目は、押して「見直し候補」に印をつけられます。</p>`)}
 function openPay(k){const c=cycleOf(k),cur=(SET.pays||{})[c.start];
@@ -1177,17 +1179,18 @@ function openPay(k){const c=cycleOf(k),cur=(SET.pays||{})[c.start];
   <div class="two"><button class="btn" id="pys">保存</button>${cur!=null?'<button class="btn g" id="pyd">ふだんの額に戻す</button>':'<button class="btn g" data-x>やめる</button>'}</div>`);
   $('#pys').onclick=()=>{const v=$('#py').value;const p={...(SET.pays||{})};if(v==='')delete p[c.start];else p[c.start]=Math.max(0,Math.round(+v));SET.pays=p;saveSet();close();refresh();toast(`${c.m}月期の手取りを保存しました`)};
   if($('#pyd'))$('#pyd').onclick=()=>{const p={...(SET.pays||{})};delete p[c.start];SET.pays=p;saveSet();close();refresh();toast('ふだんの額に戻しました')}}
-function openFix(id){const l=(SET.fixItems||[]).slice(),it=l.find(x=>x.id===id),isNew=!it,x=it||{name:'',amount:'',memo:'',kw:'',cut:false};
+function openFix(id){const l=(SET.fixItems||[]).slice(),it=l.find(x=>x.id===id),isNew=!it,x=it||{name:'',amount:'',memo:'',kw:'',due:'',todo:'',cut:false};
   sheet(`<div class="shd"><h2>${isNew?'固定費を追加':'固定費'}</h2>${X}</div>
   <div class="two"><div class="fld"><label for="xn">項目</label><input id="xn" maxlength="20" value="${esc(x.name)}" placeholder="例：家賃、スマホ、保険"></div><div class="fld"><label for="xa">金額（月）</label><input id="xa" type="number" inputmode="numeric" value="${esc(x.amount)}"></div></div>
   <div class="fld"><label for="xm">メモ</label><input id="xm" maxlength="30" value="${esc(x.memo||'')}" placeholder="例：年払い3.6万÷12、2年縛り 2027/4まで"></div>
   <div class="fld"><label for="xk">カードの明細に出る名前（カード払いのときだけ）</label><input id="xk" maxlength="30" value="${esc(x.kw||'')}" placeholder="例：AHAMO、ドコモ（、で区切って複数）"><small style="display:block;color:var(--mute);font-size:12px;margin-top:4px">入れると、この名前で金額が月額か年額（×12）に近い明細は「固定」になり、日常の予算から引かれません（固定費で払う分なので）。</small></div>
+  <div class="two"><div class="fld"><label for="xdd">期限（解約・更新など）</label><input id="xdd" type="date" value="${esc(x.due||'')}"></div><div class="fld"><label for="xt">やること</label><input id="xt" maxlength="24" value="${esc(x.todo||'')}" placeholder="例：電話で解約"></div></div>
   <label class="chk" style="display:flex;gap:8px;align-items:center;margin:4px 0 14px;font-weight:700"><input type="checkbox" id="xc" ${x.cut?'checked':''}>見直し候補（やめる・安くするか考え中）</label>
   ${isNew&&!l.length?`<p class="lead" style="margin:0 0 14px">最初の1件を入れると、残り（${Y(SET.fixed)} − この額）は「まだ分けていない分」として残ります。分けて入れるほど、そこから引かれます。合計は変わりません。</p>`:isNew&&l.some(y=>y.id==='fx-rest')?`<p class="lead" style="margin:0 0 14px">この額は「まだ分けていない分」から引きます。合計は変わりません。</p>`:''}
   <div class="two"><button class="btn" id="xs">保存</button>${isNew?'<button class="btn g" data-x>やめる</button>':'<button class="btn g" id="xd">削除（やめた）</button>'}</div>`);
   const fin=(l,msg)=>{const before=+SET.fixed||0;SET.fixItems=l;SET.fixed=l.reduce((a,y)=>a+(+y.amount||0),0);saveSet();close();refresh();const d=SET.fixed-before;toast(d<0?`${msg}。固定費が月 ${Y(-d)} 減りました`:d>0?`${msg}。固定費が月 ${Y(d)} 増えました`:msg)};
   $('#xs').onclick=()=>{const name=$('#xn').value.trim(),amount=Math.max(0,Math.round(+$('#xa').value||0));if(!name){toast('項目の名前を入れてください');return}
-    const y={id:x.id||'fx-'+Date.now().toString(36),name,amount,memo:$('#xm').value.trim(),kw:$('#xk').value.trim(),cut:$('#xc').checked};let n=l.slice();
+    const y={id:x.id||'fx-'+Date.now().toString(36),name,amount,memo:$('#xm').value.trim(),kw:$('#xk').value.trim(),due:$('#xdd').value||'',todo:$('#xt').value.trim(),cut:$('#xc').checked};let n=l.slice();
     if(isNew){if(!n.length){const r=Math.max(0,(+SET.fixed||0)-amount);if(r>0)n.push({id:'fx-rest',name:'まだ分けていない分',amount:r,memo:'',cut:false})}else{const r=n.find(z=>z.id==='fx-rest');if(r){r.amount=Math.max(0,(+r.amount||0)-amount);if(!r.amount)n=n.filter(z=>z!==r)}}n.push(y)}else n=n.map(z=>z.id===y.id?y:z);
     fin(n,`「${name}」を保存しました`)};
   if($('#xd'))$('#xd').onclick=()=>fin(l.filter(z=>z.id!==x.id),`「${x.name}」を消しました`)}
