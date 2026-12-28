@@ -855,10 +855,12 @@ const payOf=k=>{const p=(SET.pays||{})[cycleOf(k||TODAY).start];return p!=null?+
 /* 固定費の履歴：fixHist{締めの開始日:額} はその締めから。それより前は fixBase（履歴を残し始める前の額） */
 /* 手取りの履歴：incHist{締めの開始日:額} はその締めから（先の日付も可）。それより前は incBase */
 const incAt=k=>{const h=SET.incHist||{},ks=Object.keys(h).sort();if(!ks.length)return +SET.income||0;const st=cycleOf(k||TODAY).start,p=ks.filter(x=>x<=st);return p.length?+h[p[p.length-1]]:+(SET.incBase??SET.income)};
+/* NISA・iDeCoの履歴：nisaHist{締めの開始日:額}。それより前は nisaBase */
+const nisaAt=k=>{const h=SET.nisaHist||{},ks=Object.keys(h).sort();if(!ks.length)return +SET.nisa||0;const st=cycleOf(k||TODAY).start,p=ks.filter(x=>x<=st);return p.length?+h[p[p.length-1]]:+(SET.nisaBase??SET.nisa)};
 const fixAt=k=>{const h=SET.fixHist||{},ks=Object.keys(h).sort();if(!ks.length)return +SET.fixed||0;const st=cycleOf(k||TODAY).start,p=ks.filter(x=>x<=st);return p.length?+h[p[p.length-1]]:+(SET.fixBase??SET.fixed)};
 const fixOld=st=>{const ks=Object.keys(SET.fixHist||{}).sort();return !!ks.length&&st<ks[0]};
 const recFix=before=>{const h=SET.fixHist=SET.fixHist||{};if(!Object.keys(h).length)SET.fixBase=before;h[cycleOf(TODAY).start]=+SET.fixed||0};
-const AVAIL=k=>payOf(k)-(rtaxOn(k)?+SET.rtax:0)-fixAt(k)-(+SET.nisa)-(+SET.pocket);
+const AVAIL=k=>payOf(k)-(rtaxOn(k)?+SET.rtax:0)-fixAt(k)-nisaAt(k)-(+SET.pocket);
 const dayW=k=>{const w=fromKey(k).getDay();return w===0||w===6?1.6:1};
 /* fixed daily target: the cycle budget spread over its days, weekends 1.6x (sums to the budget) */
 const dayBase=(c,B)=>{let W=0;for(let i=0;i<c.days;i++)W+=dayW(addD(c.start,i));return B/(W||1)},dayLim=(c,B,k)=>dayBase(c,B)*dayW(k);
@@ -1152,7 +1154,7 @@ function renderWallet(){const s=state(),cs=s.cs,P=pool();renderFlow(s);
     <div class="flh" style="margin-bottom:6px"><span>貯金のプラス（締めた月の合計）</span><b class="n" style="font-size:32px;color:${PV>=0?'var(--good)':'var(--bad)'}">${Y(PV)}</b><small>今月の見込み ${SY(s.save)} を足すと <span class="n" style="font-weight:800;color:var(--ink)">${Y(PV+s.save)}</span></small></div>
     <div class="flg" style="margin-top:4px">${mrows||'<p class="empty">締めた月がまだありません</p>'}</div>
     <p class="lead" style="margin:10px 0 0">${PV>=0?'旅行などの特別費は、まずここから埋められます。':`マイナスです。今のペース（月${Y(Math.max(10000,AVAIL()-budget()))}の貯金）で約${recoup(-PV)}か月で取り戻せます。`}${taxP?(ex?`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）は除いて計算しています。`:`税 ${Y(taxP)}（${taxM.map(c=>c.m+'月').join('・')}期）を払った後の数字です。`):''}</p>
-    <p class="lead" style="margin:4px 0 0;font-size:11.5px">残り ＝ 手取り＋臨時収入 − 固定費・NISA/iDeCo・お小遣い − その月に使った額。手取りと固定費はその月の額、NISA/iDeCo・お小遣いは今の設定で計算しています。</p>`;
+    <p class="lead" style="margin:4px 0 0;font-size:11.5px">残り ＝ 手取り＋臨時収入 − 固定費・NISA/iDeCo・お小遣い − その月に使った額。手取り・固定費・NISA/iDeCoはその月の額、お小遣いは今の設定で計算しています。</p>`;
   $('#tkN').textContent=unpaid.length?`${unpaid.length}件 ${Y(sum(unpaid))}`:'';
   $('#tk').innerHTML=unpaid.length?unpaid.sort((a,b)=>a.date<b.date?1:-1).map(t=>`<div class="li"><span>${esc(t.content)}<small>${esc(md(dOf(t)))} ・ ${esc(nm(whoOf(t)))}</small></span><span style="display:flex;align-items:center;gap:8px"><b>${Y(t.amount)}</b><button class="chip" data-settle="${esc(t.id)}">精算済み</button></span></div>`).join(''):'<p class="empty">精算待ちはありません。明細で「立替」にすると、ここに出ます。</p>';
   const ev=[...EVENTS.values()].filter(e=>e.date>=addD(TODAY,-30)||all().some(t=>t.ev===e.id&&dOf(t)>=addD(TODAY,-30))).sort((a,b)=>a.date<b.date?-1:1);
@@ -1178,7 +1180,7 @@ $('#inc').addEventListener('click',e=>{const b=e.target.closest('[data-inc]');if
 $('#inc').addEventListener('keydown',e=>{const b=e.target.closest('[data-inc]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openInc(INCOME.get(b.dataset.inc))}});
 /* ================= お金の流れ：収入 → 固定費など → 日常・特別 → 残り ================= */
 function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})[c.start]!=null,inc=incOf(c),rt=rtaxOn(c.start)?+SET.rtax:0,tax=taxEx()?0:cs.by.税,sp=cs.by.特別+s.evS,top=pay+inc;
-  const out=[['固定費',fixAt(c.start),'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で'],['NISA・iDeCo',+SET.nisa||0,'#34c759',''],['お小遣い',+SET.pocket||0,'#ffcc00',''],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
+  const out=[['固定費',fixAt(c.start),'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で'],['NISA・iDeCo',nisaAt(c.start),'#34c759',''],['お小遣い',+SET.pocket||0,'#ffcc00',''],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
     ['日常',s.land,KCOL.日常,`いま ${Y(cs.by.日常)} 使った ・ 予算 ${Y(s.B)}`],['特別',sp,KCOL.特別,`使った ${Y(cs.by.特別)}${s.evS?` ＋ 予定 ${Y(s.evS)}`:''}`],...(tax?[['税',tax,KCOL.税,'住民税などの支払い']]:[])];
   const rest=s.save,W=Math.max(1,top,out.reduce((a,o)=>a+o[1],0));
   $('#flS').textContent=`${c.m}月期 ・ ${md(c.end)}締め`;
@@ -1636,7 +1638,7 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
   <div class="two"><div class="fld"><label for="f5">住民税の給与天引き（月）</label><input id="f5" type="number" inputmode="numeric" value="${esc(SET.rtax||0)}"></div><div class="fld"><label for="f6">天引きが始まる日</label><input id="f6" type="date" value="${esc(SET.rtaxFrom||'')}"></div></div>
   <p class="lead" style="margin:0 0 14px">使えるお金 ＝ 手取り − 固定費 − NISA・iDeCo − お小遣い${rtaxOn()?' − 住民税':''} ＝ <b class="n">${Y(AVAIL())}</b>。${!rtaxOn()&&SET.rtaxFrom&&+SET.rtax>0?`${ms(cycleOf(SET.rtaxFrom).start)}の区切りからは住民税 ${Y(SET.rtax)} を引いて <b class="n">${Y(AVAIL(SET.rtaxFrom))}</b>。`:''}毎月11日〜翌月10日の利用分が1区切り。日常の予算は ${Y(budget())}${rough()?'（目安）':''}、ふたり会議で決め直します。</p>
   <button class="btn" id="fsv">保存</button><p class="lead" style="margin:14px 0 0">自動取り込み：毎日 7・11・15・19・23時ごろ ・ 最終 ${esc(agoText())}</p>`);
-  $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};const fb=+SET.fixed||0,ib=+SET.income||0;['income','fixed','nisa','pocket','rtax'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});if(+SET.fixed!==fb)recFix(fb);if(+SET.income!==ib){const h=SET.incHist=SET.incHist||{};if(!Object.keys(h).length)SET.incBase=ib;h[cycleOf(TODAY).start]=+SET.income}SET.rtaxFrom=$('#f6').value||'';SET.commute=Math.max(0,Math.round(+$('#f7').value||0));saveSet();close();refresh();toast('保存しました')}};
+  $('#fsv').onclick=()=>{SET.names={a:$('#n1').value.trim()||'夫',b:$('#n2').value.trim()||'妻'};const fb=+SET.fixed||0,ib=+SET.income||0,nb=+SET.nisa||0;['income','fixed','nisa','pocket','rtax'].forEach((k,i)=>{const v=$('#f'+(i+1)).value;if(v!=='')SET[k]=Math.round(+v)});if(+SET.fixed!==fb)recFix(fb);if(+SET.nisa!==nb){const h=SET.nisaHist=SET.nisaHist||{};if(!Object.keys(h).length)SET.nisaBase=nb;h[cycleOf(TODAY).start]=+SET.nisa}if(+SET.income!==ib){const h=SET.incHist=SET.incHist||{};if(!Object.keys(h).length)SET.incBase=ib;h[cycleOf(TODAY).start]=+SET.income}SET.rtaxFrom=$('#f6').value||'';SET.commute=Math.max(0,Math.round(+$('#f7').value||0));saveSet();close();refresh();toast('保存しました')}};
 
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
