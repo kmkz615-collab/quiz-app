@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>家計アプリ ホーム画面の見本 3案</title>
+<meta name="claude:search" content="夫婦で使う家計アプリのホーム画面の見本3案。AIの脳内のように光るネットワークと実用的な数字を組み合わせた案、全面を光るネットワークにした案、大きな数字1つで素早く分かる実用重視の案を、スマホの画面で見比べられる。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE play: a comparison board for three home screens; the screens are the content
+   IDEA three phones side by side, each a living proposal
+   PICTURE the glowing household network in A and B, the single big number in C
+   COLOUR board #e9e9e4 light / #050608 dark; A,B on deep #05070a with lime #d4ff3a + coral #ff5a4e; C on white
+   TYPE Inter Tight 800 figures + Noto Sans JP
+   LAYOUT wide: three 360px phones in a row; narrow: tabs, one phone at a time */
+:root{--board:#e9e9e4;--ink:#0b0b0d;--mute:#6b6b73;color-scheme:light;--num:"Inter Tight","Noto Sans JP",system-ui,sans-serif;--jp:"Noto Sans JP","Hiragino Sans",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--board:#111214;--ink:#f2f2f3;--mute:#9a9aa3;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--board);color:var(--ink);font:15px/1.55 var(--jp);overflow-x:clip}
+header{max-width:1200px;margin:0 auto;padding:22px 18px 6px}
+header p{margin:0;color:var(--mute);font-size:13px}
+header h1{margin:4px 0 0;font:900 22px/1.3 var(--jp)}
+.tabs{display:none;gap:6px;max-width:1200px;margin:12px auto 0;padding:0 18px}
+.tabs button{flex:1;height:42px;border-radius:99px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:transparent;font-weight:800;font-size:13px;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--board)}
+.row{display:flex;gap:28px;justify-content:center;flex-wrap:wrap;max-width:1200px;margin:16px auto 40px;padding:0 18px}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px;width:360px}
+.cap{width:100%}
+.cap b{font:900 16px var(--jp);display:block}
+.cap span{font-size:13px;color:var(--mute)}
+.phone{position:relative;width:360px;height:760px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 10px #000,0 0 0 11px #333,0 30px 60px rgba(0,0,0,.35);font-family:var(--jp)}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:20px;background:#000;z-index:5}
+.sbar{position:absolute;top:16px;left:30px;right:30px;display:flex;justify-content:space-between;font:700 13px var(--num);z-index:4}
+.n{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+@media(max-width:820px){.tabs{display:flex}.col{display:none}.col.on{display:flex}.row{margin-top:18px}}
+@media(max-width:400px){.col{width:100%}.phone{width:100%;height:740px;box-shadow:0 20px 40px rgba(0,0,0,.3);border-radius:32px}}
+
+/* ---- A: hybrid ---- */
+.A{background:#05070a;color:#f4f4f5}
+.A .top{position:absolute;top:56px;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;z-index:3}
+.A .top b{font:800 15px var(--num)}
+.A .who{display:flex}
+.A .who i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--jp);color:#05070a;border:2px solid #05070a;font-style:normal}
+.A .who i+i{margin-left:-8px}
+.A .netw{position:absolute;left:0;right:0;top:84px;height:410px}
+.A .core{position:absolute;left:0;right:0;top:240px;text-align:center;z-index:3;pointer-events:none}
+.A .core span{font-size:12px;color:#b9c0c7;font-weight:500}
+.A .core b{display:block;font:800 46px/1.05 var(--num);letter-spacing:-.04em;color:#d4ff3a;text-shadow:0 0 30px rgba(212,255,58,.35),0 2px 14px #05070a}
+.A .core em{font-style:normal;font-size:12px;color:#8d8d97}
+.A .dock{position:absolute;left:14px;right:14px;bottom:16px;z-index:3;display:grid;gap:8px}
+.A .seg{display:grid;grid-template-columns:repeat(3,1fr);background:rgba(255,255,255,.06);border-radius:99px;padding:4px}
+.A .seg button{height:34px;border:0;border-radius:99px;background:none;color:#8d8d97;font-weight:800;font-size:12px}
+.A .seg button.on{background:#f4f4f5;color:#05070a}
+.A .stat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.A .stat div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:12px 14px;backdrop-filter:blur(10px)}
+.A .stat b{display:block;font:800 22px/1.1 var(--num)}
+.A .stat span{font-size:11px;color:#8d8d97}
+.A .duo{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:12px 14px}
+.A .duo .bar{display:flex;height:8px;border-radius:99px;overflow:hidden;margin:8px 0 6px;background:rgba(255,255,255,.08)}
+.A .duo .bar i{display:block}
+.A .duo .l{display:flex;justify-content:space-between;font-size:12px;color:#b9c0c7}
+.A .alert{display:flex;align-items:center;gap:10px;background:rgba(255,90,78,.12);border:1px solid rgba(255,90,78,.35);border-radius:18px;padding:10px 14px;font-size:12px}
+.A .alert i{width:8px;height:8px;border-radius:50%;background:#ff5a4e;box-shadow:0 0 10px #ff5a4e;flex:none;animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.25}}
+
+/* ---- B: full AI ---- */
+.B{background:#020305;color:#e9f0f2}
+.B .hud{position:absolute;top:56px;left:22px;right:22px;z-index:3;font:600 11px var(--num);letter-spacing:.12em;color:#6f8a94;display:flex;justify-content:space-between}
+.B .mid{position:absolute;left:0;right:0;top:300px;text-align:center;z-index:3;pointer-events:none}
+.B .mid b{font:800 54px/1 var(--num);letter-spacing:-.04em;color:#fff;text-shadow:0 0 40px rgba(120,220,255,.5)}
+.B .mid span{display:block;font-size:12px;color:#8fb3bf;margin-top:6px;letter-spacing:.08em}
+.B .think{position:absolute;left:18px;right:18px;bottom:22px;z-index:3;font:500 12px/1.7 var(--jp);color:#9fd5e4;background:rgba(10,30,40,.55);border:1px solid rgba(120,220,255,.18);border-radius:16px;padding:12px 14px;backdrop-filter:blur(8px);min-height:96px}
+.B .think b{color:#fff}
+.B .think .cur{display:inline-block;width:7px;height:13px;background:#9fd5e4;vertical-align:-2px;animation:bl .9s infinite}
+.B .pulse{position:absolute;top:84px;right:22px;z-index:3;font:700 11px var(--num);color:#7ee0a0;display:flex;align-items:center;gap:6px}
+.B .pulse svg{width:60px;height:18px}
+
+/* ---- C: practical ---- */
+.C{background:#f6f6f3;color:#0b0b0d}
+.C .top{position:absolute;top:56px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:center}
+.C .top b{font:800 15px var(--num)}
+.C .seg{position:absolute;top:96px;left:22px;right:22px;display:grid;grid-template-columns:repeat(3,1fr);background:#e8e8e3;border-radius:99px;padding:4px}
+.C .seg button{height:34px;border:0;border-radius:99px;background:none;color:#6b6b73;font-weight:800;font-size:12px}
+.C .seg button.on{background:#0b0b0d;color:#fff}
+.C .hero{position:absolute;top:160px;left:22px;right:22px}
+.C .hero span{font-size:13px;color:#6b6b73;font-weight:700}
+.C .hero b{display:block;font:800 72px/1 var(--num);letter-spacing:-.05em;margin:6px 0 10px}
+.C .hero .pace{display:inline-flex;gap:6px;align-items:center;background:#d4ff3a;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800}
+.C .meter{position:absolute;top:330px;left:22px;right:22px}
+.C .track{position:relative;height:14px;border-radius:99px;background:#e8e8e3;overflow:visible}
+.C .track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:#0b0b0d;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.C .track u{position:absolute;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:#ff5a4e}
+.C .ml{display:flex;justify-content:space-between;font-size:12px;color:#6b6b73;margin-top:8px}
+.C .cards{position:absolute;top:400px;left:22px;right:22px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.C .cards div{background:#fff;border-radius:20px;padding:14px}
+.C .cards b{display:block;font:800 24px/1.1 var(--num)}
+.C .cards span{font-size:12px;color:#6b6b73}
+.C .duo{position:absolute;top:530px;left:22px;right:22px;background:#fff;border-radius:20px;padding:14px}
+.C .duo .r{display:flex;align-items:center;gap:10px;padding:6px 0}
+.C .duo i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--jp);font-style:normal}
+.C .duo .r b{margin-left:auto;font:800 16px var(--num)}
+.C .duo .r .bb{flex:1;height:6px;border-radius:99px;background:#efefea;overflow:hidden}
+.C .duo .r .bb s{display:block;height:100%;border-radius:99px}
+.C .nudge{position:absolute;left:22px;right:22px;bottom:22px;background:#0b0b0d;color:#fff;border-radius:20px;padding:14px 16px;font-size:13px;display:flex;gap:10px;align-items:center}
+.C .nudge b{color:#d4ff3a}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <p>見本・ホーム画面だけ・数字は仮</p>
+  <h1>どの画面なら、毎日ワクワクして開けそうですか？</h1>
+</header>
+<div class="tabs" id="tabs"><button data-i="0" class="on">A 組み合わせ</button><button data-i="1">B AIの脳内</button><button data-i="2">C 実用</button></div>
+<div class="row">
+  <!-- A -->
+  <div class="col on">
+    <div class="phone A">
+      <div class="notch"></div><div class="sbar"><span>9:41</span><span>●●●</span></div>
+      <div class="top"><b>ふたりの家計</b><div class="who"><i style="background:#d4ff3a">あ</i><i style="background:#ff9ec7">妻</i></div></div>
+      <div class="netw"><canvas id="cA"></canvas></div>
+      <div class="core"><span>今月 貯金できそう</span><b class="n" id="aBig">¥36,000</b><em>1/10まで あと30日</em></div>
+      <div class="dock">
+        <div class="seg" id="aSeg"><button data-k="d" class="on">今日</button><button data-k="w">今週</button><button data-k="m">今月</button></div>
+        <div class="stat"><div><b class="n" id="aS1" style="color:#d4ff3a">¥7,800</b><span id="aS1l">今日あと使える</span></div><div><b class="n" id="aS2">+¥7,648</b><span id="aS2l">予算ペースとの差</span></div></div>
+        <div class="duo"><div class="l"><span>ふたりの使った額</span><span class="n">¥196,356</span></div><div class="bar"><i style="width:61%;background:#d4ff3a"></i><i style="width:39%;background:#ff9ec7"></i></div><div class="l"><span>あなた ¥120,000</span><span>妻 ¥76,356</span></div></div>
+        <div class="alert"><i></i><span><b>日用品</b>が予算ペースより¥23,289多い。ノードが赤く光っています</span></div>
+      </div>
+    </div>
+    <div class="cap"><b>A　AIの脳内 × 実用</b><span>上は光るネットワーク、中心に大きな数字1つ。下は今日・今週・今月を切り替えて答えが分かる。スクロールなし。</span></div>
+  </div>
+  <!-- B -->
+  <div class="col">
+    <div class="phone B">
+      <div class="notch"></div><div class="sbar"><span>9:41</span><span>●●●</span></div>
+      <canvas id="cB"></canvas>
+      <div class="hud"><span>HOUSEHOLD MIND</span><span>DAY 23 / 30</span></div>
+      <div class="pulse"><svg viewBox="0 0 60 18"><path id="ekg" d="M0 9h60" fill="none" stroke="#7ee0a0" stroke-width="1.5"/></svg><span id="bpm">穏やか</span></div>
+      <div class="mid"><b class="n">¥36,000</b><span>今月 貯金できそう</span></div>
+      <div class="think" id="think"></div>
+    </div>
+    <div class="cap"><b>B　AIの脳内に振り切る</b><span>画面全体が家計の「脳」。支出は光の粒として流れ込み、使いすぎたカテゴリは赤くざわつく。下でAIが考えていることをつぶやく。</span></div>
+  </div>
+  <!-- C -->
+  <div class="col">
+    <div class="phone C">
+      <div class="notch"></div><div class="sbar"><span>9:41</span><span>●●●</span></div>
+      <div class="top"><b>ふたりの家計</b><span style="font-size:12px;color:#6b6b73">1/10まで あと30日</span></div>
+      <div class="seg" id="cSeg"><button data-k="d" class="on">今日</button><button data-k="w">今週</button><button data-k="m">今月</button></div>
+      <div class="hero"><span id="cL">今日あと使える</span><b class="n" id="cBig">¥7,800</b><span class="pace" id="cP">予算ペースより ¥7,648 余裕</span></div>
+      <div class="meter"><div class="track"><i id="cBar" style="width:0"></i><u id="cTick" style="left:73%"></u></div><div class="ml"><span id="cM1">使った ¥196,356</span><span id="cM2">予算 ¥294,000</span></div></div>
+      <div class="cards"><div><b class="n" style="color:#3c7a00">¥36,000</b><span>今月 貯金できそう</span></div><div><b class="n" style="color:#d6372b">日用品</b><span>ペース超過 ¥23,289</span></div></div>
+      <div class="duo"><div class="r"><i style="background:#d4ff3a">あ</i><span class="bb"><s style="width:61%;background:#0b0b0d"></s></span><b>¥120,000</b></div><div class="r"><i style="background:#ffc2db">妻</i><span class="bb"><s style="width:39%;background:#ff7fb0"></s></span><b>¥76,356</b></div></div>
+      <div class="nudge"><span>週末は平日の<b>1.6倍</b>使う傾向。今週末は<b>¥12,500</b>までがおすすめ</span></div>
+    </div>
+    <div class="cap"><b>C　実用重視に振り切る</b><span>世界観なし。開いた瞬間に大きな数字1つで答えが分かる。動きは滑らかに、情報は最小限。</span></div>
+  </div>
+</div>
+<script>
+{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cols=[...document.querySelectorAll('.col')];
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));cols.forEach((c,i)=>c.classList.toggle('on',i==b.dataset.i));fit()});
+
+const CATS=[{n:'食費',v:82646,p:72463},{n:'日用品',v:49359,p:26070},{n:'趣味',v:31488,p:14792},{n:'自動車',v:11663,p:24216},{n:'交通',v:9000,p:13266},{n:'衣服',v:8000,p:12863},{n:'医療',v:500,p:3783},{n:'その他',v:4200,p:56230}];
+
+function net(canvas,opt){
+  const ctx=canvas.getContext('2d');let W,H,dpr,nodes,parts=[],t0=performance.now();
+  function size(){const r=canvas.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);layout()}
+  function layout(){const cx=W/2,cy=opt.cy*H,R=Math.min(W,H)*opt.R;nodes=CATS.map((c,i)=>{const a=i/CATS.length*Math.PI*2-Math.PI/2+.2,rr=R*(.82+((i*37)%10)/40);return{...c,x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr*opt.squash,r:5+Math.sqrt(c.v)/opt.k,over:c.v>c.p*1.15,ph:i*1.7}});
+    const sat=[];for(let i=0;i<opt.sats;i++){const a=Math.random()*Math.PI*2,rr=R*(.35+Math.random()*.95);sat.push({x:cx+Math.cos(a)*rr,y:cy+Math.sin(a)*rr*opt.squash,r:1+Math.random()*1.6,ph:Math.random()*6})}nodes.sat=sat;nodes.cx=cx;nodes.cy=cy}
+  function spawn(){const n=nodes[Math.floor(Math.random()*nodes.length)];const w=n.v/90000;if(Math.random()<.35+w)parts.push({n,t:0,sp:.006+Math.random()*.01,toC:true})}
+  function frame(now){const t=(now-t0)/1000;ctx.clearRect(0,0,W,H);const {cx,cy}=nodes;
+    // satellites + faint mesh
+    for(const s of nodes.sat){const a=.25+.25*Math.sin(t*1.3+s.ph);ctx.fillStyle=`rgba(${opt.dim},${a})`;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}
+    ctx.lineWidth=1;for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){const a=nodes[i],b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<opt.link){ctx.strokeStyle=`rgba(${opt.dim},${.12*(1-d/opt.link)})`;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+    for(const n of nodes){const jx=n.over?Math.sin(t*23+n.ph)*1.6:0,jy=n.over?Math.cos(t*19+n.ph)*1.6:0;n.dx=n.x+jx;n.dy=n.y+jy;
+      const g=ctx.createLinearGradient(n.dx,n.dy,cx,cy);g.addColorStop(0,n.over?'rgba(255,90,78,.5)':`rgba(${opt.main},.4)`);g.addColorStop(1,`rgba(${opt.main},.02)`);ctx.strokeStyle=g;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(n.dx,n.dy);ctx.quadraticCurveTo((n.dx+cx)/2+(cy-n.dy)*.15,(n.dy+cy)/2+(n.dx-cx)*.15,cx,cy);ctx.stroke()}
+    // particles
+    if(!reduce)spawn();parts=parts.filter(p=>p.t<1);for(const p of parts){p.t+=p.sp;const n=p.n,u=p.t,mx=(n.dx+cx)/2+(cy-n.dy)*.15,my=(n.dy+cy)/2+(n.dx-cx)*.15;const x=(1-u)*(1-u)*n.dx+2*(1-u)*u*mx+u*u*cx,y=(1-u)*(1-u)*n.dy+2*(1-u)*u*my+u*u*cy;ctx.fillStyle=n.over?`rgba(255,120,100,${1-u*.6})`:`rgba(${opt.main},${1-u*.6})`;ctx.beginPath();ctx.arc(x,y,1.8,0,7);ctx.fill()}
+    // core
+    const pr=opt.core+Math.sin(t*1.6)*4;const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,pr*2.6);cg.addColorStop(0,`rgba(${opt.main},.32)`);cg.addColorStop(.4,`rgba(${opt.main},.08)`);cg.addColorStop(1,`rgba(${opt.main},0)`);ctx.fillStyle=cg;ctx.beginPath();ctx.arc(cx,cy,pr*2.6,0,7);ctx.fill();
+    ctx.strokeStyle=`rgba(${opt.main},.35)`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,pr,0,7);ctx.stroke();ctx.setLineDash([2,6]);ctx.beginPath();ctx.arc(cx,cy,pr+16+Math.sin(t)*3,t*.2,t*.2+Math.PI*1.6);ctx.stroke();ctx.setLineDash([]);
+    // nodes
+    for(const n of nodes){const pul=1+.08*Math.sin(t*2+n.ph),c=n.over?'255,90,78':opt.main;const gg=ctx.createRadialGradient(n.dx,n.dy,0,n.dx,n.dy,n.r*3.2*pul);gg.addColorStop(0,`rgba(${c},.55)`);gg.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=gg;ctx.beginPath();ctx.arc(n.dx,n.dy,n.r*3.2*pul,0,7);ctx.fill();
+      ctx.fillStyle=`rgb(${c})`;ctx.beginPath();ctx.arc(n.dx,n.dy,n.r*pul,0,7);ctx.fill();
+      ctx.font='700 11px "Noto Sans JP",sans-serif';ctx.textAlign='center';ctx.fillStyle=n.over?'#ff8a80':`rgba(${opt.label},.85)`;ctx.fillText(n.n,n.dx,n.dy+n.r+15);
+      if(opt.amounts){ctx.font='700 10px "Inter Tight",sans-serif';ctx.fillStyle=`rgba(${opt.label},.5)`;ctx.fillText('¥'+Math.round(n.v/1000)+'k',n.dx,n.dy+n.r+28)}}
+    if(!reduce)requestAnimationFrame(frame)}
+  size();new ResizeObserver(size).observe(canvas);requestAnimationFrame(frame);
+}
+net(document.getElementById('cA'),{cy:.47,R:.47,squash:.84,k:20,sats:40,link:150,core:46,main:'212,255,58',dim:'200,220,230',label:'244,244,245',amounts:true});
+net(document.getElementById('cB'),{cy:.45,R:.44,squash:1.15,k:12,sats:140,link:190,core:70,main:'126,224,255',dim:'126,200,230',label:'220,240,245',amounts:true});
+
+// A segment
+const AV={d:['¥7,800','今日あと使える','+¥7,648','予算ペースとの差'],w:['¥31,200','今週あと使える','¥18,940','今週使った'],m:['¥97,644','今月あと使える','¥257,201','着地見込み']};
+document.getElementById('aSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));const v=AV[b.dataset.k];['aS1','aS1l','aS2','aS2l'].forEach((id,i)=>document.getElementById(id).textContent=v[i])});
+// C segment
+const CV={d:['今日あと使える','¥7,800','予算ペースより ¥7,648 余裕',67,'使った ¥196,356','予算 ¥294,000'],w:['今週あと使える','¥31,200','今週は ¥18,940 使用',38,'今週 ¥18,940','今週の目安 ¥50,140'],m:['今月 貯金できそう','¥36,000','このままなら着地 ¥257,201',87,'着地 ¥257,201','予算 ¥294,000']};
+function setC(k){const v=CV[k];document.getElementById('cL').textContent=v[0];document.getElementById('cBig').textContent=v[1];document.getElementById('cP').textContent=v[2];document.getElementById('cBar').style.width=v[3]+'%';document.getElementById('cM1').textContent=v[4];document.getElementById('cM2').textContent=v[5]}
+document.getElementById('cSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentNode.children].forEach(x=>x.classList.toggle('on',x===b));setC(b.dataset.k)});
+setTimeout(()=>setC('d'),200);
+
+// B thinking + ekg
+const TH=['今日の支出を解析中… <b>¥7,800</b>までなら予算ペースを保てます。','<b>日用品</b>のシナプスが過熱しています。今月は予算ペースより¥23,289多い。','<b>その他・未分類</b>は¥52,030の余白。今月の貯金はここから生まれています。','週末は平日の<b>1.6倍</b>使う傾向を検知。今週末は¥12,500までを推奨します。','奥さんの支出パターンを学習中… 食費の<b>63%</b>を担当しています。'];
+let ti=0;const box=document.getElementById('think');
+function type(){const s=TH[ti++%TH.length];if(reduce){box.innerHTML=s;return}let i=0;const plain=s;const tick=()=>{i+=2;let out='',cnt=0,inTag=false;for(const ch of plain){if(ch==='<')inTag=true;if(inTag){out+=ch;if(ch==='>')inTag=false;continue}if(cnt>=i)break;out+=ch;cnt++}box.innerHTML=out+'<span class="cur"></span>';if(cnt<plain.replace(/<[^>]+>/g,'').length)setTimeout(tick,40);else setTimeout(type,2600)};tick()}
+type();
+const ekg=document.getElementById('ekg');let ph=0;function beat(){ph=(ph+1.5)%60;let d='M0 9';for(let x=0;x<=60;x+=2){const k=(x+ph)%30;const y=k>12&&k<14?2:k>=14&&k<16?16:k>=16&&k<17?9:9;d+=` L${x} ${y}`}ekg.setAttribute('d',d);if(!reduce)requestAnimationFrame(beat)}beat();
+
+function fit(){}
+}
+</script>
+</body>
+</html>
