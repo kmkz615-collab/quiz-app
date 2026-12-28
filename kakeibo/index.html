@@ -82,6 +82,8 @@ button.fr span::after{content:' ›';color:var(--mute)}
 .xcol.over .xbar i{background:var(--bad)}.xcol.cur .xbar i{opacity:.55}
 .xbar b{position:absolute;left:-4px;right:-4px;height:2.5px;border-radius:2px;background:var(--ink);transform:translateY(50%)}
 .xcol small{font-size:12px;color:var(--mute);font-weight:700;line-height:1.2;text-align:center;min-height:2.4em}.xcol.cur small{color:var(--ink)}
+.xcol.sel{background:var(--card2);border-radius:12px}.xcol.sel small{color:var(--ink)}
+.lkh{font:900 19px var(--jp);margin:26px 2px 0;letter-spacing:-.01em}
 .xnote{margin:10px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}.flh span{font-size:13px;font-weight:800;color:var(--mute)}.flh b{font:800 40px/1.1 var(--num);letter-spacing:-.02em}.flh small{font-size:12px;color:var(--mute)}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .wkr{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card2);font-size:14px}.wkr small{display:block;color:var(--mute);font-size:12px}.wkr b{font:700 15px var(--num)}.wkr .ok{color:var(--good)}.wkr .ov{color:var(--bad)}.wkr .fu{color:var(--mute)}
 .meter{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 12px;position:relative;overflow:hidden}
@@ -744,7 +746,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
   </section>
 
   <section class="view" id="v-wallet">
-    <h2 class="h2">お金の流れ</h2><p class="lead" id="wLead"></p>
+    <h2 class="h2">収支</h2><p class="lead" id="wLead"></p>
     <div class="sec"><h3 class="sh3">今月の収入と支出<small id="flS"></small></h3><div class="card" id="flow"></div></div>
     <div class="sec"><h3 class="sh3">臨時収入<button class="r" id="incAdd">＋ 追加</button></h3><div class="card" id="inc"></div></div>
     <div class="sec"><h3 class="sh3">これからの予定<small>取り分け済み</small></h3><div class="card" id="evs"></div></div>
@@ -754,31 +756,29 @@ td:first-child{font-family:var(--jp);font-weight:700}
 
   <section class="view" id="v-look">
     <h2 class="h2">振り返り</h2>
-    <div class="seg" id="lkT" style="margin-bottom:12px"><button data-lk="sum">月のまとめ</button><button data-lk="an">傾向</button><button data-lk="mt">予算・会議</button></div>
-    <div data-lkp="sum">
-    <div class="sec" style="margin-top:0"><h3 class="sh3">月ごとの収入と支出<small>押すと手取りを直せる</small></h3><div class="card" id="pool"></div></div>
-    <div class="chips" id="lcy"></div>
-    <button class="banner" id="meetB2" hidden style="margin-top:12px"></button>
-    <div class="sec"><div class="kv" id="lsum"></div></div>
+    <button class="banner" id="meetB2" hidden style="margin-bottom:12px"></button>
+    <div class="sec" style="margin-top:0"><h3 class="sh3">月ごとの収入と支出<small>棒を押すとその月を下に表示</small></h3><div class="card" id="pool"></div></div>
+    <div class="chips" id="lcy" hidden></div>
+    <h3 class="lkh" id="lkH"></h3>
+    <div class="sec" style="margin-top:8px"><div class="kv" id="lsum"></div></div>
     <div class="sec"><h3 class="sh3">使いすぎの原因<small>予算との差が大きい順</small></h3><div class="card" id="causes"></div></div>
     <div class="sec"><h3 class="sh3">いつ使ったか<small>押すとその日の明細</small></h3><div class="card"><p class="calk" id="calk"></p><div class="cal" id="cal"></div><div class="leg"><span><i class="lg0"></i>使わなかった日</span><span><i class="lg1"></i>目安以内</span><span><i class="lg2"></i>目安オーバー（濃いほど多い）</span></div></div></div>
     <div class="sec"><h3 class="sh3">先月・平均との比較<small>日常のみ</small></h3><div class="card" id="cmp"></div></div>
-    <div class="sec"><h3 class="sh3">AIのひとこと<button class="r" id="aiGo">解説してもらう</button></h3><div class="card"><div class="aiq" id="aiT"></div></div></div>
-    </div>
-    <div class="sec" id="anBox" data-lkp="an" style="margin-top:0">
-    <div class="anbar"><div class="seg" id="anP"></div><div class="anf"><div class="seg" id="anS"></div><div class="seg" id="anW"></div></div></div>
-    <div class="ansum" id="anSum"></div>
-    <div class="sec"><h3 class="sh3" style="font-size:15px">ちょこちょこ出費探偵<small>直近3か月の小さな出費</small></h3><div class="card" id="anK"></div></div>
-    <div class="sec"><h3 class="sh3" style="font-size:15px">もしもシミュレーター</h3><div class="card" id="anW2"></div></div>
-    <div class="sec"><h3 class="sh3" style="font-size:15px">カテゴリ別の推移</h3><div class="card an" id="anM"></div></div>
-    <div class="sec"><h3 class="sh3" style="font-size:15px">お店ランキング<small>矢印は前の期間からの順位の変化</small></h3><div class="card an" id="anR"></div></div>
-    <div class="sec"><h3 class="sh3" style="font-size:15px">1回あたりの単価<small>直近6か月</small></h3><div class="ugrid" id="anU"></div></div>
+    <div class="sec" id="anBox">
+    <div class="anbar"><div class="seg" id="anP" hidden></div><div class="anf"><div class="seg" id="anS"></div><div class="seg" id="anW"></div></div></div>
+    <div class="ansum" id="anSum" hidden></div>
+    <div class="sec"><h3 class="sh3" style="font-size:15px">お店ランキング<small>矢印は前の月からの順位の変化</small></h3><div class="card an" id="anR"></div></div>
     <div class="sec"><h3 class="sh3" style="font-size:15px">だれが・いつ</h3><div class="card an" id="anX"></div></div>
+    <h3 class="lkh">ここ数か月の傾向</h3>
+    <div class="sec"><h3 class="sh3" style="font-size:15px">カテゴリ別の推移</h3><div class="card an" id="anM"></div></div>
+    <div class="sec"><h3 class="sh3" style="font-size:15px">ちょこちょこ出費探偵<small>直近3か月の小さな出費</small></h3><div class="card" id="anK"></div></div>
+    <div class="sec"><h3 class="sh3" style="font-size:15px">1回あたりの単価<small>直近6か月</small></h3><div class="ugrid" id="anU"></div></div>
+    <div class="sec"><h3 class="sh3" style="font-size:15px">もしもシミュレーター</h3><div class="card" id="anW2"></div></div>
     </div>
-    <div data-lkp="mt">
-    <div class="sec" style="margin-top:0"><button class="askb" id="planB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M7 15l3-4 3 2 5-7"/></svg>予算をAIと決め直す<span>3つのプラン</span></button></div>
+    <div class="sec"><h3 class="sh3">AIのひとこと<button class="r" id="aiGo">解説してもらう</button></h3><div class="card"><div class="aiq" id="aiT"></div></div></div>
+    <h3 class="lkh">予算と会議</h3>
+    <div class="sec" style="margin-top:8px"><button class="askb" id="planB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M7 15l3-4 3 2 5-7"/></svg>予算をAIと決め直す<span>3つのプラン</span></button></div>
     <div class="sec"><h3 class="sh3">これまでの会議</h3><div class="card" id="pastM"></div></div>
-    </div>
   </section>
 
   <section class="view" id="v-ledger">
@@ -791,7 +791,7 @@ td:first-child{font-family:var(--jp);font-weight:700}
 <button class="fab" id="fab" aria-label="手入力で記録" hidden>＋</button>
 <nav class="tabs" aria-label="画面">
   <a href="#home" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>ホーム</a>
-  <a href="#wallet" data-v="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>お金の流れ</a>
+  <a href="#wallet" data-v="wallet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 14.5h2"/></svg>収支</a>
   <a href="#look" data-v="look"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 19V10M11 19V5M17 19v-6M2 19h20"/></svg>振り返り<i class="bd" id="lookBd" hidden></i></a>
   <a href="#ledger" data-v="ledger"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 9h6M9 13h4"/></svg>明細</a>
 </nav>
@@ -1177,11 +1177,11 @@ function renderPool(){const s=state(),ex=taxEx(),cs6=pastFull().slice(-6),P=cs6.
   const M=[...cs6,s.c].map(c=>{const cur=c===s.c,st=cstat(c),inn=payOf(c.start)+incOf(c),v=cur?s.save:st.saved;return{c,cur,inn,out:inn-v,v}});
   const W=Math.max(1,...M.map(m=>Math.max(m.inn,m.out)))*1.08;
   $('#pool').innerHTML=`<div class="xph"><span>締めた${cs6.length}か月の貯金 <b class="n" style="color:${P>=0?'var(--ink)':'var(--bad)'}">${SY(P)}</b></span><span>今月の見込み <b class="n" style="color:${s.save>=0?'var(--ink)':'var(--bad)'}">${SY(s.save)}</b></span></div>
-    <div class="xch">${M.map(m=>{const over=m.out>m.inn;return`<button class="xcol${over?' over':''}${m.cur?' cur':''}" data-pay="${m.c.start}" aria-label="${m.c.m}月期 入った${Y(m.inn)} 出た${Y(m.out)} 残り${SY(m.v)}">
+    <div class="xch">${M.map(m=>{const over=m.out>m.inn;return`<button class="xcol${over?' over':''}${m.cur?' cur':''}${m.c.start===LC?' sel':''}" data-c="${m.c.start}" aria-pressed="${m.c.start===LC}" aria-label="${m.c.m}月期 入った${Y(m.inn)} 出た${Y(m.out)} 残り${SY(m.v)}">
       <em class="n">${SY(m.v).replace('¥','')}</em><span class="xbar"><i style="height:${(Math.max(0,m.out)/W*100).toFixed(1)}%"></i><b style="bottom:${(m.inn/W*100).toFixed(1)}%"></b></span><small>${m.c.m}月${m.cur?'<br>いま':''}</small></button>`}).join('')}</div>
-    <p class="xnote">棒＝出たお金　横線＝入ったお金　<span style="color:var(--bad)">赤</span>＝入ったより多く使った月　上の数字＝残り（押すと手取りを直せる）</p>
+    <p class="xnote">棒＝出たお金　横線＝入ったお金　<span style="color:var(--bad)">赤</span>＝入ったより多く使った月　上の数字＝残り</p>
     ${taxP?`<div class="seg" id="poolx" style="margin-top:10px"><button class="${ex?'':'on'}" data-px="0">税も入れる</button><button class="${ex?'on':''}" data-px="1">税を除く</button></div>`:''}`}
-$('#pool').addEventListener('click',e=>{const x=e.target.closest('[data-px]');if(x){try{localStorage.setItem('fk.poolx',x.dataset.px)}catch(er){}invalidate();render();return}const b=e.target.closest('[data-pay]');if(b)openPay(b.dataset.pay)});
+$('#pool').addEventListener('click',e=>{const x=e.target.closest('[data-px]');if(x){try{localStorage.setItem('fk.poolx',x.dataset.px)}catch(er){}invalidate();render();return}const b=e.target.closest('[data-c]');if(b){LC=b.dataset.c;render();$('#lkH').scrollIntoView({behavior:'smooth',block:'start'})}});
 $('#tk').addEventListener('click',async e=>{const b=e.target.closest('[data-settle]');if(!b)return;const t=TX.get(b.dataset.settle);if(!t)return;await put(t.id,{...t,settled:true,settledAt:TODAY,reviewed:true});refresh();toast(`${t.content} を精算済みにしました`)});
 $('#evs').addEventListener('click',async e=>{const b=e.target.closest('[data-ev]');if(b){e.stopPropagation();for(const t of all().filter(t=>t.ev===b.dataset.ev)){const d={...t};delete d.ev;delete d.id;put(t.id,d)}await delC('events',b.dataset.ev,EVENTS);refresh();return}const o=e.target.closest('[data-evo]');if(o)openEv(o.dataset.evo)});
 function monthsTo(date){if(!date)return 12;const c=cycleOf(TODAY);let n=0,k=c.end;while(k<date&&n<240){n++;k=cycleOf(addD(k,1)).end}return Math.max(1,n)}
@@ -1248,6 +1248,7 @@ function openInc(i){const isNew=!i;i=i||{amount:'',date:TODAY,memo:'',to:'save'}
 /* ================= LOOK BACK ================= */
 let LC=null,AIC={};
 function renderLook(){const cys=cycles().slice(-7);if(!LC||!cys.find(c=>c.start===LC)){const cur=cys[cys.length-1];LC=(dnum(TODAY)-dnum(cur.start)<7&&cys.length>1?cys[cys.length-2]:cur).start}
+  {const c0=cys.find(x=>x.start===LC);$('#lkH').textContent=`${c0.m}月期（${ms(c0.start)}〜${ms(c0.end)}）${c0.end>=TODAY?' ・ いま':''}`}
   $('#lcy').innerHTML=cys.map(c=>`<button class="chip${c.start===LC?' on':''}" data-c="${c.start}">${c.m}月${c.end>=TODAY?' いま':''}</button>`).join('');
   const pm=pendingMeeting();$('#meetB2').hidden=!pm;if(pm)$('#meetB2').innerHTML=`${ms(pm.end)}締めのふたり会議をはじめる<span>→</span>`;
   const c=cys.find(x=>x.start===LC),cs=cstat(c),live=c.end>=TODAY,el=live?dnum(TODAY)-dnum(c.start)+1:c.days,pl=plan(),B=Bc(c),f=el/c.days;
@@ -1440,7 +1441,7 @@ const grpFor=ok=>ok?grp:t=>{const g=grp(t);return g==='外食'||g==='コンビ�
 const FOODL='食費（外食・コンビニ込み）';
 let AN={p:'',scope:'daily',who:'',iso:'',q:'',lim:10,lf:'',lo:'new',wi:0,wn:1};
 const anT=t=>(AN.scope==='all'||kindOf(t)==='日常')&&(!AN.who||whoOf(t)===AN.who);
-function anCys(){const cys=cycles(),n=cys.length;if(!AN.p)AN.p=(dnum(TODAY)-dnum(cys[n-1].start)<7&&n>1)?'prev':'cur';const take={cur:1,prev:1,'3':3,'6':6,'12':12}[AN.p]||1,endI=AN.p==='prev'?Math.max(1,n-1):n;
+function anCys(lc){const cys=cycles(),n=cys.length;if(lc){const i=Math.max(0,cys.findIndex(c=>c.start===lc));return{now:[cys[i]],prev:i>0?[cys[i-1]]:[],cys}}if(!AN.p)AN.p=(dnum(TODAY)-dnum(cys[n-1].start)<7&&n>1)?'prev':'cur';const take={cur:1,prev:1,'3':3,'6':6,'12':12}[AN.p]||1,endI=AN.p==='prev'?Math.max(1,n-1):n;
   return{now:cys.slice(Math.max(0,endI-take),endI),prev:cys.slice(Math.max(0,endI-2*take),Math.max(0,endI-take)),cys}}
 const inCs=(t,l)=>l.length>0&&dOf(t)>=l[0].start&&dOf(t)<=l[l.length-1].end;
 const fracOf=l=>{if(!l.length)return 1;const s=l[0].start,e=l[l.length-1].end,tot=dnum(e)-dnum(s)+1;return Math.min(1,Math.max(.05,(Math.min(dnum(TODAY),dnum(e))-dnum(s)+1)/tot))};
@@ -1454,7 +1455,7 @@ function mini(ch){if(ch.type==='line'){const mx=Math.max(1,...ch.v),mn=Math.min(
   if(ch.type==='pair'){const mx=Math.max(1,...ch.v);return ch.v.map((v,i)=>`<div class="mpair"><span>${esc(ch.lab[i])}</span><div><i style="background:${i===ch.v.length-1||ch.hi===i?ch.col:'rgba(127,127,127,.35)'};width:0" data-w="${(v/mx*100).toFixed(1)}"></i></div><b class="n">${Y(v)}</b></div>`).join('')}
   const mx=Math.max(1,...ch.v),hi=ch.hi!=null?ch.hi:ch.v.length-1;
   return`<div class="mbars">${ch.v.map((v,i)=>`<div><em class="n">${i===hi?(ch.unit?v+ch.unit:kY(v)):''}</em><i style="height:0;background:${i===hi?ch.col:'rgba(127,127,127,.3)'}" data-h="${(Math.max(0,v)/mx*100).toFixed(1)}"></i><small>${esc(ch.lab[i])}</small></div>`).join('')}</div>`}
-function renderLedger(){const{now,prev,cys}=anCys(),X=all().filter(anT),N=X.filter(t=>inCs(t,now)),f=fracOf(now);
+function renderLedger(){const{now,prev,cys}=anCys(LC),X=all().filter(anT),N=X.filter(t=>inCs(t,now)),f=fracOf(now);
   $('#anP').innerHTML=[['cur','今月'],['prev','先月'],['3','3か月'],['6','半年'],['12','1年']].map(([k,v])=>`<button class="${AN.p===k?'on':''}" data-p="${k}">${v}</button>`).join('');
   $('#anS').innerHTML=[['daily','日常だけ'],['all','すべて']].map(([k,v])=>`<button class="${AN.scope===k?'on':''}" data-s="${k}">${v}</button>`).join('');
   $('#anW').innerHTML=[['','ふたり'],['a',nm('a')],['b',nm('b')]].map(([k,v])=>`<button class="${AN.who===k?'on':''}" data-w="${k}">${esc(v)}</button>`).join('');
@@ -1626,7 +1627,7 @@ async function saveSet(){invalidate();if(DB){try{await DB.collection('meta').doc
 function saveLocal(){try{localStorage.setItem('fk.local',JSON.stringify({tx:[...TX.values()],goals:[...GOALS.values()],events:[...EVENTS.values()],income:[...INCOME.values()],meets:[...MEETS.entries()],set:SET}))}catch(e){}}
 $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2>設定</h2>${X}</div>
   <div class="two"><div class="fld"><label for="n1">呼び名（本人カード）</label><input id="n1" maxlength="6" value="${esc(n.a)}"></div><div class="fld"><label for="n2">呼び名（家族カード）</label><input id="n2" maxlength="6" value="${esc(n.b)}"></div></div>
-  <div class="two"><div class="fld"><label for="f1">手取り（ふだんの月）</label><input id="f1" type="number" inputmode="numeric" value="${esc(SET.income)}"></div><div class="fld"><label for="f2">固定費（月）${(SET.fixItems||[]).length?'・内訳の合計':''}</label><input id="f2" type="number" inputmode="numeric" value="${esc(SET.fixed)}" ${(SET.fixItems||[]).length?'readonly title="お金の流れの「固定費」を押すと変えられます"':''}></div></div>
+  <div class="two"><div class="fld"><label for="f1">手取り（ふだんの月）</label><input id="f1" type="number" inputmode="numeric" value="${esc(SET.income)}"></div><div class="fld"><label for="f2">固定費（月）${(SET.fixItems||[]).length?'・内訳の合計':''}</label><input id="f2" type="number" inputmode="numeric" value="${esc(SET.fixed)}" ${(SET.fixItems||[]).length?'readonly title="収支の「固定費」を押すと変えられます"':''}></div></div>
   <div class="two"><div class="fld"><label for="f3">NISA・iDeCo（月の合計）</label><input id="f3" type="number" inputmode="numeric" value="${esc(SET.nisa)}"></div><div class="fld"><label for="f4">お小遣い（月）</label><input id="f4" type="number" inputmode="numeric" value="${esc(SET.pocket)}"></div></div>
   <div class="fld"><label for="f7">通勤手当（定期代・月）</label><input id="f7" type="number" inputmode="numeric" value="${esc(SET.commute||'')}" placeholder="渋谷〜二子新地の1か月定期代"></div>
   <div class="two"><div class="fld"><label for="f5">住民税の給与天引き（月）</label><input id="f5" type="number" inputmode="numeric" value="${esc(SET.rtax||0)}"></div><div class="fld"><label for="f6">天引きが始まる日</label><input id="f6" type="date" value="${esc(SET.rtaxFrom||'')}"></div></div>
@@ -1637,10 +1638,7 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
 function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='home';render();if(ch)scrollTo({top:0})}
-let LK=(()=>{try{return localStorage.getItem('fk.lk')||'sum'}catch(e){return'sum'}})();
-function applyLK(){document.querySelectorAll('#lkT [data-lk]').forEach(b=>{b.classList.toggle('on',b.dataset.lk===LK);b.setAttribute('aria-pressed',b.dataset.lk===LK)});document.querySelectorAll('[data-lkp]').forEach(x=>x.hidden=x.dataset.lkp!==LK)}
-$('#lkT').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;LK=b.dataset.lk;try{localStorage.setItem('fk.lk',LK)}catch(er){}applyLK();if(LK==='an')renderLedger();scrollTo({top:0})});
-function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look'){applyLK();renderLook();renderPool();if(LK==='an')renderLedger()}if(cv==='ledger')renderList();$('#lookBd').hidden=!pendingMeeting()}
+function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look'){renderLook();renderPool();renderLedger()}if(cv==='ledger')renderList();$('#lookBd').hidden=!pendingMeeting()}
 let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render();autoSort()},40)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
