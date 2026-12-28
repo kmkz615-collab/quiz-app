@@ -729,6 +729,8 @@ td:first-child{font-family:var(--jp);font-weight:700}
 
   <section class="view" id="v-look">
     <h2 class="h2">振り返り</h2>
+    <div class="seg" id="lkT" style="margin-bottom:12px"><button data-lk="sum">月のまとめ</button><button data-lk="an">傾向</button><button data-lk="mt">予算・会議</button></div>
+    <div data-lkp="sum">
     <div class="chips" id="lcy"></div>
     <button class="banner" id="meetB2" hidden style="margin-top:12px"></button>
     <div class="sec"><div class="kv" id="lsum"></div></div>
@@ -736,7 +738,8 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <div class="sec"><h3 class="sh3">いつ使ったか<small>押すとその日の明細</small></h3><div class="card"><p class="calk" id="calk"></p><div class="cal" id="cal"></div><div class="leg"><span><i class="lg0"></i>使わなかった日</span><span><i class="lg1"></i>目安以内</span><span><i class="lg2"></i>目安オーバー（濃いほど多い）</span></div></div></div>
     <div class="sec"><h3 class="sh3">先月・平均との比較<small>日常のみ</small></h3><div class="card" id="cmp"></div></div>
     <div class="sec"><h3 class="sh3">AIのひとこと<button class="r" id="aiGo">解説してもらう</button></h3><div class="card"><div class="aiq" id="aiT"></div></div></div>
-    <div class="sec" id="anBox"><h3 class="sh3">傾向をくわしく<small>押すとその明細</small></h3>
+    </div>
+    <div class="sec" id="anBox" data-lkp="an" style="margin-top:0">
     <div class="anbar"><div class="seg" id="anP"></div><div class="anf"><div class="seg" id="anS"></div><div class="seg" id="anW"></div></div></div>
     <div class="ansum" id="anSum"></div>
     <div class="sec"><h3 class="sh3" style="font-size:15px">ちょこちょこ出費探偵<small>直近3か月の小さな出費</small></h3><div class="card" id="anK"></div></div>
@@ -746,8 +749,10 @@ td:first-child{font-family:var(--jp);font-weight:700}
     <div class="sec"><h3 class="sh3" style="font-size:15px">1回あたりの単価<small>直近6か月</small></h3><div class="ugrid" id="anU"></div></div>
     <div class="sec"><h3 class="sh3" style="font-size:15px">だれが・いつ</h3><div class="card an" id="anX"></div></div>
     </div>
-    <div class="sec"><button class="askb" id="planB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M7 15l3-4 3 2 5-7"/></svg>予算をAIと決め直す<span>3つのプラン</span></button></div>
+    <div data-lkp="mt">
+    <div class="sec" style="margin-top:0"><button class="askb" id="planB"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19h16M7 15l3-4 3 2 5-7"/></svg>予算をAIと決め直す<span>3つのプラン</span></button></div>
     <div class="sec"><h3 class="sh3">これまでの会議</h3><div class="card" id="pastM"></div></div>
+    </div>
   </section>
 
   <section class="view" id="v-ledger">
@@ -908,7 +913,7 @@ function openWeek(){const s=state(),w=weekDays().filter(d=>d.inCy),past=w.filter
   ${w.map(d=>`<${d.fut?'div':'button'} class="wkr" ${d.fut?'':`data-day="${d.k}"`} style="width:100%;border-left:0;border-right:0;border-top:0;background:none;text-align:left;color:inherit"><span style="white-space:nowrap">${sd(d.k)}${d.k===TODAY?'<small>今日</small>':''}</span><span>${d.fut?`<small>${evDay(d.k)?`予定「${[...EVENTS.values()].filter(e=>e.date===d.k&&e.kind!=='特別'&&evLeft(e)>0).map(e=>esc(e.title)).join('・')}」${Y(evDay(d.k))} 込み<br>`:''}${Math.abs(d.lim-d.fix)>50?`最初は ${Y(d.fix)}`:'目安'}</small>`:`<b>${Y(d.v)}</b><small>目安 ${Y(d.lim)}</small>`}</span>${d.fut?`<b class="fu">${Y(d.lim+evDay(d.k))}</b>`:d.k===TODAY&&!d.ov?`<b class="ok"><small>あと</small>${Y(d.lim-d.v)}</b>`:`<b class="${d.ov?'ov':'ok'}">${d.ov?'+'+Y(d.v-d.lim):'−'+Y(d.lim-d.v)}</b>`}</${d.fut?'div':'button'}>`).join('')}
   <div class="card" style="margin-top:14px"><div class="li" style="border:0"><span>今週 あと使える<small>目安 ${Y(s.weekB)} ・ 使った ${Y(s.weekSpent)}${s.evW?`<br>予定 ${Y(s.evW)}`:''}</small></span><b class="n" style="font:700 24px var(--num);color:${s.weekLeft>=0?'var(--ink)':'var(--bad)'}">${Y(s.weekLeft)}</b></div>
   <p class="lead" style="margin:6px 0 0">${(()=>{const u=Math.max(0,s.recU||0);return fut.length?(s.weekLeft>0?`今週の目安 ${Y(s.weekB)} − 使った ${Y(s.weekSpent)}${s.evW?` − 予定 ${Y(s.evW)}`:''} ＝ あと <b>${Y(s.weekLeft)}</b>。${s.todayLeft>=0?`今日はあと <b>${Y(s.todayLeft)}</b>、`:`今日の超え分を取り戻すと、`}残りの日は平日1日 <b>${Y(u)}</b>・土日1日 <b>${Y(u*1.6)}</b> まで使えます${s.evW?'（予定の日はその分を上乗せ）':''}。`:`今週はもう目安を ${Y(-s.weekLeft)} 超えています。残り${fut.length}日をおさえるほど、今月の残りが楽になります。`):(s.weekLeft>=0?`今週は目安より ${Y(s.weekLeft)} 少なく終われそうです。`:`今週は目安を ${Y(-s.weekLeft)} 超えました。`)})()}</p></div>`);
-  $('#sb').insertAdjacentHTML('beforeend','<button class="btn" id="toWS" style="margin-top:12px">'+(fromKey(TODAY).getDay()===0?'今週':'先週')+'の週次決算を見る →</button><button class="btn g" id="toPM" style="margin-top:12px">来週以降の目安を見る →</button>');$('#toPM').onclick=openPlanM;$('#toWS').onclick=()=>{close();openWeekly()};
+  $('#sb').insertAdjacentHTML('beforeend','<button class="btn" id="toWS" style="margin-top:12px">'+(fromKey(TODAY).getDay()===0?'今週':'先週')+'の週次決算を見る →</button><button class="btn g" id="toPM" style="margin-top:12px">来週以降の目安を見る →</button><button class="btn g" id="toPL2" style="margin-top:12px">予算を見直す（AIの3つのプラン）→</button>');$('#toPM').onclick=openPlanM;$('#toPL2').onclick=()=>{close();openPlan(1)};$('#toWS').onclick=()=>{close();openWeekly()};
   $('#sb').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>openDay(b.dataset.day))}
 $('#deck').addEventListener('click',e=>{if(e.target.closest('[data-wk]'))openWeek();if(e.target.closest('[data-mp]'))openPlanM()});
 /* month plan re-spread from today's results: past days = actual, today..end = remaining budget by weight */
@@ -1306,7 +1311,7 @@ function openWeekly(mon){mon=mon||wkTarget();const w=wkStat(mon),pv=wkStat(addD(
   S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>日ごとの結果</p><h2 class="sh2" ${d(.1)}>点線が1日の目安</h2><div class="wkc" ${d(.3)}>${w.days.map((x,j)=>{const fut=x.k>TODAY;return`<div><u style="bottom:${(x.L/mx*100).toFixed(1)}%"></u><i style="background:${fut?'transparent':x.v>x.L?'#ff5a36':'#2ee6a6'};transition-delay:${.5+j*.08}s;${fut?'border-style:dashed':''}" data-h="${(x.v/mx*100).toFixed(1)}"></i><em style="bottom:calc(${(Math.max(x.v,x.L)/mx*100).toFixed(1)}% + 6px)">${fut?'':kY(x.v)}</em><small>${WD[fromKey(x.k).getDay()]}</small></div>`}).join('')}</div><p class="sub" ${d(1.2)}>緑が目安内、赤がオーバー${w.days.some(x=>x.k>TODAY)?'。この先の日は空欄です':''}</p></div>`);
   S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>今週のハイライト</p>${over.slice(0,2).map((x,j)=>`<div class="cz" ${d(.2+j*.2)}><span class="no">${j+1}</span><div><b>${esc(x.k)}</b><small>1週間の目安 ${Y(x.b)}</small></div><b class="n">+${Y(x.d)}</b></div>`).join('')||`<h2 class="sh2" ${d(.2)}>目安を大きく超えた項目はなし</h2>`}${good[0]?`<div class="cz" style="--d:.8s"><span class="no g">★</span><div><b>${esc(good[0].k)}</b><small>目安より ${Y(-good[0].d)} 少なく済みました</small></div></div>`:''}${w.big?`<div class="cz" style="--d:1s"><span class="no">¥</span><div><b>${esc(w.big.content||w.big.category)}</b><small>いちばん大きな支出 ・ ${esc(md(dOf(w.big)))}</small></div><b class="n">${Y(w.big.amount)}</b></div>`:''}</div>`);
   const nm0=live?addD(TODAY,1):TODAY,ne=addD(nm0,6),evs=[...EVENTS.values()].filter(e=>e.date>=nm0&&e.date<=ne&&e.kind!=='特別'&&evLeft(e)>0);
-  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>NEXT WEEK</p><h2 class="sh1" ${d(.1)}>${live?'来週':'今週'}の作戦</h2><div class="cz" ${d(.3)}><span class="no">平</span><div><b>平日 1日</b><small>今日までを反映した目安</small></div><b class="n">${Y(s.unit)}</b></div><div class="cz" ${d(.45)}><span class="no">土</span><div><b>土日 1日</b><small>平日の1.6倍</small></div><b class="n">${Y(s.unit*1.6)}</b></div>${evs.map((e,j)=>`<div class="cz" style="--d:${.6+j*.15}s"><span class="no g">予</span><div><b>${esc(e.title)}</b><small>${esc(md(e.date))} ・ 取り分け済み</small></div><b class="n">${Y(evLeft(e))}</b></div>`).join('')}${over[0]?`<p class="sub" ${d(.9)}>${esc(over[0].k)}を少し控えめにすると、目安に戻しやすくなります。</p>`:''}<button class="go" id="toPM2" ${d(1.1)}>月の計画を見る →</button></div>`);
+  S.push(()=>`<div class="stg"><p class="eyebrow" ${d(0)}>NEXT WEEK</p><h2 class="sh1" ${d(.1)}>${live?'来週':'今週'}の作戦</h2><div class="cz" ${d(.3)}><span class="no">平</span><div><b>平日 1日</b><small>今日までを反映した目安</small></div><b class="n">${Y(s.unit)}</b></div><div class="cz" ${d(.45)}><span class="no">土</span><div><b>土日 1日</b><small>平日の1.6倍</small></div><b class="n">${Y(s.unit*1.6)}</b></div>${evs.map((e,j)=>`<div class="cz" style="--d:${.6+j*.15}s"><span class="no g">予</span><div><b>${esc(e.title)}</b><small>${esc(md(e.date))} ・ 取り分け済み</small></div><b class="n">${Y(evLeft(e))}</b></div>`).join('')}${over[0]?`<p class="sub" ${d(.9)}>${esc(over[0].k)}を少し控えめにすると、目安に戻しやすくなります。</p>`:''}<button class="go" id="toPM2" ${d(1.1)}>月の計画を見る →</button><button class="go" id="toPL" ${d(1.2)} style="display:block;margin-top:10px">予算を見直す →</button></div>`);
   showOpen();drawSlide()}
 $('#wkB').onclick=()=>openWeekly();
 const THEMES=[['mini','ミニマル'],['pop','ポップ'],['cine','シネマ']];let NOISE='';
@@ -1322,7 +1327,7 @@ function drawSlide(dl){const s=SHOW,sv=s.sv;SH.dataset.tone=(s.tones||['ai',sv>=
   if(!reduce)st.classList.add('in');
   if(s.th==='pop'&&dl&&!reduce){const wp=document.createElement('i');wp.className='wipe';wp.style.setProperty('--x',dl>0?'92%':'8%');$('#deco').appendChild(wp);setTimeout(()=>wp.remove(),800)}
   st.id='stage';w.appendChild(st);
-  $('#shX').onclick=closeShow;const tp=$('#toPlan');if(tp)tp.onclick=()=>openPlan();const tm=$('#toPM2');if(tm)tm.onclick=()=>{closeShow();openPlanM()};runAnim(st);if(s.i===(s.aiAt??6))typeAI();if(s.i===s.slides.length-1&&!reduce)setTimeout(()=>{if(SHOW===s&&s.i===s.slides.length-1)boom(.5,.2,90)},700)}
+  $('#shX').onclick=closeShow;const tp=$('#toPlan');if(tp)tp.onclick=()=>openPlan();const tm=$('#toPM2');if(tm)tm.onclick=()=>{closeShow();openPlanM()};const tpl=$('#toPL');if(tpl)tpl.onclick=()=>{closeShow();openPlan(1)};runAnim(st);if(s.i===(s.aiAt??6))typeAI();if(s.i===s.slides.length-1&&!reduce)setTimeout(()=>{if(SHOW===s&&s.i===s.slides.length-1)boom(.5,.2,90)},700)}
 function boom(x,y,n){if(reduce||!SHOW)return;const cv=document.createElement('canvas');cv.className='fx';SH.appendChild(cv);const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,c=cv.getContext('2d'),k=devicePixelRatio,col=SHOW.th==='wpop'?['#ff5a36','#ffd23f','#2ee6a6','#3ec5ff','#ff7ab8','#111111']:SHOW.th==='cine'?['#e50914','#ff4d55','#ffd36e','#ffffff']:SHOW.th==='mini'?['#ffffff','#30d158','#64d2ff','#a1a1a6']:['#c4f135','#7b2ff7','#ff4fa1','#2b59ff','#ffb800','#111111'];
   const ps=Array.from({length:n},()=>{const a=Math.random()*Math.PI*2,v=(4+Math.random()*9)*k;return{z:0,vz:(Math.random()-.5)*14,x:x*W,y:y*H,vx:Math.cos(a)*v,vy:Math.sin(a)*v-6*k,r:Math.random()*6,vr:(Math.random()-.5)*.4,w:(5+Math.random()*6)*k,h:(3+Math.random()*4)*k,c:col[Math.random()*col.length|0],s:Math.random()<.3}});
   const fl=document.createElement('div');fl.className='flash';SH.appendChild(fl);setTimeout(()=>fl.remove(),900);
@@ -1341,7 +1346,7 @@ function runAnim(root){root.querySelectorAll('[data-reel]').forEach(e=>{const to
 function typeAI(){const el=$('#aiS');if(!el||!SHOW)return;const txt=SHOW.ai||(SAMPLE?null:SHOW.local);if(txt==null){el.textContent='AIが総評を書いています…';return}clearInterval(SHOW.tm);if(reduce){el.textContent=txt;return}let k=0;el.classList.add('typing');SHOW.tm=setInterval(()=>{k+=2;el.textContent=txt.slice(0,k);if(k>=txt.length){clearInterval(SHOW.tm);setTimeout(()=>el.classList.remove('typing'),1500)}},35)}
 
 /* ---------- 来期の計画（AIの3プラン＋減らせる所） ---------- */
-function openPlan(){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SHOW={c,cs:cstat(c),pending:false};showOpen()}clearInterval(SHOW.tm);SHOW.mode='plan';
+function openPlan(mid){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SHOW={c,cs:cstat(c),pending:false};showOpen()}clearInterval(SHOW.tm);SHOW.mode='plan';if(mid)SHOW.mid=1;
   const c=SHOW.c,cs=SHOW.cs,pending=SHOW.pending,cur=plan(),PL={};for(const k in PLANCUT)PL[k]=propose(PLANCUT[k],k==='ふつう'?'':k);
   const ideas=cutIdeas().slice(0,6),subs=detectSubs(),goal=[...GOALS.values()].filter(g=>!g.done).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1)[0];
   const over=ITEMS.map(it=>({k:it.k,d:(cs.cat[it.k]||0)-cur[it.k]})).filter(x=>x.d>1000).sort((a,b)=>b.d-a.d);
@@ -1354,7 +1359,7 @@ function openPlan(){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SH
   const aiHTML=()=>{const a=me.planAI;if(a===undefined&&SAMPLE)return'<span style="opacity:.7">AIが進め方を考えています…</span>';const o=a||{pick:localPick,why:cs.saved>=0?'前期は黒字。ムリのない範囲で貯金を増やせます。':'前期は赤字なので、まずは赤字を止めるところから。',actions:ideas.slice(0,3).map(x=>x.t)};
     return`<b>AIのおすすめ：${esc(o.pick)}</b><div>${esc(o.why)}</div>${o.actions&&o.actions.length?`<ol>${o.actions.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`:''}`};
   const draw=()=>{const o=final(),sc=SH.querySelector('.pscroll'),y=sc?sc.scrollTop:0,pick=(me.planAI&&me.planAI.pick)||(!SAMPLE||me.planAI===null?localPick:'');
-    SH.innerHTML=`<div class="shd2"><span>来期の計画</span><button class="sx" id="shX" aria-label="閉じる">×</button></div><div class="pscroll"><div class="pin">
+    SH.innerHTML=`<div class="shd2"><span>${SHOW.mid?'予算の見直し':'来期の計画'}</span><button class="sx" id="shX" aria-label="閉じる">×</button></div><div class="pscroll"><div class="pin">
       <h2 class="sh2" style="margin-top:6px">どのプランでいく？</h2>
       <p class="sub">${c.m}月期の日常 ${Y(cs.by.日常)}（予算 ${Y(budget())}）。${over.length?`使いすぎ：${over.slice(0,3).map(x=>`${esc(x.k)} +${Y(x.d)}`).join('、')}`:'すべて予算内でした。'}</p>
       <div class="aibox">${aiHTML()}</div>
@@ -1373,7 +1378,7 @@ function openPlan(){if(!SHOW){const c=pastFull().slice(-1)[0]||cycleOf(TODAY);SH
     $('#plOK').onclick=async e=>{e.target.disabled=true;const f=final();SET.plan=f;await saveSet();let moved=0;
       if(pending){const gs=[...GOALS.values()].filter(g=>!g.done);if(cs.saved>0&&gs.length){const need=gs.map(g=>Math.max(1,(g.target-(g.saved||0))/monthsTo(g.date))),T=need.reduce((a,b)=>a+b,0);for(let j=0;j<gs.length;j++){const add=Math.round(cs.saved*need[j]/T),saved=(+gs[j].saved||0)+add;moved+=add;await putC('goals',gs[j].id,{...gs[j],saved,done:saved>=gs[j].target},GOALS)}}
         await putC('meetings',c.end,{saved:Math.round(cs.saved),plan:f,pick:st.sel,at:new Date().toISOString(),toGoals:moved,summary:me.ai||me.local||''},MEETS)}
-      closeShow();refresh();toast(moved?`計画を確定。${Y(moved)}を目標へ`:`来月の予算を${Y(tot(f))}に決めました`)}};
+      closeShow();refresh();toast(moved?`計画を確定。${Y(moved)}を目標へ`:`${SHOW&&SHOW.mid?'今月から':'来月'}の予算を${Y(tot(f))}に決めました`)}};
   draw();
   if(SAMPLE&&me.planAI===undefined){SAMPLE(`夫婦の家計で来月の予算プランを選ぶ手助け。JSONだけを1行で返す: {"pick":"ゆるめ|ふつう|がんばる","why":"60字以内","actions":["具体的な進め方を3つ、各35字以内"]}。数字は与えたものだけ使う。
 前期(${c.start}〜${c.end}): 日常${cs.by.日常}円(予算${budget()}円) 貯金${Math.round(cs.saved)}円 これまでの貯金のプラス${Math.round(pool())}円
@@ -1635,7 +1640,10 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
 function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='home';render();if(ch)scrollTo({top:0})}
-function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look'){renderLook();renderLedger()}if(cv==='ledger')renderList();$('#lookBd').hidden=!pendingMeeting()}
+let LK=(()=>{try{return localStorage.getItem('fk.lk')||'sum'}catch(e){return'sum'}})();
+function applyLK(){document.querySelectorAll('#lkT [data-lk]').forEach(b=>{b.classList.toggle('on',b.dataset.lk===LK);b.setAttribute('aria-pressed',b.dataset.lk===LK)});document.querySelectorAll('[data-lkp]').forEach(x=>x.hidden=x.dataset.lkp!==LK)}
+$('#lkT').addEventListener('click',e=>{const b=e.target.closest('[data-lk]');if(!b)return;LK=b.dataset.lk;try{localStorage.setItem('fk.lk',LK)}catch(er){}applyLK();if(LK==='an')renderLedger();scrollTo({top:0})});
+function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look'){applyLK();renderLook();if(LK==='an')renderLedger()}if(cv==='ledger')renderList();$('#lookBd').hidden=!pendingMeeting()}
 let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render();autoSort()},40)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
