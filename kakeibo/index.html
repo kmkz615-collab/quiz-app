@@ -883,7 +883,7 @@ const evUsed=e=>sum(all().filter(t=>t.ev===e.id)),evLeft=e=>Math.max(0,(+e.amoun
 function pool(){return memo('pool',()=>pastFull().slice(-12).reduce((s,c)=>s+cstat(c).saved,0))}
 function state(){return memo('state',()=>{const c=cycleOf(TODAY),cs=cstat(c),B=Bc(c),el=dnum(TODAY)-dnum(c.start)+1;
   const spent=cs.by.日常,spentT=sum(cs.daily.filter(t=>dOf(t)===TODAY));
-  const evs=[...EVENTS.values()].filter(e=>e.date>=TODAY&&e.date<=c.end),evD=evs.filter(e=>e.kind!=='特別').reduce((s,e)=>s+evLeft(e),0),evS=evs.filter(e=>e.kind==='特別').reduce((s,e)=>s+evLeft(e),0);
+  const evs=[...EVENTS.values()].filter(e=>!e.done&&e.date<=c.end&&(e.date>=TODAY||e.date>=c.start)),evD=evs.filter(e=>e.kind!=='特別').reduce((s,e)=>s+evLeft(e),0),evS=evs.filter(e=>e.kind==='特別').reduce((s,e)=>s+evLeft(e),0);
   let ws=0,ww=0;const dow=fromKey(TODAY).getDay(),toSun=dow===0?0:7-dow;for(let k=TODAY;k<=c.end;k=addD(k,1)){ws+=dayW(k);if(dnum(k)-dnum(TODAY)<=toSun)ww+=dayW(k)}
   let wk=addD(TODAY,-(dow===0?6:dow-1));if(wk<c.start)wk=c.start;const weekSpent=sum(cs.daily.filter(t=>inR(t,wk,TODAY)));
   /* 今週の目安：先週までの使いすぎ・節約を反映した月の残りを、週の頭から配り直した今週分（＋今週の日常の予定） */
@@ -920,6 +920,8 @@ function renderHome(){const s=state();
   const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];const NT=[];if(ov)NT.push({id:'cat-'+ov.k,go:'look',lv:'bad',t:`${esc(ov.k)}が多め`,m:`予算のペースより ${Y(ov.av-ov.pv)} 多い`,a:'原因を見る'});{const lim=+SET.commute||0,pz=pasmoOf(s.c),on=lim>0&&pz.v+3000>lim;if(on)NT.push(pz.v>lim?{id:'pas-over',go:'wallet',lv:'bad',t:`PASMOが定期代を ${Y(pz.v-lim)} 超えました`,m:`今期 ${Y(pz.v)} ／ 定期代 ${Y(lim)}`,a:'くわしく'}:{id:'pas-near',go:'wallet',lv:'warn',t:'PASMOがもうすぐ定期代を超えます',m:`定期代まであと ${Y(lim-pz.v)}。次の3,000円チャージで超えます`,a:'くわしく'})}
   for(const x of SET.fixItems||[]){if(!x.due)continue;const n=dnum(x.due)-dnum(TODAY);if(n>14)continue;const md=x.due.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
     NT.push({id:'due-'+x.id,go:'wallet',lv:n<=3?'bad':'warn',t:n<0?`${esc(x.name)}：期限を${-n}日過ぎています`:n===0?`${esc(x.name)}：今日が期限です`:`${esc(x.name)}：期限まであと${n}日`,m:`${x.todo?esc(x.todo)+' ・ ':''}${md}まで`,a:'終わったら固定費で期限を消す'})}
+  for(const e of EVENTS.values()){if(e.done||e.date>=TODAY||e.date<addD(TODAY,-45))continue;const l=evLeft(e);if(l<=0)continue;
+    NT.push({id:'ev-'+e.id,go:'ev:'+e.id,lv:'warn',t:`${esc(e.title)}：予定の日を過ぎました`,m:`${e.date.slice(5).replace('-','/')}の予定 ・ まだ ${Y(l)} 取り分けたまま`,a:'使った明細をひも付ける・直す・終わりにする'})}
   drawNtf(NT);
   drawInbox()}
 function weekDays(){const s=state(),c=s.c,dow=fromKey(TODAY).getDay(),mon=addD(TODAY,-(dow===0?6:dow-1)),out=[];
@@ -958,7 +960,7 @@ deck.addEventListener('scroll',onDeck,{passive:true});
 dotB.forEach((d,i)=>d.onclick=()=>deck.children[i]&&deck.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'}));
 const ntSeen=()=>{try{return JSON.parse(localStorage.getItem('fk.ntx')||'{}')}catch(e){return{}}};
 function drawNtf(L){const x=ntSeen(),l=L.filter(n=>x[n.id]!==TODAY+'|'+n.t);$('#ntf').innerHTML=l.map(n=>`<div class="nt ${n.lv}" role="alert"><button class="ntb" data-go="${n.go}"><i class="nti" aria-hidden="true">!</i><span><b>${n.t}</b><small>${n.m}</small><em>${n.a} ›</em></span></button><button class="ntx" data-nx="${esc(n.id)}" data-nt="${esc(TODAY+'|'+n.t)}" aria-label="今日は閉じる">×</button></div>`).join('')}
-$('#ntf').addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){const m=ntSeen();m[x.dataset.nx]=x.dataset.nt;try{localStorage.setItem('fk.ntx',JSON.stringify(m))}catch(er){}const c=x.closest('.nt');c.classList.add('out');setTimeout(()=>c.remove(),220);return}const b=e.target.closest('[data-go]');if(b)location.hash=b.dataset.go});
+$('#ntf').addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){const m=ntSeen();m[x.dataset.nx]=x.dataset.nt;try{localStorage.setItem('fk.ntx',JSON.stringify(m))}catch(er){}const c=x.closest('.nt');c.classList.add('out');setTimeout(()=>c.remove(),220);return}const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;if(g.startsWith('ev:'))openEv(g.slice(3));else location.hash=g}});
 $('#meetB').onclick=$('#meetB2').onclick=()=>openMeeting();
 const recoup=x=>Math.max(1,Math.ceil(x/Math.max(10000,AVAIL()-budget())));
 
@@ -987,8 +989,17 @@ function drawEvLink(){const L=evCands(),box=$('#evLink');box.hidden=!L.length;if
 $('#evLink').addEventListener('click',e=>{const y=e.target.closest('[data-evy]'),n=e.target.closest('[data-evn]');const v=(y||n);if(!v)return;const [eid,tid]=(y?y.dataset.evy:n.dataset.evn).split('|');const t=TX.get(tid),ev=EVENTS.get(eid);if(!t||!ev)return;const prev={...t};
   if(y){const nt={...t,ev:eid,reviewed:true,kind:ev.kind==='日常'?kindOf(t):'特別'};delete nt.auto;put(tid,nt);toast(`「${ev.title}」に入れました`,{label:'取り消す',fn:()=>{const d={...prev};delete d.id;put(tid,d);refresh()}})}
   else{put(tid,{...t,evNo:[...(t.evNo||[]),eid]})}refresh()});
-function openEv(id){const e=EVENTS.get(id);if(!e)return;const L=all().filter(t=>t.ev===id).sort((a,b)=>a.date<b.date?-1:1),u=sum(L),A=+e.amount||0;
-  sheet(`<div class="shd"><h2>${esc(e.title)}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${esc(md(e.date))} ・ 取り分け ${Y(A)} ・ 使った ${Y(u)} ・ ${u>A?`${Y(u-A)} オーバー`:`残り ${Y(A-u)}`}</p>${L.length?`<div class="rows">${L.map(rowHTML).join('')}</div><p class="lead" style="margin:10px 2px 0">明細をタップして「この予定から外す」こともできます。</p>`:'<p class="empty">まだ明細が入っていません。カードの明細が届くと、ホームで「この予定の分？」と聞きます。</p>'}`)}
+function openEv(id){const e=EVENTS.get(id);if(!e)return;const L=all().filter(t=>t.ev===id).sort((a,b)=>a.date<b.date?-1:1),u=sum(L),A=+e.amount||0,
+    C=all().filter(t=>!t.ev&&+t.amount>0&&inR(t,addD(e.date,-30),addD(e.date,14))).sort((a,b)=>Math.abs(dnum(dOf(a))-dnum(e.date))-Math.abs(dnum(dOf(b))-dnum(e.date))).slice(0,20);
+  sheet(`<div class="shd"><h2>${esc(e.title)}</h2>${X}</div><p class="lead" style="margin:0 0 10px">${esc(md(e.date))} ・ 取り分け ${Y(A)} ・ 使った ${Y(u)} ・ ${u>A?`${Y(u-A)} オーバー`:`残り ${Y(A-u)}`}</p>${L.length?`<div class="rows">${L.map(rowHTML).join('')}</div><p class="lead" style="margin:10px 2px 0">明細をタップして「この予定から外す」こともできます。</p>`:'<p class="empty">まだ明細が入っていません。カードの明細が届くと、ホームで「この予定の分？」と聞きます。</p>'}
+  ${e.done?'<p class="lead" style="margin:12px 2px 0">この予定は終わりにしています（残りの取り分けは解除済み）。</p>':''}
+  <div class="two" style="margin-top:14px"><div class="fld"><label for="eA">取り分ける額</label><input id="eA" type="number" inputmode="numeric" value="${esc(A)}"></div><div class="fld"><label for="eD">日付（この日まで取り分け）</label><input id="eD" type="date" value="${esc(e.date)}"></div></div>
+  <div class="two"><button class="btn" id="eS">直して保存</button><button class="btn g" id="eX">${e.done?'もう一度取り分ける':'終わりにする'}</button></div>
+  ${C.length?`<h3 style="margin:18px 2px 8px;font-size:15px">明細を選んでひも付ける</h3><div class="rows">${C.map(t=>`<button class="li" data-evl="${esc(t.id)}"><span>${esc(t.content||'')}<small style="display:block;color:var(--mute)">${esc(dOf(t).slice(5).replace('-','/'))} ・ ${esc(t.category||'')}</small></span><b class="n">${Y(t.amount)}</b></button>`).join('')}</div>`:''}`);
+  const sv=async d=>{await putC('events',id,{...EVENTS.get(id),...d},EVENTS);refresh();openEv(id)};
+  $('#eS').onclick=()=>{const a=Math.round(+$('#eA').value||0),d=$('#eD').value||e.date;if(a<0)return;sv({amount:a,date:d});toast('予定を直しました')};
+  $('#eX').onclick=()=>{sv({done:!e.done});toast(e.done?'もう一度取り分けました':`「${e.title}」を終わりにしました`)};
+  $('#sb').querySelectorAll('[data-evl]').forEach(x=>x.onclick=()=>{const t=TX.get(x.dataset.evl);if(!t)return;const nt={...t,ev:id,reviewed:true,kind:e.kind==='日常'?kindOf(t):'特別'};delete nt.auto;put(t.id,nt);toast(`「${e.title}」に入れました`);refresh();openEv(id)})}
 /* ---------- 仕分け：AIが自動で決めて、迷ったものだけ聞く ---------- */
 const KHINT={日常:'ふだんの買い物',特別:'旅行・大きな買い物',税:'税金・役所',立替:'あとで戻るお金',固定:'固定費に入っている支払い'};
 const AIQ=new Map(),BUSY=new Set();let aiRun=false;
