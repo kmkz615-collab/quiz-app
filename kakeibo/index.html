@@ -81,7 +81,11 @@ button:active:not(:disabled){scale:.97}
 .askb{width:100%;margin-top:10px;height:54px;border-radius:18px;border:0;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:15px}
 .askb svg{width:20px;height:20px;color:var(--ai)}
 .askb span{margin-left:auto;font-size:12px;color:var(--mute);font-weight:500}
-.ntf{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.ntf:empty{display:none}
+.ntf{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.nts{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:var(--card);border:0;border-radius:16px;box-shadow:0 0 0 1px var(--line);color:inherit;font:inherit;text-align:left}
+.nts .nti{width:26px;height:26px;font-size:14px;margin:0}.nts.warn .nti{background:var(--warn)}
+.nts b{flex:none;font-size:15px}.nts span{flex:1;min-width:0;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nts i.cv{flex:none;font-style:normal;color:var(--mute);transition:transform .2s}.nts[aria-expanded=true] i.cv{transform:rotate(90deg)}.ntf:empty{display:none}
 .nt{display:flex;align-items:stretch;background:var(--card);border-radius:18px;box-shadow:0 6px 22px rgba(0,0,0,.10),0 0 0 1px var(--line);overflow:hidden;animation:ntIn .35s cubic-bezier(.2,.9,.3,1.2) both;transition:opacity .2s,transform .2s}
 .nt.out{opacity:0;transform:translateY(-8px) scale(.98)}
 @keyframes ntIn{from{opacity:0;transform:translateY(-10px) scale(.98)}}
@@ -959,8 +963,10 @@ function onDeck(){const i=Math.round(deck.scrollLeft/Math.max(1,deck.clientWidth
 deck.addEventListener('scroll',onDeck,{passive:true});
 dotB.forEach((d,i)=>d.onclick=()=>deck.children[i]&&deck.children[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'center',block:'nearest'}));
 const ntSeen=()=>{try{return JSON.parse(localStorage.getItem('fk.ntx')||'{}')}catch(e){return{}}};
-function drawNtf(L){const x=ntSeen(),l=L.filter(n=>x[n.id]!==TODAY+'|'+n.t);$('#ntf').innerHTML=l.map(n=>`<div class="nt ${n.lv}" role="alert"><button class="ntb" data-go="${n.go}"><i class="nti" aria-hidden="true">!</i><span><b>${n.t}</b><small>${n.m}</small><em>${n.a} ›</em></span></button><button class="ntx" data-nx="${esc(n.id)}" data-nt="${esc(TODAY+'|'+n.t)}" aria-label="今日は閉じる">×</button></div>`).join('')}
-$('#ntf').addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){const m=ntSeen();m[x.dataset.nx]=x.dataset.nt;try{localStorage.setItem('fk.ntx',JSON.stringify(m))}catch(er){}const c=x.closest('.nt');c.classList.add('out');setTimeout(()=>c.remove(),220);return}const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;if(g.startsWith('ev:'))openEv(g.slice(3));else location.hash=g}});
+let NTO=false,NTL=[];
+function drawNtf(L){NTL=L;const x=ntSeen(),l=L.filter(n=>x[n.id]!==TODAY+'|'+n.t);if(!l.length){$('#ntf').innerHTML='';return}const lv=l.some(n=>n.lv==='bad')?'bad':'warn';
+  $('#ntf').innerHTML=`<button class="nts ${lv}" id="ntS" aria-expanded="${NTO}"><i class="nti" aria-hidden="true">!</i><b>お知らせ ${l.length}件</b><span>${NTO?'':l[0].t}</span><i class="cv" aria-hidden="true">›</i></button>`+(NTO?l.map(n=>`<div class="nt ${n.lv}" role="alert"><button class="ntb" data-go="${n.go}"><i class="nti" aria-hidden="true">!</i><span><b>${n.t}</b><small>${n.m}</small><em>${n.a} ›</em></span></button><button class="ntx" data-nx="${esc(n.id)}" data-nt="${esc(TODAY+'|'+n.t)}" aria-label="今日は閉じる">×</button></div>`).join(''):'')}
+$('#ntf').addEventListener('click',e=>{const x=e.target.closest('[data-nx]');if(x){const m=ntSeen();m[x.dataset.nx]=x.dataset.nt;try{localStorage.setItem('fk.ntx',JSON.stringify(m))}catch(er){}const c=x.closest('.nt');c.classList.add('out');setTimeout(()=>drawNtf(NTL),220);return}if(e.target.closest('#ntS')){NTO=!NTO;drawNtf(NTL);return}const b=e.target.closest('[data-go]');if(b){const g=b.dataset.go;if(g.startsWith('ev:'))openEv(g.slice(3));else location.hash=g}});
 $('#meetB').onclick=$('#meetB2').onclick=()=>openMeeting();
 const recoup=x=>Math.max(1,Math.ceil(x/Math.max(10000,AVAIL()-budget())));
 
