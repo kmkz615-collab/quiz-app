@@ -65,7 +65,8 @@ button:active:not(:disabled){scale:.97}
 .pc .of b{color:var(--ink);font:600 13px var(--num)}
 .wks{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;width:100%;border:0;background:none;padding:0;color:inherit}.wks span{display:grid;gap:3px;justify-items:center;font-size:11px;color:var(--mute);font-weight:700}.wks i{width:100%;height:22px;border-radius:7px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:10.5px;font-weight:800;color:#fff}.wks i.ok{background:var(--good)}.wks i.ov{background:var(--bad)}.wks i.fut{background:none;border:1.5px dashed var(--line,rgba(127,127,127,.35));color:var(--mute)}.wks em{grid-column:1/-1;font-style:normal;font-size:12px;color:var(--ai);font-weight:800;text-align:right}
 .flb{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--card2);margin:2px 0 8px}.flb i{display:block;height:100%}
-.li.fl small{white-space:normal}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
+.li.fl{padding:8px 0;font-size:13px}.li.fl small{white-space:normal;font-size:11px}.li.fl b.n{font-size:14px}.li.fl:last-child{border:0}
+.flh{display:flex;flex-direction:column;gap:2px;margin:0 0 12px}.flh span{font-size:13px;font-weight:800;color:var(--mute)}.flh b{font:800 40px/1.1 var(--num);letter-spacing:-.02em}.flh small{font-size:12px;color:var(--mute)}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
 .wkr{display:grid;grid-template-columns:7.2em 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--card2);font-size:14px}.wkr small{display:block;color:var(--mute);font-size:12px}.wkr b{font:700 15px var(--num)}.wkr .ok{color:var(--good)}.wkr .ov{color:var(--bad)}.wkr .fu{color:var(--mute)}
 .meter{height:8px;border-radius:99px;background:var(--card2);margin:14px 0 12px;position:relative;overflow:hidden}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
@@ -1129,14 +1130,16 @@ $('#inc').addEventListener('keydown',e=>{const b=e.target.closest('[data-inc]');
 /* ================= お金の流れ：収入 → 固定費など → 日常・特別 → 残り ================= */
 function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})[c.start]!=null,inc=incOf(c),rt=rtaxOn(c.start)?+SET.rtax:0,tax=taxEx()?0:cs.by.税,sp=cs.by.特別+s.evS,top=pay+inc;
   const out=[['固定費',+SET.fixed||0,'#8e8e93',(SET.fixItems||[]).length?`内訳 ${(SET.fixItems||[]).length}件`:'内訳は下で入れられます'],['NISA',+SET.nisa||0,'#34c759','積立'],['お小遣い',+SET.pocket||0,'#ffcc00','ふたり分'],...(rt?[['住民税',rt,'#ff9500','給与天引き']]:[]),
-    ['日常',s.land,KCOL.日常,`使った ${Y(cs.by.日常)} ・ 予算 ${Y(s.B)} ・ 締めまでの見込み`],['特別',sp,KCOL.特別,`使った ${Y(cs.by.特別)}${s.evS?` ＋ 予定 ${Y(s.evS)}`:''}`],...(tax?[['税',tax,KCOL.税,'住民税などの支払い']]:[])];
+    ['日常',s.land,KCOL.日常,`使った ${Y(cs.by.日常)} ・ 予算 ${Y(s.B)} ・ 見込み`],['特別',sp,KCOL.特別,`使った ${Y(cs.by.特別)}${s.evS?` ＋ 予定 ${Y(s.evS)}`:''}`],...(tax?[['税',tax,KCOL.税,'住民税などの支払い']]:[])];
   const rest=s.save,W=Math.max(1,top,out.reduce((a,o)=>a+o[1],0));
   $('#flS').textContent=`${c.m}月期 ・ ${md(c.end)}締め`;
-  $('#flow').innerHTML=`<div class="flb" aria-hidden="true">${out.map(o=>`<i style="width:${(o[1]/W*100).toFixed(2)}%;background:${o[2]}"></i>`).join('')}${rest>0?`<i style="width:${(rest/W*100).toFixed(2)}%;background:repeating-linear-gradient(135deg,var(--good) 0 3px,transparent 3px 6px)"></i>`:''}</div>
+  const outT=out.reduce((a,o)=>a+o[1],0);
+  $('#flow').innerHTML=`<div class="flh"><span>残り（貯金の見込み）</span><b class="n" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${rest>=0?'':'−'}${Y(Math.abs(rest))}</b><small>手取り ${Y(pay)}${inc?` ＋ 臨時収入 ${Y(inc)}`:''} − 支出 ${Y(outT)}（締めまでの見込み）</small></div>
+  <div class="flb" aria-hidden="true">${out.map(o=>`<i style="width:${(o[1]/W*100).toFixed(2)}%;background:${o[2]}"></i>`).join('')}${rest>0?`<i style="width:${(rest/W*100).toFixed(2)}%;background:repeating-linear-gradient(135deg,var(--good) 0 3px,transparent 3px 6px)"></i>`:''}</div>
   <button class="li fl" data-pay="${c.start}"><span>手取り<small>${own?'この月の実際の額':'ふだんの額（設定）'} ・ 押して直す</small></span><b class="n">${Y(pay)}</b></button>
   ${inc?`<div class="li fl"><span>臨時収入<small>${incOf(c,'life')?`生活費に足す ${Y(incOf(c,'life'))}`:''}${incOf(c,'life')&&incOf(c)-incOf(c,'life')?' ・ ':''}${incOf(c)-incOf(c,'life')?`貯金に回す ${Y(incOf(c)-incOf(c,'life'))}`:''}</small></span><b class="n" style="color:var(--good)">+${Y(inc)}</b></div>`:''}
   ${out.map(o=>`<div class="li fl"><span><i class="fld0" style="background:${o[2]}"></i>${o[0]}<small>${o[3]}</small></span><b class="n">−${Y(o[1])}</b></div>`).join('')}
-  <div class="li fl" style="border:0"><span><b>残り（貯金の見込み）</b><small>手取り${inc?' ＋ 臨時収入':''} − 支出</small></span><b class="n" style="font-size:20px;color:${rest>=0?'var(--good)':'var(--bad)'}">${rest>=0?'':'−'}${Y(Math.abs(rest))}</b></div>`;
+`;
   renderFix();renderFlowM(s)}
 function renderFix(){const l=(SET.fixItems||[]).slice().sort((a,b)=>(+b.amount||0)-(+a.amount||0)),tot=+SET.fixed||0,cut=l.filter(x=>x.cut),cv=sum(cut);
   $('#fix').innerHTML=!l.length?`<p class="empty" style="text-align:left;padding:4px 0 10px">今は固定費の合計 <b>${Y(tot)}</b> だけが入っています。家賃・保険・通信・サブスクなどに分けると、見直す所が見つけやすくなります。</p><button class="btn g" id="fxStart">内訳を入れはじめる</button>`:
