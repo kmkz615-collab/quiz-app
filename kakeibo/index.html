@@ -82,6 +82,7 @@ button.fr span::after{content:' ›';color:var(--mute)}
 .xcol.over .xbar i{background:var(--bad)}.xcol.cur .xbar i{opacity:.55}
 .xbar b{position:absolute;left:-4px;right:-4px;height:2.5px;border-radius:2px;background:var(--ink);transform:translateY(50%)}
 .xcol small{font-size:12px;color:var(--mute);font-weight:700;line-height:1.2;text-align:center;min-height:2.4em}.xcol.cur small{color:var(--ink)}
+.xbar i{transform-origin:bottom;animation:xgrow .7s cubic-bezier(.2,.8,.2,1) var(--d,0s) both}#pool.seen .xbar i{animation:none}@keyframes xgrow{from{transform:scaleY(0)}}
 .xcol.sel{background:var(--card2);border-radius:12px}.xcol.sel small{color:var(--ink)}
 .lkh{font:900 19px var(--jp);margin:26px 2px 0;letter-spacing:-.01em}
 .xnote{margin:10px 0 0;font-size:11.5px;color:var(--mute);line-height:1.5}.flh span{font-size:13px;font-weight:800;color:var(--mute)}.flh b{font:800 40px/1.1 var(--num);letter-spacing:-.02em}.flh small{font-size:12px;color:var(--mute)}.fld0{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:1px}
@@ -937,7 +938,7 @@ function renderHome(){const s=state();
     {k:'今月',mp:1,sub:`${s.c.m}/10締め ・ あと${s.left}日`,v:s.monthLeft,of:`日常の予算${rough()?'（目安）':''} <b>${Y(s.B)}</b> ・ 使った <b>${Y(s.spent)}</b>`,pct:s.spent/Math.max(1,s.B),mark:s.el/s.c.days,
       ifs:s.save>=0?['good',`このままなら今月は <b>${Y(s.save)} 貯金</b> できそう。`]:['bad',`このままだと今月は <b>${Y(-s.save)} 足りません</b>（約${recoup(-s.save)}か月で取り戻せます）。`]}];
   const col=p=>p>1?'var(--bad)':p>.85?'var(--warn)':'var(--good)';
-  $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div>${c.wk?wkStrip():''}${c.mp?`<button class="wks" data-mp style="display:block"><em style="display:block">今日までを反映した月の計画 →</em></button>`:''}<div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
+  $('#deck').innerHTML=C.map(c=>`<article class="pc" aria-label="${c.k}"><div class="k"><span>${c.k} あと使える</span><span>${esc(c.sub)}</span></div><div class="big n${c.v<0?' bad':''}" data-fk="h-${c.k}" data-fv="${c.v}">${Y(c.v)}</div><div class="of">${c.of}</div><div class="meter"><i style="width:${Math.min(100,Math.max(0,c.pct)*100).toFixed(1)}%;background:${col(c.pct)}"></i>${c.mark?`<u style="left:${(c.mark*100).toFixed(1)}%"></u>`:''}</div>${c.wk?wkStrip():''}${c.mp?`<button class="wks" data-mp style="display:block"><em style="display:block">今日までを反映した月の計画 →</em></button>`:''}<div class="if"><span class="dot" style="background:var(--${c.ifs[0]})"></span><span>${c.ifs[1]}</span></div></article>`).join('');
   onDeck();
   const ov=s.cats.filter(c=>c.over).sort((a,b)=>(b.av-b.pv)-(a.av-a.pv))[0];const NT=[];if(ov)NT.push({id:'cat-'+ov.k,go:'look',lv:'bad',t:`${esc(ov.k)}が多め`,m:`予算のペースより ${Y(ov.av-ov.pv)} 多い`,a:'原因を見る'});{const lim=+SET.commute||0,pz=pasmoOf(s.c),on=lim>0&&pz.v+3000>lim;if(on)NT.push(pz.v>lim?{id:'pas-over',go:'wallet',lv:'bad',t:`PASMOが定期代を ${Y(pz.v-lim)} 超えました`,m:`今期 ${Y(pz.v)} ／ 定期代 ${Y(lim)}`,a:'くわしく'}:{id:'pas-near',go:'wallet',lv:'warn',t:'PASMOがもうすぐ定期代を超えます',m:`定期代まであと ${Y(lim-pz.v)}。次の3,000円チャージで超えます`,a:'くわしく'})}
   for(const x of SET.fixItems||[]){if(!x.due)continue;const n=dnum(x.due)-dnum(TODAY);if(n>14)continue;const md=x.due.slice(5).replace('-','/').replace(/^0/,'').replace('/0','/');
@@ -1176,9 +1177,9 @@ function renderWallet(){const s=state(),cs=s.cs;renderFlow(s);
 function renderPool(){const s=state(),ex=taxEx(),cs6=pastFull().slice(-6),P=cs6.reduce((a,c)=>a+cstat(c).saved,0),taxP=cs6.reduce((a,c)=>a+cstat(c).by.税,0);
   const M=[...cs6,s.c].map(c=>{const cur=c===s.c,st=cstat(c),inn=payOf(c.start)+incOf(c),v=cur?s.save:st.saved;return{c,cur,inn,out:inn-v,v}});
   const W=Math.max(1,...M.map(m=>Math.max(m.inn,m.out)))*1.08;
-  $('#pool').innerHTML=`<div class="xph"><span>締めた${cs6.length}か月の貯金 <b class="n" style="color:${P>=0?'var(--ink)':'var(--bad)'}">${SY(P)}</b></span><span>今月の見込み <b class="n" style="color:${s.save>=0?'var(--ink)':'var(--bad)'}">${SY(s.save)}</b></span></div>
+  $('#pool').innerHTML=`<div class="xph"><span>締めた${cs6.length}か月の貯金 <b class="n" data-fk="pP" data-fv="${P}" data-ff="s" style="color:${P>=0?'var(--ink)':'var(--bad)'}">${SY(P)}</b></span><span>今月の見込み <b class="n" data-fk="pS" data-fv="${s.save}" data-ff="s" style="color:${s.save>=0?'var(--ink)':'var(--bad)'}">${SY(s.save)}</b></span></div>
     <div class="xch">${M.map(m=>{const over=m.out>m.inn;return`<button class="xcol${over?' over':''}${m.cur?' cur':''}${m.c.start===LC?' sel':''}" data-c="${m.c.start}" aria-pressed="${m.c.start===LC}" aria-label="${m.c.m}月期 入った${Y(m.inn)} 出た${Y(m.out)} 残り${SY(m.v)}">
-      <em class="n">${SY(m.v).replace('¥','')}</em><span class="xbar"><i style="height:${(Math.max(0,m.out)/W*100).toFixed(1)}%"></i><b style="bottom:${(m.inn/W*100).toFixed(1)}%"></b></span><small>${m.c.m}月${m.cur?'<br>いま':''}</small></button>`}).join('')}</div>
+      <em class="n">${SY(m.v).replace('¥','')}</em><span class="xbar"><i style="--d:${(M.indexOf(m)*.06).toFixed(2)}s;height:${(Math.max(0,m.out)/W*100).toFixed(1)}%"></i><b style="bottom:${(m.inn/W*100).toFixed(1)}%"></b></span><small>${m.c.m}月${m.cur?'<br>いま':''}</small></button>`}).join('')}</div>
     <p class="xnote">棒＝出たお金　横線＝入ったお金　<span style="color:var(--bad)">赤</span>＝入ったより多く使った月　上の数字＝残り</p>
     ${taxP?`<div class="seg" id="poolx" style="margin-top:10px"><button class="${ex?'':'on'}" data-px="0">税も入れる</button><button class="${ex?'on':''}" data-px="1">税を除く</button></div>`:''}`}
 $('#pool').addEventListener('click',e=>{const x=e.target.closest('[data-px]');if(x){try{localStorage.setItem('fk.poolx',x.dataset.px)}catch(er){}invalidate();render();return}const b=e.target.closest('[data-c]');if(b){LC=b.dataset.c;render();$('#lkH').scrollIntoView({behavior:'smooth',block:'start'})}});
@@ -1195,7 +1196,7 @@ function renderFlow(s){const c=s.c,cs=s.cs,pay=payOf(c.start),own=(SET.pays||{})
   const rest=s.save,outT=out.reduce((a,o)=>a+o[1],0),W=Math.max(1,top,outT),pc=v=>Math.round(v/Math.max(1,top)*100)+'%';
   $('#flS').textContent=`${c.m}月期 ・ ${md(c.end)}締め`;
   const r=(o)=>`<${o[4]?`button ${o[4]}`:'div'} class="xfr"><i style="background:${o[2]}"></i><span>${o[0]}${o[3]?`<small>${o[3]}</small>`:''}</span><em>${pc(o[1])}</em><b class="n">${Y(o[1])}</b></${o[4]?'button':'div'}>`;
-  $('#flow').innerHTML=`<div class="flh"><span>締めの日に残る見込み</span><b class="n" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${SY(rest)}</b></div>
+  $('#flow').innerHTML=`<div class="flh"><span>締めの日に残る見込み</span><b class="n" data-fk="rest" data-fv="${rest}" data-ff="s" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${SY(rest)}</b></div>
   <div class="flb" aria-hidden="true">${out.map(o=>`<i style="width:${(o[1]/W*100).toFixed(2)}%;background:${o[2]}"></i>`).join('')}${rest>0?`<i style="width:${(rest/W*100).toFixed(2)}%;background:repeating-linear-gradient(135deg,var(--good) 0 3px,transparent 3px 6px)"></i>`:''}</div>
   <div class="xfsum"><span>入る <b class="n">${Y(top)}</b></span><span>出る <b class="n">${Y(outT)}</b></span><span>残る <b class="n" style="color:${rest>=0?'var(--good)':'var(--bad)'}">${SY(rest)}</b></span></div>
   <div class="xfl2"><button class="xfr in" data-pay="${c.start}"><i style="background:var(--ink)"></i><span>手取り<small>${own?'この月の実際の額':'ふだんの額'} ・ 押して直す</small></span><em></em><b class="n">+${Y(pay)}</b></button>${inc?`<div class="xfr in"><i style="background:var(--ink)"></i><span>臨時収入</span><em></em><b class="n">+${Y(inc)}</b></div>`:''}
@@ -1379,6 +1380,10 @@ function go(dl){const s=SHOW;if(!s||s.mode!=='slides')return;const ni=s.i+dl;if(
 SH.addEventListener('click',e=>{if(swiped){swiped=false;return}if(!SHOW||SHOW.mode!=='slides'||e.target.closest('button'))return;go(e.clientX<innerWidth/3?-1:1)});
 let sx0=null;SH.addEventListener('touchstart',e=>{sx0=e.touches[0].clientX},{passive:true});
 SH.addEventListener('touchend',e=>{if(sx0==null)return;const dx=e.changedTouches[0].clientX-sx0;sx0=null;if(Math.abs(dx)>50&&SHOW&&SHOW.mode==='slides'){swiped=true;setTimeout(()=>swiped=false,400);go(dx<0?1:-1)}});
+/* 数字が変わったら、前の値から新しい値まで数えるように動かす（NumberFlow の考え方） */
+const NV={};function flowNums(){document.querySelectorAll('[data-fk]').forEach(e=>{const k=e.dataset.fk,to=+e.dataset.fv,fr=NV[k],f=e.dataset.ff==='s'?SY:Y;NV[k]=to;
+  if(reduce||fr==null||fr===to||!e.offsetParent)return;const t0=performance.now(),D=650;e.textContent=f(fr);
+  const st=t=>{const x=Math.min(1,(t-t0)/D),q=1-Math.pow(1-x,3);e.textContent=f(Math.round(fr+(to-fr)*q));if(x<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
 function runAnim(root){root.querySelectorAll('[data-reel]').forEach(e=>{const to=+e.dataset.reel,txt=Y(to);if(reduce){e.textContent=txt;return}
     e.innerHTML=`<span aria-hidden="true">${[...txt].map(ch=>/\d/.test(ch)?`<span class="rl"><span class="rs" data-n="${ch}">${'012345678901234567890123456789'.split('').map(x=>`<span>${x}</span>`).join('')}</span></span>`:`<span>${ch}</span>`).join('')}</span><span class="sr">${txt}</span>`;
     const rs=[...e.querySelectorAll('.rs')],dl=(parseFloat(getComputedStyle(e).getPropertyValue('--d'))||0)*1000+300,last=1.3+(rs.length-1)*.2;rs.forEach((r,j)=>r.style.transitionDuration=(1.3+j*.2)+'s');
@@ -1638,7 +1643,7 @@ $('#setb').onclick=()=>{const n=SET.names||DEF.names;sheet(`<div class="shd"><h2
 /* ================= router ================= */
 let cv='';const VIEWS=['home','wallet','look','ledger'];
 function show(v){if(!VIEWS.includes(v))v='home';const ch=cv!==v;cv=v;VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));document.querySelectorAll('.tabs a').forEach(a=>{const on=a.dataset.v===v;a.classList.toggle('on',on);a.setAttribute('aria-current',on?'page':'false')});$('#fab').hidden=v!=='home';render();if(ch)scrollTo({top:0})}
-function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look'){renderLook();renderPool();renderLedger()}if(cv==='ledger')renderList();$('#lookBd').hidden=!pendingMeeting()}
+function render(){if(!ready)return;if(cv==='home')renderHome();if(cv==='wallet')renderWallet();if(cv==='look'){renderLook();renderPool();renderLedger();setTimeout(()=>$('#pool').classList.add('seen'),1100)}else $('#pool').classList.remove('seen');flowNums();if(cv==='ledger')renderList();$('#lookBd').hidden=!pendingMeeting()}
 let rT;function refresh(){clearTimeout(rT);rT=setTimeout(()=>{TODAY=jstToday();invalidate();learn();render();autoSort()},40)}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 
